@@ -1,0 +1,62 @@
+"""Single dominant-axis piecewise fan control (P6 dry-run reference)."""
+from dataclasses import dataclass
+from math import isfinite
+
+from core.protocol import FanDuty, OFF
+
+
+@dataclass(frozen=True)
+class ControlConfig:
+    width: int = 320
+    height: int = 240
+    dead_x: float = 15.0
+    dead_y: float = 15.0
+    near_norm: float = 0.12
+    far_norm: float = 0.25
+    near_duty: int = 50
+    mid_duty: int = 65
+    far_duty: int = 85
+    fine_limit: int = 55
+    fine_norm: float = 0.20
+
+
+@dataclass(frozen=True)
+class ControlResult:
+    push: str
+    duty: int
+    fans: FanDuty
+    ex: float
+    ey: float
+
+
+def compute_fans(px, py, tx, ty, cfg=None, fine=False):
+    cfg = cfg or ControlConfig()
+    if cfg.width <= 0 or cfg.height <= 0 or not all(
+        isfinite(v) for v in (px, py, tx, ty)
+    ):
+        raise ValueError("Invalid frame dimensions or coordinates")
+    if not (0 <= px < cfg.width and 0 <= tx < cfg.width
+            and 0 <= py < cfg.height and 0 <= ty < cfg.height):
+        raise ValueError("Coordinates outside image frame")
+    ex, ey = tx - px, ty - py
+    if abs(ex) <= cfg.dead_x and abs(ey) <= cfg.dead_y:
+        return ControlResult("OFF", 0, OFF, ex, ey)
+    nx = abs(ex) / cfg.width if abs(ex) > cfg.dead_x else 0.0
+    ny = abs(ey) / cfg.height if abs(ey) > cfg.dead_y else 0.0
+    magnitude = max(nx, ny)
+    duty = (cfg.near_duty if magnitude < cfg.near_norm else
+            cfg.mid_duty if magnitude < cfg.far_norm else cfg.far_duty)
+    if fine or magnitude < cfg.fine_norm:
+        duty = min(duty, cfg.fine_limit)
+    if nx >= ny:
+        push = "PUSH_RIGHT" if ex > 0 else "PUSH_LEFT"
+    else:
+        push = "PUSH_DOWN" if ey > 0 else "PUSH_UP"
+    # Candidate map for four inward-facing fans; measure actual sign on hardware.
+    output = {
+        "PUSH_RIGHT": FanDuty(west=duty),
+        "PUSH_LEFT": FanDuty(east=duty),
+        "PUSH_DOWN": FanDuty(north=duty),
+        "PUSH_UP": FanDuty(south=duty),
+    }[push]
+    return ControlResult(push, duty, output, ex, ey)
