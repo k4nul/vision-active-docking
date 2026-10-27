@@ -1,0 +1,16 @@
+std_msgs/Header header
+uint32 track_id
+bool object_present
+uint8 object_count
+float32 cx
+float32 cy
+float32 vx
+float32 vy
+float32 area
+bool marker_visible
+int32 marker_id
+bool marker_valid_now
+bool marker_roi_evaluable
+bool tracking_stable
+bool association_ambiguous
+bool inside_control_zone

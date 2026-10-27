@@ -1,0 +1,36 @@
+# Candidate defaults only; use real bench measurements before physical guidance.
+version: "0.1"
+hardware:
+  controller: arduino_uno_r3
+  fan_pin_map: {N: 3, S: 9, E: 10, W: 11}
+  inward_facing: true
+serial:
+  port: /dev/ttyACM0
+  baudrate: 115200
+  command_hz: 20
+  ack_timeout_ms: 200
+  mcu_watchdog_ms: 300
+camera:
+  width: 320
+  height: 240
+  fps_target: 20
+  frame_stale_ms: 200
+  backend: picamera2  # Pi OS; Ubuntu backend is not yet implemented
+vision:
+  roi: [0, 0, 320, 240]
+  diff_threshold: 30
+  min_contour_area: 300
+  valid_marker_ids: [1, 2, 3]
+  marker_history: 5
+  positive_hits: 3
+  negative_evaluable_frames: 8
+  verify_ms: 350
+control:
+  accept_target: [160, 120]
+  reject_target: [290, 120]
+  deadzone_xy: [15, 15]
+  thresholds_normalized: [0.12, 0.25]
+  candidate_duty: [50, 65, 85]
+  min_start_duty: null  # to be measured in P0
+  min_steady_duty: null # to be measured in P0
+  push_mapping: {PUSH_RIGHT: W, PUSH_LEFT: E, PUSH_DOWN: N, PUSH_UP: S}
