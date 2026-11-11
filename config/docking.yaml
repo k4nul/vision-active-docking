@@ -1,4 +1,6 @@
+# LEGACY Arduino prototype defaults ONLY; not the current Pi 3 + PCA9685 hardware wiring.
 # Candidate defaults only; use real bench measurements before physical guidance.
+# See config/hardware-rpi-pca9685.yaml (documentation-only) and docs/HARDWARE_DESIGN.md.
 version: "0.1"
 hardware:
   controller: arduino_uno_r3

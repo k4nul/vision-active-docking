@@ -1,15 +1,23 @@
 # Vision-Based Active Docking System for Passive Objects
 
-**Status: software prototype P0–P2 implemented; hardware and full ROS 2 operation NOT yet verified.**
+**Status: the Raspberry Pi 3 + PCA9685 hardware target is documented, but not powered or validated. Existing Arduino P0–P2 firmware and test utilities are legacy software prototypes, not a Raspberry Pi/PCA9685 motor driver. Full ROS 2 operation NOT yet verified.**
 
 수동 낙하 물체를 카메라로 검출하고, ArUco/AprilTag 마커를 검증하여, 4개 DC 팬(N/S/E/W)의 횡풍으로 도킹 중심에 유도하거나 외곽으로 배출하는 시스템.
 
-## Hardware / roles
+## Hardware / roles (target updated 2026-11-11)
 
-- Raspberry Pi 3: Camera, ROS 2 (planned integration), object tracking, marker verification, decision and fan command.
-- Arduino UNO R3 / classic Nano prototype: 4 independent PWM channels, Serial command parser, explicit ARM/STOP, 300 ms watchdog.
-- External 5 V fan supply, MOSFET driver per fan, correct common ground and protection. **Never connect fans directly to Arduino GPIO.**
-- Example PWM pins: N=D3, S=D9, E=D10, W=D11. Verify the *actual* board before wiring.
+- **Target:** Raspberry Pi 3 + **Camera Module 3 AF (CSI)** → **PCA9685 (I²C, 3.3 V logic)** → **four 3.3 V-input-compatible MOSFET drivers** → four inward-facing **5 V / 0.20 A, two-wire fans** (N/S/E/W).
+- Frame: four wooden boards, approximately **50 × 5 × 2 cm** each, assembled into a square. Mount each fan near the middle of one side on an adjustable inward-facing bracket; **measure** actual inner opening and camera/FoV constraints.
+- Separate regulated **5 V ≥3 A continuous** fan supply; Raspberry Pi uses its own suitable PSU. Fan supply ground and Pi/PCA9685/driver ground share a reference; **never power a fan from GPIO, PCA9685 PWM header, or MB102 breadboard rail module**.
+- Raspberry Pi physical pins to PCA9685: **1→VCC (3.3 V), 3→SDA, 5→SCL, 6→GND**. Proposed fan channels: **CH0=N, CH1=S, CH2=E, CH3=W**. PCA9685 servo **V+ is not a PWM motor output**.
+- **Not yet available/verified:** suitable MOSFET power channels, 5 V/3 A PSU, electrical fault cutoff/OE/watchdog solution, real fan force, frame/camera setup. Existing TD62783 source-driver example is not the selected power MOSFET solution.
+- **Safety gap:** unlike the legacy Arduino 300 ms watchdog, the PCA9685 can keep its last output if the Pi stalls. A hardware power cutoff is mandatory for manual tests; independent watchdog/disable is needed before unattended operation.
+- **Read [Hardware design](docs/HARDWARE_DESIGN.md)** for wiring, BOM, safety and HW-P0–HW-P6 experiments. `config/hardware-rpi-pca9685.yaml` is **documentation-only**.
+
+### Legacy Arduino implementation — not connected to new hardware
+
+- `firmware/active_docking/active_docking.ino`, `tools.fan_sweep`, `tools.serial_smoke` and `config/docking.yaml` currently target **Arduino UNO R3 / classic Nano** using D3/D9/D10/D11 PWM and USB Serial.
+- They remain for regression/prototype preservation; do **not** run their hardware commands expecting PCA9685 outputs. The Pi I²C actuator backend must be implemented and independently tested before actual four-fan control.
 
 ## Implemented
 

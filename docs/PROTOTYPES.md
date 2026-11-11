@@ -1,21 +1,24 @@
-# Prototype test plan and exit gates
+# Prototype test plan and exit gates (legacy Arduino SW + revised HW target)
+
+**Important (2026-11-11):** the P0–P9 entries below describe the existing software/Arduino prototype workflow. New Raspberry Pi 3 + Camera Module 3 + PCA9685 + MOSFET hardware is **not implemented or tested**. The separate **HW-P0–HW-P6** gates in [HARDWARE_DESIGN.md](HARDWARE_DESIGN.md) are the active physical build plan. Do not interpret an Arduino bench test or a Python CI pass as validation of PCA9685 fans. Avoid energizing any fan before the new driver and manual power cutoff are verified.
+
 
 ## General stop conditions
 
 Stop bench testing if a fan heats abnormally, the MOSFET/driver current rating is exceeded, a channel moves when another is commanded, power droops or mechanical parts become unsecured. Always provide physical emergency power isolation. MCU watchdog is *not* a substitute for physical cutoff.
 
-## P0 / Single fan
+## P0 / Single fan (legacy Arduino hardware path)
 - Wiring: one fan on north channel D3, external rated PSU and driver.
 - First run fan_sweep without --enable-output to preview.
 - With electrically verified wiring and a guarded physical test area, run the live sweep and record measured minimum *starting* and *steady* Duty for each fan.
 - Exit: repeatable PWM effect, zero duty stops fan, MCU reset yields all OFF.
 
-## P1 / Four independent fans
+## P1 / Four independent fans (legacy Arduino hardware path)
 - Use fan_sweep --channel ALL (default one fan active at a time).
 - Exit: N/S/E/W pin map physically confirmed; all nonselected outputs are OFF; no unintended cross-drive.
 - Requires actual fan board/pin verification: UNO R3 or classic Nano only in current firmware.
 
-## P2 / USB Serial
+## P2 / USB Serial (legacy Arduino hardware path)
 - Open port at 115200. Send ARM, send F at ~20Hz, read ACK per command, then stop sending. Expect @ERR,TIMEOUT near 300ms and independent physical shutdown.
 - Test invalid checksum, invalid field bounds, USB unplug and reconnect with fan power isolated or properly guarded.
 - Exit: malformed packet disarms, timeout disarms, no automatic restart on reconnect.
