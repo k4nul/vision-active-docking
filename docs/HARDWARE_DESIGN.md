@@ -6,7 +6,7 @@
 
 ## 1. Design decisions and what is actually available
 
-The system guides a *passive* parachute/canopy and payload by directing airflow from four independently controlled 5 V axial fans mounted around a wooden docking frame. Object presence is separate from tag verification. A positively validated object is protected; uncertain or overlapping identities use \`SAFE_ACCEPT\` (no active REJECT), and faults require outputs OFF.
+The system guides a *passive* parachute/canopy and payload by directing airflow from four independently controlled 5 V axial fans mounted around a wooden docking frame. Object presence is separate from tag verification. A positively validated object is protected; uncertain or overlapping identities use `SAFE_ACCEPT` (no active REJECT), and faults require outputs OFF.
 
 | Item | Quantity | Status / constraint |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ The system guides a *passive* parachute/canopy and payload by directing airflow 
 
 ## 2. Electrical block diagram — target only
 
-\`\`\`text
+```text
 Camera Module 3 (15-pin CSI) ──> Raspberry Pi 3
                                     │ I²C (3.3V SDA/SCL)
                                     ▼
@@ -45,7 +45,7 @@ Camera Module 3 (15-pin CSI) ──> Raspberry Pi 3
 
 Fan PSU GND ───────────────────── Pi GND / PCA GND / MOSFET Source GND
 Separate Pi PSU ───────────────── Raspberry Pi power input
-\`\`\`
+```
 
 **Never:** connect fans to Raspberry Pi GPIO; connect fan 5 V power to Pi 3.3 V, PCA9685 PWM pin, or Pi 5 V input; connect MB102 outputs in parallel to achieve 3 A; connect a fan directly across a PCA9685 servo header expecting PWM power.
 
@@ -59,7 +59,7 @@ Separate Pi PSU ───────────────── Raspberry Pi
 | Pin 6, GND | GND | Common reference |
 | *Not connected for fan power* | V+ / green terminal | Servo supply rail; do not supply fans through PCA9685 |
 
-The board address is **typically 0x40** with address jumpers open; scan and confirm on the actual Pi (\`i2cdetect -y 1\` after I²C enable). Verify pin labels on the supplied board and GPIO ribbon adapter; do not trust wire colors as pin numbers. **PCA9685 output logic is referenced to VCC=3.3 V**; select an active-high MOSFET module that reliably turns ON at 3.3 V logic and remains OFF at power-up. An opto-isolated/active-low module requires a different interface/safety analysis.
+The board address is **typically 0x40** with address jumpers open; scan and confirm on the actual Pi (`i2cdetect -y 1` after I²C enable). Verify pin labels on the supplied board and GPIO ribbon adapter; do not trust wire colors as pin numbers. **PCA9685 output logic is referenced to VCC=3.3 V**; select an active-high MOSFET module that reliably turns ON at 3.3 V logic and remains OFF at power-up. An opto-isolated/active-low module requires a different interface/safety analysis.
 
 | PCA9685 channel | Fan | Nominal inward direction (top view) |
 | --- | --- | --- |
@@ -68,17 +68,17 @@ The board address is **typically 0x40** with address jumpers open; scan and conf
 | CH2 | E | toward west (−X) |
 | CH3 | W | toward east (+X) |
 
-The existing control-core command order \`N,S,E,W\` is preserved for software design, **not yet wired to PCA9685**. Actual fan orientation and camera-coordinate signs require a physical smoke test.
+The existing control-core command order `N,S,E,W` is preserved for software design, **not yet wired to PCA9685**. Actual fan orientation and camera-coordinate signs require a physical smoke test.
 
 ## 4. One fan power path (repeat four times)
 
-\`\`\`text
+```text
 External +5 V (after switch/fuse) ── RED wire ── [5 V FAN] ── BLACK wire ── DRAIN (MOSFET)
 External FAN GND ─────────────────────────────────────────────────────── SOURCE (MOSFET)
 PCA9685 CHx PWM ── [~100 Ω gate resistor, if not on module] ─────────── GATE (MOSFET)
 GATE ── [~10 kΩ pull-down, if not on module] ────────────────────────── FAN GND
 FAN GND ──────────────────────────────── PCA9685 GND and Pi GND (common ground)
-\`\`\`
+```
 
 Use a verified **3.3 V logic compatible** N-channel low-side MOSFET (e.g. gate-drive specifications at VGS ≤2.5–3.3 V, adequate RDS(on), voltage/current/thermal margins); *VGS(th) alone is not enough*. Final pinout is determined by the purchased module/datasheet, **not** the generic diagram. The Pi must not provide the fan motor's current.
 
@@ -88,15 +88,15 @@ Supply budget: four nominal 0.20 A fans = **0.80 A nominal at 5 V (~4 W)**; star
 
 ## 5. Camera connection and placement
 
-Camera Module 3 AF connects by its **15-pin CSI FFC** to Pi 3's connector labeled \`CAMERA\` beside HDMI/3.5 mm A/V, **not** the separate \`DISPLAY\` DSI socket. With Pi power physically disconnected, pull the camera connector latch *slightly* to open (do not remove), insert the ribbon fully in the correct contact orientation for the actual connector, then close. Ribbon length and camera support height are measured before final installation. Prefer positioning the Pi near the elevated camera and running longer low-voltage **fan power wires**, not excessively extending CSI/I²C.
+Camera Module 3 AF connects by its **15-pin CSI FFC** to Pi 3's connector labeled `CAMERA` beside HDMI/3.5 mm A/V, **not** the separate `DISPLAY` DSI socket. With Pi power physically disconnected, pull the camera connector latch *slightly* to open (do not remove), insert the ribbon fully in the correct contact orientation for the actual connector, then close. Ribbon length and camera support height are measured before final installation. Prefer positioning the Pi near the elevated camera and running longer low-voltage **fan power wires**, not excessively extending CSI/I²C.
 
 Provide a rigid overhead bracket so the entire release area, fan-influence zone and central dock are visible **at the object's actual height**. Camera Module 3 standard/wide variant, effective FoV, exposure blur, focusing performance and timestamp accuracy require measurement. Top-facing flat ArUco/AprilTag on the canopy avoids occlusion by a suspended payload; tag dimensions/detection rates are experimental. A ground-plane pixel→mm transform does **not** automatically apply to a moving object at different heights.
 
-Bench check (Pi OS with compatible camera stack): \`rpicam-hello --list-cameras\`, then a controlled still test; some older images use \`libcamera-hello\`. Expect IMX708 for Camera Module 3 if detected. Hardware confirmation is pending.
+Bench check (Pi OS with compatible camera stack): `rpicam-hello --list-cameras`, then a controlled still test; some older images use `libcamera-hello`. Expect IMX708 for Camera Module 3 if detected. Hardware confirmation is pending.
 
 ## 6. Wooden frame, fans and canopy
 
-- **Known stock:** four boards each approximately **500 mm long × 50 mm wide × 20 mm thick**, already assembled as a square \`ㅁ\` frame. A claimed inner square of 400 mm is only valid if the **assembled outer side is 500 mm** and both walls each occupy 50 mm. Because corner joints can alter outer dimensions, **measure both actual inner clear opening and outer dimensions**; do not assume from board stock alone.
+- **Known stock:** four boards each approximately **500 mm long × 50 mm wide × 20 mm thick**, already assembled as a square `ㅁ` frame. A claimed inner square of 400 mm is only valid if the **assembled outer side is 500 mm** and both walls each occupy 50 mm. Because corner joints can alter outer dimensions, **measure both actual inner clear opening and outer dimensions**; do not assume from board stock alone.
 - **Initial placement:** one fan centered on each of the north, south, east and west boards, blowing **inward at the canopy**, using an L-bracket/adjustable slot and fasteners matching the fan's measured hole pitch. Fan outlet direction must be horizontal toward the center, not vertical. Install guards (both faces where accessible) and keep suspension lines out of intakes.
 - **Critical:** board-top height is **not automatically the right aerodynamic height**. Mount fans on adjustable upright brackets or test spacers so the airflow intersects the canopy while it is still airborne. Compare fan heights against measured descent times before drilling permanent holes.
 - **Initial canopy trials:** ≈100 mm and 120 mm diameter, with a 150 mm comparison if helpful; these are **prototypes, not a final sizing decision**. Downsizing reduces drag area as well as fan interception area; independently weigh canopy and payload and measure the actual horizontal displacement. Keep payload compact and avoid asserting an unmeasured mass.
@@ -113,7 +113,7 @@ Before energizing fans:
 2. Require MOSFET input pull-downs and verify all channels are OFF at Raspberry Pi boot, PCA reset and application startup.
 3. Include a physically accessible power cutoff; test disconnects and faults one channel at a time in a guarded test volume.
 4. Evaluate PCA9685 **OE (active-high output disable)** with a defined default-disabled state and a separately validated enable circuit. Do **not** assume a Pi GPIO held active provides crash protection; an independent watchdog/enable cutoff is needed before any unattended or automatic run.
-5. Tracking/identity ambiguity → \`SAFE_ACCEPT\`, avoid REJECT command; loss of frame/timing or process fault → fan OFF **when control is still functioning**. Independent fan power removal remains the hardware safety boundary.
+5. Tracking/identity ambiguity → `SAFE_ACCEPT`, avoid REJECT command; loss of frame/timing or process fault → fan OFF **when control is still functioning**. Independent fan power removal remains the hardware safety boundary.
 6. Never energize unknown fan-driver ICs or plug 5 V motor power into the PCA9685 signal or Raspberry Pi 3.3 V rails.
 
 ## 8. Physical build and verification gates (separate from existing software P0–P9)
@@ -128,9 +128,9 @@ Before energizing fans:
 | HW-P5 | ACCEPT/REJECT/SAFE_ACCEPT test | Ground-truth confusion matrix, validated-object protection events |
 | HW-P6 | Funnel / mechanical dock | Capture radius, bounce rate, physical docking success |
 
-**Current gate status:** every HW-P0..HW-P6 is **NOT VERIFIED**. Existing software \`P0–P9\` in \`docs/PROTOTYPES.md\` describes an Arduino-based implementation/test progression and may **not** be used as proof of PCA9685 hardware tests.
+**Current gate status:** every HW-P0..HW-P6 is **NOT VERIFIED**. Existing software `P0–P9` in `docs/PROTOTYPES.md` describes an Arduino-based implementation/test progression and may **not** be used as proof of PCA9685 hardware tests.
 
-Collect per-drop logs: \`run_id, timestamp, fan_channel, pwm_frequency_hz, duty, fan_voltage_v, fan_current_a, canopy_diameter_mm, total_mass_g, release_height_mm, fan_height_mm, marker_id, camera_fps, vision_latency_ms, landing_x_mm, landing_y_mm, radial_error_mm, state, fault\`. Compare repeated fan-OFF and fan-ON trials and report n/mean/median/P95; no unmeasured performance claims.
+Collect per-drop logs: `run_id, timestamp, fan_channel, pwm_frequency_hz, duty, fan_voltage_v, fan_current_a, canopy_diameter_mm, total_mass_g, release_height_mm, fan_height_mm, marker_id, camera_fps, vision_latency_ms, landing_x_mm, landing_y_mm, radial_error_mm, state, fault`. Compare repeated fan-OFF and fan-ON trials and report n/mean/median/P95; no unmeasured performance claims.
 
 ## 9. Minimal run-ready BOM (mechanical fastening excluded)
 
@@ -153,9 +153,9 @@ Collect per-drop logs: \`run_id, timestamp, fan_channel, pwm_frequency_hz, duty,
 ## 10. Software migration tracking (not implemented by this document)
 
 1. Add a Raspberry Pi I²C/PCA9685 hardware adapter under a distinct module, initially with **mock/dry-run default** and explicit physical enable.
-2. Map requested four-fan duties (N,S,E,W) to CH0..CH3. Do not reuse the Arduino \`fan_sweep\`/\`serial_smoke\` command for the new actuator path.
+2. Map requested four-fan duties (N,S,E,W) to CH0..CH3. Do not reuse the Arduino `fan_sweep`/`serial_smoke` command for the new actuator path.
 3. Add reset/OE tests, startup-failure behavior, stale-vision/fan timeout handling and power-cut verification before closed loop.
-4. Migrate candidate configuration after driver/tests exist. Until then \`config/docking.yaml\` remains the **legacy Arduino candidate** and \`config/hardware-rpi-pca9685.yaml\` is **documentation-only**, not loaded by the current code.
+4. Migrate candidate configuration after driver/tests exist. Until then `config/docking.yaml` remains the **legacy Arduino candidate** and `config/hardware-rpi-pca9685.yaml` is **documentation-only**, not loaded by the current code.
 5. Retire Arduino firmware and serial bridge only after the Pi adapter is implemented and hardware-verified; do not falsely mark it removed.
 
 **Reference manuals:** Raspberry Pi camera and GPIO docs (raspberrypi.com/documentation), PCA9685 datasheet/breakout documentation, exact MOSFET module datasheet, actual DC fan label/datasheet. Parts must be verified against the installed boards.
