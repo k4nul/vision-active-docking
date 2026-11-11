@@ -1,7 +1,10 @@
-# Architecture contract (prototype draft)
+# Architecture contract (existing Arduino software + new Pi hardware target)
 
-## Defined physical system
-Raspberry Pi 3 + camera → USB Serial → Arduino → four independent PWM MOSFET drivers → four inward-facing 5V fans. Fans act on the canopy, NOT directly on the payload. Delay, pendulum motion and airflow turbulence must be measured.
+## Defined physical system (revised target, not wired)
+
+**Current hardware target:** Raspberry Pi 3 + Camera Module 3 AF via CSI → PCA9685 via I²C (3.3 V logic) → four independent **3.3 V-input-compatible MOSFET power channels** → inward-facing DC 5 V fans. Fan power is external regulated 5 V ≥3 A, Pi power is separate, all grounds share a reference. Wooden square frame uses four approx. 50 × 5 × 2 cm boards, with side-center adjustable fan mounts and a separate elevated camera bracket.
+
+The older Raspberry Pi → USB Serial → Arduino → MOSFET implementation remains **software-only legacy** in this repository. Arduino watchdog guarantees are **not** inherited by PCA9685. See [HARDWARE_DESIGN.md](HARDWARE_DESIGN.md) for actual pin map, wiring, faults and mechanical prototype measurements.
 
 ## Layer boundaries
 
@@ -9,8 +12,8 @@ Raspberry Pi 3 + camera → USB Serial → Arduino → four independent PWM MOSF
 2. Marker verification: ArUco / AprilTag detected separately; marker-to-object ROI association, recent N-of-M positive evidence.
 3. Decision: single-track identity, ACCEPT latch, negative verification window, SAFE_ACCEPT and fault latch.
 4. Control: candidate target coordinate, normalized x/y error, single dominant axis, piecewise 50/65/85% duty, dead zone.
-5. Bridge: fresh command only, explicit ARM/STOP, ACK, periodic 20Hz transmission and stale-frame suppression.
-6. MCU: independently enforce 300ms command watchdog, no automatic re-arm on timeout.
+5. **Current legacy bridge only:** fresh Arduino Serial command, explicit ARM/STOP, ACK, ~20 Hz transmission and stale-frame suppression. **Future target bridge:** Pi I²C PWM adapter with explicit actuator-enable and stale-command handling, not implemented.
+6. **Legacy MCU only:** independently enforces 300 ms watchdog. **New target:** requires separately designed independent disable/watchdog (not present in PCA9685 alone).
 
 Do not treat the bare P0–P2 pyserial bench client as a ROS node or production bridge.
 
@@ -18,7 +21,8 @@ Do not treat the bare P0–P2 pyserial bench client as a ROS node or production 
 
 - vision_node: Camera + object tracking + marker association → /dock/observation
 - decision_control_node: observation → /dock/state and /dock/fan_command
-- serial_bridge_node: validated /dock/fan_command → MCU; /dock/actuator_status
+- actuator_bridge_node: validated /dock/fan_command → Pi I²C/PCA9685 + external enable/watchdog; /dock/actuator_status (**not implemented**)
+- serial_bridge_node: **legacy alternative** for existing Arduino firmware, not a component of revised hardware target
 
 Message definitions in interfaces/msg are planned contracts, not a compiled ROS package. Their eventual location will be active_docking_interfaces/msg (ament_cmake, rosidl_generate_interfaces).
 
@@ -46,7 +50,7 @@ Frame 320x240; x grows right, y grows down. Error = (Tx-Px, Ty-Py). Select PUSH 
 
 Mapping is experimental; do not assume canopy displacement follows the fan's nominal airflow vector. A camera at an oblique angle introduces height-dependent parallax. Do not infer final landing solely from the visible canopy centroid.
 
-## Serial v1 specification
+## Serial v1 specification — legacy Arduino firmware ONLY
 
 ASCII line: $BODY*XX followed by LF, XX = two uppercase hexadecimal digits of XOR-8 across BODY bytes.
 
@@ -67,4 +71,4 @@ XX above is a placeholder: always generate the actual value with core.protocol.
 
 ## Verification boundary
 
-Unit tests and CI check pure Python protocol, decision and controller only. They cannot prove physical PWM frequency, MOSFET electrical safety, fan startup behavior, camera acquisition, or docking results. P7 success requires logged physical landing errors under matched conditions.
+Unit tests and CI check pure Python protocol, decision and controller only; the current protocol/transport tests exercise the **Arduino legacy path**. They cannot prove physical PWM frequency, MOSFET electrical safety, fan startup behavior, camera acquisition, or docking results. P7 success requires logged physical landing errors under matched conditions.

@@ -1,0 +1,42 @@
+# TARGET HARDWARE INVENTORY / WIRING — documentation only (2026-11-11)
+# This file is NOT consumed by existing host scripts or Arduino firmware.
+# Do not arm or power fans based only on these proposed settings.
+version: "hardware-draft-0.1"
+runtime_status: not_implemented
+controller: raspberry_pi_3
+camera:
+  module: camera_module_3_af
+  interface: csi_15pin
+  driver: picamera2_candidate
+pwm:
+  controller: pca9685
+  bus: 1
+  i2c_address_candidate: "0x40" # check physical address jumpers and i2cdetect
+  logic_vcc_v: 3.3
+  servo_v_plus_for_fans: false
+  channel_map: {N: 0, S: 1, E: 2, W: 3}
+  output_enable: independent_default_disabled_design_required
+  pwm_frequency_hz: null # fan/mosfet duty and acoustic characterization required
+actuators:
+  fan_voltage_v: 5.0
+  fan_nominal_current_a: 0.20
+  fan_count: 4
+  driver: four_independent_3v3_logic_low_side_mosfet_channels
+  power_supply: external_regulated_5v_min_3a
+  common_ground: true
+  fan_pins_not_connected_to_pi_or_pca: true
+  start_duty_percent: null
+  hold_duty_percent: null
+  independent_watchdog_verified: false
+mechanical:
+  board_length_mm: 500
+  board_width_mm: 50
+  board_thickness_mm: 20
+  frame_inner_opening_mm: null # measure after actual joints
+  fan_mounts: four_mid_sides_adjustable
+  canopy_diameter_candidates_mm: [100, 120, 150]
+verification:
+  physical_fans_powered: false
+  camera_connected_and_tested: false
+  hw_p0_completed: false
+  physical_closed_loop_tested: false
