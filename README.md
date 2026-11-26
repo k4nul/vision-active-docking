@@ -1,6 +1,6 @@
 # Vision-Based Active Docking System for Passive Objects
 
-**Status: the Raspberry Pi 3 + PCA9685 hardware target is documented, but not powered or validated. Existing Arduino P0–P2 firmware and test utilities are legacy software prototypes, not a Raspberry Pi/PCA9685 motor driver. Full ROS 2 operation NOT yet verified.**
+**Status: the Raspberry Pi 3 + PCA9685 hardware target is documented, but not powered or validated. The PCA9685 fan backend and Pi bring-up tools are implemented and tested in simulation only. Existing Arduino P0–P2 firmware and test utilities are legacy software prototypes. Full ROS 2 operation NOT yet verified.**
 
 수동 낙하 물체를 카메라로 검출하고, ArUco/AprilTag 마커를 검증하여, 4개 DC 팬(N/S/E/W)의 횡풍으로 도킹 중심에 유도하거나 외곽으로 배출하는 시스템.
 
@@ -12,12 +12,12 @@
 - Raspberry Pi physical pins to PCA9685: **1→VCC (3.3 V), 3→SDA, 5→SCL, 6→GND**. Proposed fan channels: **CH0=N, CH1=S, CH2=E, CH3=W**. PCA9685 servo **V+ is not a PWM motor output**.
 - **Not yet available/verified:** suitable MOSFET power channels, 5 V/3 A PSU, electrical fault cutoff/OE/watchdog solution, real fan force, frame/camera setup. Existing TD62783 source-driver example is not the selected power MOSFET solution.
 - **Safety gap:** unlike the legacy Arduino 300 ms watchdog, the PCA9685 can keep its last output if the Pi stalls. A hardware power cutoff is mandatory for manual tests; independent watchdog/disable is needed before unattended operation.
-- **Read [Hardware design](docs/HARDWARE_DESIGN.md)** for wiring, BOM, safety and HW-P0–HW-P6 experiments. `config/hardware-rpi-pca9685.yaml` is **documentation-only**.
+- **Read [Hardware design](docs/HARDWARE_DESIGN.md)** for wiring, BOM, safety and HW-P0–HW-P6 experiments. `config/hardware-rpi-pca9685.yaml` holds the candidate values loaded by the Pi tools.
 
 ### Legacy Arduino implementation — not connected to new hardware
 
 - `firmware/active_docking/active_docking.ino`, `tools.fan_sweep`, `tools.serial_smoke` and `config/docking.yaml` currently target **Arduino UNO R3 / classic Nano** using D3/D9/D10/D11 PWM and USB Serial.
-- They remain for regression/prototype preservation; do **not** run their hardware commands expecting PCA9685 outputs. The Pi I²C actuator backend must be implemented and independently tested before actual four-fan control.
+- They remain for regression/prototype preservation; do **not** run their hardware commands expecting PCA9685 outputs. Use the [Pi/PCA9685 bring-up tools](docs/RPI_TESTING.md#pipca9685-bring-up-tools) for the new hardware.
 
 ## Implemented
 
@@ -44,6 +44,22 @@ Python 3.10+ recommended.
     python -m tools.integration_dry_run
 
 The core/ directory is ROS-independent. None of these commands energizes fans.
+
+With `numpy`, `opencv-contrib-python` and `pyyaml` installed, the Pi tools also run against a simulated PCA9685 and a synthetic camera:
+
+    python -m tools.actuator_watchdog_check --fake --enable-output
+    python -m tools.live_dock --source synthetic --actuator pca9685 --fake --enable-output
+
+## Build the ROS 2 message interfaces
+
+From the repository root, with ROS 2 Jazzy and colcon available:
+
+    source /opt/ros/jazzy/setup.bash
+    colcon build --base-paths interfaces --executor sequential
+    source install/local_setup.bash
+    ros2 interface show active_docking_interfaces/msg/FanCommand
+
+The package generates the message types used by the planned docking nodes.
 
 ## P0/P1: Bench bring-up
 
@@ -89,7 +105,7 @@ Vision scripts require OpenCV with ArUco functionality, except camera_smoke (Pic
 - Duty breakpoints and detection windows are provisional. Start with one-axis piecewise control, **not PID**.
 - Host scripts require explicit --enable-output; MCU independently disarms on command timeout.
 
-See docs/ARCHITECTURE.md and docs/PROTOTYPES.md for interfaces, state semantics and test acceptance gates.
+See the [handoff](docs/HANDOFF.md) for the next work, the [Pi test runbook](docs/RPI_TESTING.md) for SSH and verification, the [architecture](docs/ARCHITECTURE.md) for integration contracts, and the [prototype gates](docs/PROTOTYPES.md) for acceptance criteria.
 
 ## Contribution and commits
 

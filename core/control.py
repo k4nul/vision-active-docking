@@ -1,8 +1,16 @@
 """Single dominant-axis piecewise fan control (P6 dry-run reference)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isfinite
 
 from core.protocol import FanDuty, OFF
+
+FAN_FIELDS = {"N": "north", "S": "south", "E": "east", "W": "west"}
+PUSHES = ("PUSH_RIGHT", "PUSH_LEFT", "PUSH_DOWN", "PUSH_UP")
+
+
+def _default_push_mapping():
+    # Candidate map for four inward-facing fans; measure actual sign on hardware.
+    return {"PUSH_RIGHT": "W", "PUSH_LEFT": "E", "PUSH_DOWN": "N", "PUSH_UP": "S"}
 
 
 @dataclass(frozen=True)
@@ -18,6 +26,12 @@ class ControlConfig:
     far_duty: int = 85
     fine_limit: int = 55
     fine_norm: float = 0.20
+    push_mapping: dict = field(default_factory=_default_push_mapping)
+
+    def __post_init__(self):
+        if sorted(self.push_mapping) != sorted(PUSHES) or not all(
+                fan in FAN_FIELDS for fan in self.push_mapping.values()):
+            raise ValueError("push_mapping must map each PUSH_* to one of N, S, E, W")
 
 
 @dataclass(frozen=True)
@@ -52,11 +66,5 @@ def compute_fans(px, py, tx, ty, cfg=None, fine=False):
         push = "PUSH_RIGHT" if ex > 0 else "PUSH_LEFT"
     else:
         push = "PUSH_DOWN" if ey > 0 else "PUSH_UP"
-    # Candidate map for four inward-facing fans; measure actual sign on hardware.
-    output = {
-        "PUSH_RIGHT": FanDuty(west=duty),
-        "PUSH_LEFT": FanDuty(east=duty),
-        "PUSH_DOWN": FanDuty(north=duty),
-        "PUSH_UP": FanDuty(south=duty),
-    }[push]
+    output = FanDuty(**{FAN_FIELDS[cfg.push_mapping[push]]: duty})
     return ControlResult(push, duty, output, ex, ey)

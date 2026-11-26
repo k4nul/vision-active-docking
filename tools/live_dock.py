@@ -1,0 +1,160 @@
+"""HW-P3..HW-P5: camera -> tracking/marker -> decision -> control -> PCA9685.
+
+Default is fully non-actuating: --actuator none only logs the commands it
+would send. --actuator pca9685 without --enable-output opens the real board and
+holds every channel OFF (wiring/I2C check under load of the vision loop).
+--enable-output with a typed confirmation lets the controller drive fans.
+The background is learned from the first frames: keep the drop area empty.
+
+    python3 -m tools.live_dock --source synthetic                   # PC/Pi dry run
+    python3 -m tools.live_dock --source picamera --seconds 20       # vision only
+    python3 -m tools.live_dock --actuator pca9685 --seconds 20      # outputs held OFF
+    python3 -m tools.live_dock --actuator pca9685 --enable-output   # live
+    python3 -m tools.live_dock --actuator pca9685 --enable-output --force-target ACCEPT
+"""
+import argparse
+import collections
+import time
+
+from core.actuator import ActuatorFault
+from core.camera import open_source
+from core.decision import DecisionEngine, Mode
+from core.protocol import OFF
+from core.runtime import DockingController
+from core.vision import VisionPipeline
+from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
+                       load_config, raise_on_sigterm)
+
+
+def percentile(values, q):
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[int(q * (len(ordered) - 1))]
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_common_args(p)
+    p.add_argument("--source", default="picamera",
+                   help="picamera | synthetic[:<id>|:none] | folder:<dir>")
+    p.add_argument("--actuator", choices=["none", "pca9685"], default="none")
+    p.add_argument("--enable-output", action="store_true")
+    p.add_argument("--force-target", choices=["ACCEPT"],
+                   help="Supervised P7 baseline: guide any single stable track to ACCEPT")
+    p.add_argument("--seconds", type=float, default=30.0)
+    p.add_argument("--no-markers", action="store_true", help="Skip ArUco detection")
+    p.add_argument("--quiet", action="store_true")
+    args = p.parse_args(argv)
+    if args.enable_output and args.actuator == "none":
+        p.error("--enable-output requires --actuator pca9685")
+    if args.force_target and not args.enable_output:
+        print("note: --force-target only changes logged commands without --enable-output")
+    cfg = load_config(args)
+    v = cfg.vision
+    engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
+                            negative_frames=v.negative_evaluable_frames,
+                            verify_seconds=v.verify_s)
+    controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
+                                   cfg.camera.frame_stale_s, engine, args.force_target)
+    pipeline = VisionPipeline(v, use_markers=not args.no_markers)
+
+    live = False
+    if args.actuator == "pca9685":
+        what = "let the docking controller drive fans"
+        if args.force_target:
+            what += " with marker classification BYPASSED (supervised ACCEPT)"
+        live = confirm_live(args, what)
+    raise_on_sigterm()
+    actuator = bus = None
+    if args.actuator == "pca9685":
+        actuator, bus = build_actuator(args, cfg)
+    source = open_source(args.source, cfg.camera.width, cfg.camera.height,
+                         cfg.camera.fps_target, realtime=True)
+    log = JsonlLog("live-dock", {"config": cfg.source, "source": source.info,
+                                 "actuator": args.actuator, "live": live, "fake": args.fake,
+                                 "force_target": args.force_target}, enabled=not args.no_log)
+    modes = collections.Counter()
+    latencies, frames, exit_code = [], 0, 0
+    last_mode = None
+    try:
+        if actuator:
+            actuator.open()
+            actuator.start_watchdog_thread()
+            if live:
+                actuator.enable()
+        start = time.monotonic()
+        while time.monotonic() - start < args.seconds:
+            try:
+                frame, t, meta = source.read()
+            except StopIteration:
+                break
+            frames += 1
+            result = pipeline.process(frame, t)
+            if result is None:
+                if actuator:
+                    actuator.command(OFF)
+                if pipeline.detector.ready and not args.quiet:
+                    print(f"background learned from {v.background_frames} frames")
+                continue
+            now = time.monotonic()
+            step = controller.step(result.observation, t, now)
+            applied = actuator.command(step.fans) if actuator else OFF
+            mode = step.decision.mode
+            modes[mode.value] += 1
+            latencies.append(now - t)
+            obs = result.observation
+            log.write({
+                "type": "frame", "i": frames, "t": round(t, 5),
+                "latency_ms": round((now - t) * 1000, 1), "track_id": obs.track_id,
+                "object_count": obs.object_count,
+                "cx": None if obs.x is None else round(obs.x, 1),
+                "cy": None if obs.y is None else round(obs.y, 1),
+                "vx": round(result.vx, 1), "vy": round(result.vy, 1),
+                "marker_id": result.marker_id, "marker_valid": obs.marker_valid_now,
+                "evaluable": obs.marker_roi_evaluable, "ambiguous": obs.association_ambiguous,
+                "stable": obs.tracking_stable, "sharpness": round(result.sharpness, 1),
+                "mode": mode.value, "reason": step.decision.reason, "push": step.push,
+                "target": step.target, "command": dict(zip("NSEW", step.fans.values())),
+                "applied": dict(zip("NSEW", applied.values())), "note": step.note,
+                **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
+            if not args.quiet and (mode != last_mode or frames % 20 == 0):
+                pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"
+                print(f"{t - start:6.2f}s {mode.value:<14} obj={obs.object_count} {pos:<11} "
+                      f"marker={result.marker_id:>2} push={step.push:<10} "
+                      f"fans={applied.values()} {step.decision.reason}")
+            last_mode = mode
+            if mode == Mode.FAIL_SAFE:
+                print(f"FAIL_SAFE latched ({step.note or step.decision.reason}); stopping")
+                exit_code = 3
+                break
+    except ActuatorFault as exc:
+        print(f"ACTUATOR FAULT: {exc}")
+        log.write({"type": "fault", "error": str(exc)})
+        exit_code = 2
+    except KeyboardInterrupt:
+        print("Interrupted; outputs OFF")
+        exit_code = 130
+    finally:
+        source.close()
+        if actuator:
+            try:
+                actuator.close()
+                log.write({"type": "close", "outputs": actuator.read_outputs()})
+            except Exception as exc:
+                print(f"ALL-OFF FAILED ({exc}); USE THE MANUAL FAN CUTOFF")
+                exit_code = exit_code or 2
+            bus.close()
+        summary = {"type": "summary", "frames": frames, "modes": dict(modes),
+                   "latency_p50_ms": None if not latencies else round(percentile(latencies, 0.5) * 1000, 1),
+                   "latency_p95_ms": None if not latencies else round(percentile(latencies, 0.95) * 1000, 1),
+                   "exit_code": exit_code}
+        log.write(summary)
+        log.close()
+        print("summary:", {k: val for k, val in summary.items() if k != "type"})
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

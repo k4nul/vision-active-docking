@@ -1,0 +1,118 @@
+"""Load config/hardware-rpi-pca9685.yaml into typed runtime settings.
+
+PyYAML (python3-yaml on Raspberry Pi OS) is required to read the file. Without
+it the built-in defaults below are used; tests keep them equal to the file.
+"""
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from core.actuator import ActuatorConfig
+from core.control import ControlConfig
+
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "hardware-rpi-pca9685.yaml"
+
+
+@dataclass(frozen=True)
+class CameraConfig:
+    width: int = 320
+    height: int = 240
+    fps_target: float = 20.0
+    frame_stale_s: float = 0.2
+
+
+@dataclass(frozen=True)
+class VisionConfig:
+    roi: tuple = (0, 0, 320, 240)
+    background_frames: int = 15
+    diff_threshold: int = 30
+    min_contour_area: float = 300.0
+    max_track_jump_px: float = 60.0
+    max_missing_frames: int = 5
+    aruco_dictionary: str = "DICT_4X4_50"
+    valid_marker_ids: tuple = (1, 2, 3)
+    marker_bbox_margin_px: int = 10
+    min_evaluable_area: float = 600.0
+    min_sharpness: float = 0.0
+    marker_history: int = 5
+    positive_hits: int = 3
+    negative_evaluable_frames: int = 8
+    verify_s: float = 0.35
+
+
+@dataclass(frozen=True)
+class TargetConfig:
+    camera: CameraConfig = field(default_factory=CameraConfig)
+    actuator: ActuatorConfig = field(default_factory=ActuatorConfig)
+    vision: VisionConfig = field(default_factory=VisionConfig)
+    control: ControlConfig = field(default_factory=ControlConfig)
+    accept_target: tuple = (160, 120)
+    reject_target: tuple = (290, 120)
+    source: str = "built-in defaults"
+
+
+def from_dict(data: dict, source="dict") -> TargetConfig:
+    cam = data.get("camera", {})
+    pwm = data.get("pwm", {})
+    act = data.get("actuators", {})
+    vis = data.get("vision", {})
+    ctl = data.get("control", {})
+    camera = CameraConfig(
+        width=int(cam.get("width", 320)), height=int(cam.get("height", 240)),
+        fps_target=float(cam.get("fps_target", 20)),
+        frame_stale_s=float(cam.get("frame_stale_ms", 200)) / 1000)
+    address = pwm.get("address", "0x40")
+    actuator = ActuatorConfig(
+        bus=int(pwm.get("bus", 1)),
+        address=int(address, 0) if isinstance(address, str) else int(address),
+        pwm_frequency_hz=float(pwm.get("pwm_frequency_hz") or 200),
+        channel_map={k: int(v) for k, v in pwm.get("channel_map", {"N": 0, "S": 1, "E": 2, "W": 3}).items()},
+        max_duty=int(act.get("max_duty_percent", 85)),
+        command_timeout_s=float(act.get("command_timeout_ms", 300)) / 1000,
+        verify_readback=bool(act.get("verify_readback", True)),
+        oe_gpio=pwm.get("oe_gpio"))
+    vision = VisionConfig(
+        roi=tuple(vis.get("roi", (0, 0, camera.width, camera.height))),
+        background_frames=int(vis.get("background_frames", 15)),
+        diff_threshold=int(vis.get("diff_threshold", 30)),
+        min_contour_area=float(vis.get("min_contour_area", 300)),
+        max_track_jump_px=float(vis.get("max_track_jump_px", 60)),
+        max_missing_frames=int(vis.get("max_missing_frames", 5)),
+        aruco_dictionary=str(vis.get("aruco_dictionary", "DICT_4X4_50")),
+        valid_marker_ids=tuple(vis.get("valid_marker_ids", (1, 2, 3))),
+        marker_bbox_margin_px=int(vis.get("marker_bbox_margin_px", 10)),
+        min_evaluable_area=float(vis.get("min_evaluable_area", 600)),
+        min_sharpness=float(vis.get("min_sharpness", 0.0)),
+        marker_history=int(vis.get("marker_history", 5)),
+        positive_hits=int(vis.get("positive_hits", 3)),
+        negative_evaluable_frames=int(vis.get("negative_evaluable_frames", 8)),
+        verify_s=float(vis.get("verify_ms", 350)) / 1000)
+    dead = ctl.get("deadzone_xy", (15, 15))
+    thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))
+    duties = ctl.get("candidate_duty", (50, 65, 85))
+    control = ControlConfig(
+        width=camera.width, height=camera.height,
+        dead_x=float(dead[0]), dead_y=float(dead[1]),
+        near_norm=float(thresholds[0]), far_norm=float(thresholds[1]),
+        near_duty=int(duties[0]), mid_duty=int(duties[1]), far_duty=int(duties[2]),
+        fine_limit=int(ctl.get("fine_limit", 55)),
+        push_mapping=dict(ctl.get("push_mapping", ControlConfig().push_mapping)))
+    return TargetConfig(
+        camera=camera, actuator=actuator, vision=vision, control=control,
+        accept_target=tuple(ctl.get("accept_target", (160, 120))),
+        reject_target=tuple(ctl.get("reject_target", (290, 120))),
+        source=source)
+
+
+def load(path=None, warn=print) -> TargetConfig:
+    path = Path(path) if path else DEFAULT_PATH
+    try:
+        import yaml
+    except ImportError:
+        if path != DEFAULT_PATH:
+            raise RuntimeError("PyYAML is required to read a custom config "
+                               "(sudo apt install python3-yaml)")
+        warn("PyYAML not installed; using built-in defaults that mirror "
+             f"{DEFAULT_PATH.name}. Install python3-yaml to load edits.")
+        return TargetConfig()
+    with open(path, encoding="utf-8") as handle:
+        return from_dict(yaml.safe_load(handle) or {}, source=str(path))

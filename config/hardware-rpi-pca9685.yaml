@@ -1,22 +1,28 @@
-# TARGET HARDWARE INVENTORY / WIRING — documentation only (2026-11-11)
-# This file is NOT consumed by existing host scripts or Arduino firmware.
-# Do not arm or power fans based only on these proposed settings.
-version: "hardware-draft-0.1"
-runtime_status: not_implemented
+# Raspberry Pi 3 + PCA9685 target configuration (revised 2026-11-26).
+# Loaded by core.hw_config for the HW-P0..HW-P5 tools (tools.pca9685_check,
+# tools.pca_fan_sweep, tools.actuator_watchdog_check, tools.camera_check,
+# tools.live_dock). Every value is a CANDIDATE until a hardware gate measures it.
+# Do not power fans based only on these settings. Keep the manual fan cutoff in reach.
+version: "hardware-draft-0.2"
+runtime_status: bench_tools_unverified
 controller: raspberry_pi_3
 camera:
   module: camera_module_3_af
   interface: csi_15pin
-  driver: picamera2_candidate
+  driver: picamera2
+  width: 320
+  height: 240
+  fps_target: 20
+  frame_stale_ms: 200
 pwm:
   controller: pca9685
   bus: 1
-  i2c_address_candidate: "0x40" # check physical address jumpers and i2cdetect
+  address: "0x40" # check physical address jumpers and i2cdetect
   logic_vcc_v: 3.3
   servo_v_plus_for_fans: false
   channel_map: {N: 0, S: 1, E: 2, W: 3}
-  output_enable: independent_default_disabled_design_required
-  pwm_frequency_hz: null # fan/mosfet duty and acoustic characterization required
+  pwm_frequency_hz: 200 # candidate; characterize start/hold duty, noise and heat in HW-P0
+  oe_gpio: null # BCM pin wired to PCA9685 OE (active low, pull-up required); null = not wired
 actuators:
   fan_voltage_v: 5.0
   fan_nominal_current_a: 0.20
@@ -25,9 +31,36 @@ actuators:
   power_supply: external_regulated_5v_min_3a
   common_ground: true
   fan_pins_not_connected_to_pi_or_pca: true
-  start_duty_percent: null
-  hold_duty_percent: null
+  max_duty_percent: 85 # commands above this latch a fault
+  command_timeout_ms: 300 # software watchdog; not an independent hardware cutoff
+  verify_readback: true
+  start_duty_percent: null # measure in HW-P0
+  hold_duty_percent: null # measure in HW-P0
   independent_watchdog_verified: false
+vision:
+  roi: [0, 0, 320, 240]
+  background_frames: 15
+  diff_threshold: 30
+  min_contour_area: 300
+  max_track_jump_px: 60
+  max_missing_frames: 5
+  aruco_dictionary: DICT_4X4_50
+  valid_marker_ids: [1, 2, 3]
+  marker_bbox_margin_px: 10
+  min_evaluable_area: 600
+  min_sharpness: 0.0 # Laplacian variance; 0 disables the blur gate until measured
+  marker_history: 5
+  positive_hits: 3
+  negative_evaluable_frames: 8
+  verify_ms: 350
+control:
+  accept_target: [160, 120]
+  reject_target: [290, 120]
+  deadzone_xy: [15, 15]
+  thresholds_normalized: [0.12, 0.25]
+  candidate_duty: [50, 65, 85]
+  fine_limit: 55
+  push_mapping: {PUSH_RIGHT: W, PUSH_LEFT: E, PUSH_DOWN: N, PUSH_UP: S} # verify in HW-P2
 mechanical:
   board_length_mm: 500
   board_width_mm: 50

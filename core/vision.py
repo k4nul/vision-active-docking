@@ -1,0 +1,216 @@
+"""Static-background foreground tracking plus ArUco marker association.
+
+Needs numpy and OpenCV with cv2.aruco (python3-opencv on Raspberry Pi OS).
+Object detection and marker verification stay separate: a missing tag never
+proves an object is invalid, and more than one blob makes association
+ambiguous so the decision core suppresses REJECT airflow.
+"""
+from dataclasses import dataclass
+from math import hypot
+from typing import Optional
+
+from core.decision import Observation
+from core.hw_config import VisionConfig
+
+
+@dataclass(frozen=True)
+class Blob:
+    cx: float
+    cy: float
+    area: float
+    bbox: tuple  # x, y, w, h
+
+
+@dataclass(frozen=True)
+class MarkerHit:
+    marker_id: int
+    cx: float
+    cy: float
+
+
+@dataclass(frozen=True)
+class FrameResult:
+    timestamp: float
+    observation: Observation
+    blobs: tuple = ()
+    markers: tuple = ()
+    vx: float = 0.0
+    vy: float = 0.0
+    marker_id: int = -1
+    sharpness: float = 0.0
+    note: str = ""
+
+
+def _gray(frame):
+    import cv2
+    if frame.ndim == 2:
+        return frame
+    return cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+
+class ForegroundDetector:
+    def __init__(self, cfg: VisionConfig):
+        self.cfg = cfg
+        self._acc = None
+        self._count = 0
+        self.background = None
+
+    @property
+    def ready(self):
+        return self.background is not None
+
+    def add_background(self, frame):
+        import numpy as np
+        gray = _gray(frame).astype(np.float32)
+        self._acc = gray if self._acc is None else self._acc + gray
+        self._count += 1
+        if self._count >= self.cfg.background_frames:
+            self.background = (self._acc / self._count).astype(np.uint8)
+        return self.ready
+
+    def detect(self, gray):
+        import cv2
+        x, y, w, h = self.cfg.roi
+        diff = cv2.absdiff(self.background[y:y + h, x:x + w], gray[y:y + h, x:x + w])
+        diff = cv2.GaussianBlur(diff, (5, 5), 0)
+        _, mask = cv2.threshold(diff, self.cfg.diff_threshold, 255, cv2.THRESH_BINARY)
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        blobs = []
+        for contour in contours:
+            area = cv2.contourArea(contour)
+            if area < self.cfg.min_contour_area:
+                continue
+            m = cv2.moments(contour)
+            if m["m00"] <= 0:
+                continue
+            bx, by, bw, bh = cv2.boundingRect(contour)
+            blobs.append(Blob(m["m10"] / m["m00"] + x, m["m01"] / m["m00"] + y,
+                              area, (bx + x, by + y, bw, bh)))
+        return sorted(blobs, key=lambda b: b.area, reverse=True)
+
+
+class CentroidTracker:
+    """Single-object nearest-centroid tracker with conservative identity."""
+
+    def __init__(self, cfg: VisionConfig):
+        self.cfg = cfg
+        self.next_id = 1
+        self.track_id = None
+        self.last = None
+        self.last_t = None
+        self.missing = 0
+
+    def update(self, blobs, t):
+        """Return (track_id, blob, vx, vy, stable)."""
+        if not blobs:
+            self.missing += 1
+            if self.missing > self.cfg.max_missing_frames:
+                self.track_id, self.last, self.last_t = None, None, None
+            return None, None, 0.0, 0.0, False
+        blob = blobs[0]
+        if self.last is not None:
+            blob = min(blobs, key=lambda b: hypot(b.cx - self.last.cx, b.cy - self.last.cy))
+        stable = True
+        vx = vy = 0.0
+        if self.last is None:
+            self.track_id = self.next_id
+            self.next_id += 1
+            stable = False  # one frame is not a stable track yet
+        else:
+            jump = hypot(blob.cx - self.last.cx, blob.cy - self.last.cy)
+            if jump > self.cfg.max_track_jump_px:
+                self.track_id = self.next_id  # identity cannot be carried over
+                self.next_id += 1
+                stable = False
+            elif t > self.last_t:
+                vx = (blob.cx - self.last.cx) / (t - self.last_t)
+                vy = (blob.cy - self.last.cy) / (t - self.last_t)
+        self.last, self.last_t, self.missing = blob, t, 0
+        return self.track_id, blob, vx, vy, stable
+
+
+class MarkerDetector:
+    def __init__(self, cfg: VisionConfig):
+        import cv2
+        if not hasattr(cv2, "aruco"):
+            raise RuntimeError("OpenCV build lacks cv2.aruco (install python3-opencv "
+                               "or opencv-contrib-python)")
+        aruco = cv2.aruco
+        dictionary = aruco.getPredefinedDictionary(getattr(aruco, cfg.aruco_dictionary))
+        if hasattr(aruco, "ArucoDetector"):
+            detector = aruco.ArucoDetector(dictionary, aruco.DetectorParameters())
+            self._detect = detector.detectMarkers
+        else:  # OpenCV < 4.7
+            params = aruco.DetectorParameters_create()
+            self._detect = lambda g: aruco.detectMarkers(g, dictionary, parameters=params)
+        self.valid_ids = set(cfg.valid_marker_ids)
+
+    def detect(self, gray):
+        corners, ids, _ = self._detect(gray)
+        if ids is None:
+            return []
+        hits = []
+        for quad, ident in zip(corners, ids.flatten()):
+            pts = quad.reshape(-1, 2)
+            hits.append(MarkerHit(int(ident), float(pts[:, 0].mean()), float(pts[:, 1].mean())))
+        return hits
+
+
+def _inside(marker, bbox, margin):
+    x, y, w, h = bbox
+    return (x - margin <= marker.cx <= x + w + margin
+            and y - margin <= marker.cy <= y + h + margin)
+
+
+@dataclass
+class VisionPipeline:
+    cfg: VisionConfig
+    detector: ForegroundDetector = None
+    tracker: CentroidTracker = None
+    markers: Optional[MarkerDetector] = None
+    use_markers: bool = True
+
+    def __post_init__(self):
+        self.detector = self.detector or ForegroundDetector(self.cfg)
+        self.tracker = self.tracker or CentroidTracker(self.cfg)
+        if self.use_markers and self.markers is None:
+            self.markers = MarkerDetector(self.cfg)
+
+    def process(self, frame, t) -> Optional[FrameResult]:
+        """Return None while learning the background, else a FrameResult."""
+        if not self.detector.ready:
+            self.detector.add_background(frame)
+            return None
+        import cv2
+        gray = _gray(frame)
+        blobs = self.detector.detect(gray)
+        markers = self.markers.detect(gray) if self.markers else []
+        sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        track_id, blob, vx, vy, stable = self.tracker.update(blobs, t)
+        if blob is None:
+            return FrameResult(t, Observation(None, 0), tuple(blobs), tuple(markers),
+                               sharpness=sharpness, note="no object")
+        inside = [m for m in markers if _inside(m, blob.bbox, self.cfg.marker_bbox_margin_px)]
+        valid = any(m.marker_id in self.markers.valid_ids for m in inside) if self.markers else False
+        rx, ry, rw, rh = self.cfg.roi
+        bx, by, bw, bh = blob.bbox
+        fully_visible = bx > rx and by > ry and bx + bw < rx + rw and by + bh < ry + rh
+        evaluable = (self.markers is not None and fully_visible
+                     and blob.area >= self.cfg.min_evaluable_area
+                     and sharpness >= self.cfg.min_sharpness)
+        # A marker inside a different blob means overlap with another object.
+        foreign = any(not _inside(m, blob.bbox, self.cfg.marker_bbox_margin_px)
+                      and any(_inside(m, b.bbox, 0) for b in blobs if b is not blob)
+                      for m in markers)
+        observation = Observation(
+            track_id, len(blobs), blob.cx, blob.cy,
+            marker_valid_now=valid,
+            marker_roi_evaluable=evaluable or valid,
+            association_ambiguous=len(blobs) > 1 or foreign,
+            tracking_stable=stable)
+        marker_id = inside[0].marker_id if inside else -1
+        return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
+                           marker_id, sharpness)

@@ -12,7 +12,7 @@ The older Raspberry Pi → USB Serial → Arduino → MOSFET implementation rema
 2. Marker verification: ArUco / AprilTag detected separately; marker-to-object ROI association, recent N-of-M positive evidence.
 3. Decision: single-track identity, ACCEPT latch, negative verification window, SAFE_ACCEPT and fault latch.
 4. Control: candidate target coordinate, normalized x/y error, single dominant axis, piecewise 50/65/85% duty, dead zone.
-5. **Current legacy bridge only:** fresh Arduino Serial command, explicit ARM/STOP, ACK, ~20 Hz transmission and stale-frame suppression. **Future target bridge:** Pi I²C PWM adapter with explicit actuator-enable and stale-command handling, not implemented.
+5. **Current legacy bridge only:** fresh Arduino Serial command, explicit ARM/STOP, ACK, ~20 Hz transmission and stale-frame suppression. **Target bridge:** `core/actuator.py` drives the PCA9685 over Pi I²C with explicit enable, read-back, a max-duty fault latch and a 300 ms stale-command timeout. It is tested in simulation only.
 6. **Legacy MCU only:** independently enforces 300 ms watchdog. **New target:** requires separately designed independent disable/watchdog (not present in PCA9685 alone).
 
 Do not treat the bare P0–P2 pyserial bench client as a ROS node or production bridge.
@@ -24,7 +24,13 @@ Do not treat the bare P0–P2 pyserial bench client as a ROS node or production 
 - actuator_bridge_node: validated /dock/fan_command → Pi I²C/PCA9685 + external enable/watchdog; /dock/actuator_status (**not implemented**)
 - serial_bridge_node: **legacy alternative** for existing Arduino firmware, not a component of revised hardware target
 
-Message definitions in interfaces/msg are planned contracts, not a compiled ROS package. Their eventual location will be active_docking_interfaces/msg (ament_cmake, rosidl_generate_interfaces).
+The `active_docking_interfaces` package in `interfaces/` builds the four message contracts with `ament_cmake` and `rosidl_generate_interfaces`.
+
+Before the ROS nodes exist, `tools/live_dock.py` runs the same chain in one host process: `core.camera` → `core.vision` → `core.runtime` (decision and control, stale frame → FAIL_SAFE) → `core.actuator`. The ROS nodes should wrap these modules rather than reimplement them.
+
+The current dry run feeds synthetic observations into `core.decision` and `core.control` and encodes the output through the legacy `core.protocol`. The vision diagnostics run separately. For integration, the observation source must provide frame timestamps, stable track IDs and marker-to-object association. The target actuator bridge needs validated runtime configuration and must route stale observations, invalid commands and link faults to fan-off behavior. The [target hardware configuration](../config/hardware-rpi-pca9685.yaml) records proposed values.
+
+On the Pi, Picamera2 runs on the Raspberry Pi OS host and the Jazzy build runs in an isolated ARM64 container. Connecting host camera and I²C access to the future ROS runtime is part of integration. See the [Pi test runbook](RPI_TESTING.md) for the verified environment.
 
 ## State transitions (future integration)
 
@@ -71,4 +77,4 @@ XX above is a placeholder: always generate the actual value with core.protocol.
 
 ## Verification boundary
 
-Unit tests and CI check pure Python protocol, decision and controller only; the current protocol/transport tests exercise the **Arduino legacy path**. They cannot prove physical PWM frequency, MOSFET electrical safety, fan startup behavior, camera acquisition, or docking results. P7 success requires logged physical landing errors under matched conditions.
+Unit tests and CI cover the Python decision and controller and the legacy Arduino protocol and transport. The Pi smoke test covers message generation and local ROS 2 delivery. Use the [hardware gates](HARDWARE_DESIGN.md) for physical PWM, MOSFET electrical safety, fan startup and camera placement. Closed-loop success requires logged physical landing errors under matched conditions.

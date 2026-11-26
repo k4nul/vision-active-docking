@@ -150,12 +150,14 @@ Collect per-drop logs: `run_id, timestamp, fan_channel, pwm_frequency_hz, duty, 
 
 **Next engineering action:** identify the exact MOSFET module and fan 2-pin connector, verify external 5 V supply ratings, then perform isolated HW-P0. Do not repurpose the TD62783APG source-driver or MB102 as a high-current MOSFET driver / 3 A supply.
 
-## 10. Software migration tracking (not implemented by this document)
+## 10. Software migration tracking
 
-1. Add a Raspberry Pi I²C/PCA9685 hardware adapter under a distinct module, initially with **mock/dry-run default** and explicit physical enable.
-2. Map requested four-fan duties (N,S,E,W) to CH0..CH3. Do not reuse the Arduino `fan_sweep`/`serial_smoke` command for the new actuator path.
-3. Add reset/OE tests, startup-failure behavior, stale-vision/fan timeout handling and power-cut verification before closed loop.
-4. Migrate candidate configuration after driver/tests exist. Until then `config/docking.yaml` remains the **legacy Arduino candidate** and `config/hardware-rpi-pca9685.yaml` is **documentation-only**, not loaded by the current code.
-5. Retire Arduino firmware and serial bridge only after the Pi adapter is implemented and hardware-verified; do not falsely mark it removed.
+1. **Implemented, not hardware-verified (2026-11-26):** `core/pca9685.py` (dependency-free `/dev/i2c` driver and a register-level simulator) and `core/actuator.py` (`FanActuator`: explicit `enable()`, max-duty fault latch, register read-back, 300 ms command timeout with a watchdog thread, all-OFF on open/close/fault, optional active-low OE GPIO).
+2. **Implemented:** N,S,E,W map to CH0..CH3 through `pwm.channel_map`. The Arduino `fan_sweep`/`serial_smoke` tools are not used on this path; `tools/pca_fan_sweep.py` replaces them.
+3. **Partly implemented:** startup all-OFF, stale-frame FAIL_SAFE (`core/runtime.py`) and command timeout are covered by simulation tests and `tools/actuator_watchdog_check.py`. The OE circuit, PCA reset behavior and power-cut tests still need hardware.
+4. **Done:** `config/hardware-rpi-pca9685.yaml` is loaded by `core/hw_config.py` for the Pi tools. `config/docking.yaml` remains the legacy Arduino candidate.
+5. Retire Arduino firmware and serial bridge only after the Pi adapter is hardware-verified; do not falsely mark it removed.
+
+The bring-up command for each gate is in the [Pi test runbook](RPI_TESTING.md#pipca9685-bring-up-tools). The software watchdog runs in the same process as the controller and does not cover a crash or Pi stall.
 
 **Reference manuals:** Raspberry Pi camera and GPIO docs (raspberrypi.com/documentation), PCA9685 datasheet/breakout documentation, exact MOSFET module datasheet, actual DC fan label/datasheet. Parts must be verified against the installed boards.

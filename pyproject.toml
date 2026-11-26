@@ -1,14 +1,15 @@
 [project]
 name = "vision-active-docking-prototype"
 version = "0.1.0"
-description = "Raspberry Pi / Arduino 4-fan active docking prototype"
+description = "Raspberry Pi + PCA9685 (legacy Arduino) 4-fan active docking prototype"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
 serial = ["pyserial>=3.5,<4"]
-vision = ["opencv-contrib-python>=4.8,<5"]
+vision = ["numpy", "opencv-contrib-python>=4.8,<5"]
+hardware = ["pyyaml>=6"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
