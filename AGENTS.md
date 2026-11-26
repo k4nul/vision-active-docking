@@ -7,35 +7,27 @@
     "releaseStatus": "unverified-hardware"
   },
   "map": {
+    "claudeEntryPoint": "CLAUDE.md",
+    "startHere": "docs/HANDOFF.md",
+    "developmentRules": "docs/DEVELOPMENT.md",
     "architecture": "docs/ARCHITECTURE.md",
+    "raspberryPiTesting": "docs/RPI_TESTING.md",
     "prototypeGates": "docs/PROTOTYPES.md",
     "configuration": "config/docking.yaml",
+    "rosInterfaces": "interfaces/",
     "firmware": "firmware/active_docking/active_docking.ino",
     "core": "core/",
+    "diagnostics": "tools/",
     "tests": "tests/",
     "ci": ".github/workflows/ci.yml",
     "hardwareDesign": "docs/HARDWARE_DESIGN.md",
     "hardwareTargetConfig": "config/hardware-rpi-pca9685.yaml"
   },
-  "rules": {
-    "commitFormat": "Conventional Commits: type(scope): imperative summary",
-    "noAutoArm": true,
-    "noUnverifiedHardwareClaims": true,
-    "mustRunBeforeCommit": [
-      "python -m pytest -q",
-      "python -m tools.integration_dry_run"
-    ],
-    "safety": "Current firmware: legacy Arduino MCU watchdog/STOP; new hardware target: independent fan power cutoff and external watchdog/OE design required (not yet implemented).",
-    "priority": "Preserve positively verified objects before rejecting an uncertain object",
-    "prototypeOrder": "P0, P1, P2, P3, P4, P5, P6, P7, P8, P9"
-  },
-  "localOnly": [
-    ".venv/",
-    "build/",
-    "install/",
-    "log/",
-    ".pytest_cache/",
-    "__pycache__/",
-    "captures/"
-  ]
+  "targets": {
+    "raspberryPiTests": {
+      "ssh": "ssh rpi-docking",
+      "endpoint": "pi@192.168.2.2",
+      "runbook": "docs/RPI_TESTING.md"
+    }
+  }
 }

@@ -5,6 +5,8 @@
 
 ## General stop conditions
 
+Run Raspberry Pi checks using the [Pi test runbook](RPI_TESTING.md). See the [handoff](HANDOFF.md) for the current baseline and next gate.
+
 Stop bench testing if a fan heats abnormally, the MOSFET/driver current rating is exceeded, a channel moves when another is commanded, power droops or mechanical parts become unsecured. Always provide physical emergency power isolation. MCU watchdog is *not* a substitute for physical cutoff.
 
 ## P0 / Single fan (legacy Arduino hardware path)
