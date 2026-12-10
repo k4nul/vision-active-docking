@@ -1,0 +1,81 @@
+"""Check sampled CSV or live_dock JSONL before analysis. PASS is not a hardware pass."""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+
+def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_factor=1.5):
+    if not all(math.isfinite(x) for x in (rate, count_tol, gap_factor)) or rate <= 0 or not 0 <= count_tol < 1 or gap_factor <= 0:
+        raise ValueError("invalid rate or tolerances")
+    path = Path(path)
+    problems = []
+    with path.open(encoding="utf-8", newline="") as f:
+        if path.suffix.lower() == ".jsonl":
+            records = [json.loads(line) for line in f if line.strip()]
+            if not records or any(not isinstance(r, dict) for r in records):
+                raise ValueError("missing or malformed records")
+            headers = [r for r in records if r.get("type") == "header"]
+            summaries = [r for r in records if r.get("type") == "summary"]
+            if len(headers) != 1 or records[0].get("type") != "header" or not headers[0].get("revision") or headers[0].get("revision") == "unknown":
+                problems.append("missing or invalid revision header")
+            if len(summaries) != 1 or records[-1].get("type") != "summary" or summaries[0].get("exit_code") != 0:
+                problems.append("missing or unsuccessful final summary")
+            if any(r.get("type") == "fault" for r in records):
+                problems.append("fault record")
+            rows = [r for r in records if r.get("type") == "frame"]
+            tick_col = "i" if tick_col == "tick" else tick_col
+            has_tick = True
+            if rows and len(summaries) == 1 and summaries[0].get("frames") != rows[-1].get(tick_col):
+                problems.append("last frame does not match summary")
+        else:
+            reader = csv.DictReader(f)
+            rows = list(reader)
+            has_tick = tick_col in (reader.fieldnames or [])
+    times, ticks = [], []
+    for row in rows:
+        t = float(row[time_col])
+        if not math.isfinite(t):
+            raise ValueError("non-finite timestamp")
+        times.append(t)
+        if has_tick:
+            raw = row[tick_col]
+            tick = int(raw)
+            if isinstance(raw, bool) or float(raw) != tick:
+                raise ValueError("invalid tick")
+            ticks.append(tick)
+    if len(times) < 2:
+        return problems + ["fewer than two samples"], {"n": len(times)}
+    gaps = [b-a for a,b in zip(times, times[1:])]
+    duration = times[-1]-times[0]
+    expected = duration*rate+1
+    if any(g <= 0 for g in gaps):
+        problems.append("timestamps not strictly increasing")
+    if expected <= 0 or abs(len(times)-expected)/expected > count_tol:
+        problems.append("sample count differs from expected")
+    if max(gaps) >= gap_factor/rate:
+        problems.append("maximum gap exceeds limit")
+    if has_tick and any(b-a != 1 for a,b in zip(ticks,ticks[1:])):
+        problems.append("nonconsecutive ticks")
+    return problems, {"n":len(times),"expected":round(expected,3),"duration_s":duration,"mean_rate_hz":(len(times)-1)/duration if duration>0 else None,"max_gap_s":max(gaps),"tick_checked":has_tick}
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("log")
+    p.add_argument("--rate",type=float,required=True)
+    p.add_argument("--time-col",default="t")
+    p.add_argument("--tick-col",default="tick")
+    p.add_argument("--count-tol",type=float,default=0.01)
+    p.add_argument("--gap-factor",type=float,default=1.5)
+    a=p.parse_args(argv)
+    try:
+        problems, summary=inspect(a.log,a.rate,a.time_col,a.tick_col,a.count_tol,a.gap_factor)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        problems, summary=[str(exc)],{}
+    print("VOID" if problems else "PASS", a.log, json.dumps(summary))
+    for problem in problems:
+        print("-",problem)
+    return int(bool(problems))
+
+if __name__=="__main__":
+    raise SystemExit(main())

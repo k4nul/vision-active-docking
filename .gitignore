@@ -18,3 +18,7 @@ log/
 *.csv
 .env
 captures/
+
+# Course evidence: only reviewed, sanitized experiment CSVs are tracked.
+!logs/raw/**/*.csv
+*.local.*

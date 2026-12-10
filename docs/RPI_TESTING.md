@@ -1,6 +1,6 @@
 # Raspberry Pi test runbook
 
-Run Raspberry Pi tests over the configured SSH target. From the Windows development machine, the canonical command is `ssh rpi-docking`. The alias uses public-key authentication for `pi@192.168.2.2` with host-key checking enabled. Keep private keys and credentials in the workstation's SSH configuration and key store.
+Run Raspberry Pi tests over the configured SSH target. From the Windows development machine, the canonical command is `ssh rpi-docking`. The alias uses public-key authentication for `the locally configured Pi account/address` with host-key checking enabled. Keep private keys and credentials in the workstation's SSH configuration and key store.
 
 | Item | Value |
 | --- | --- |
@@ -32,7 +32,7 @@ git -C src/vision-active-docking status --short
 ./lab verify
 ```
 
-Check that the Pi checkout contains the revision and local edits under test. The lab build uses the Pi checkout, so transfer the relevant changes before testing and preserve any Pi-side work. Record the revision, local edits and output in the [handoff](HANDOFF.md) or a linked test record.
+Check that the Pi checkout contains the revision and local edits under test. The lab build uses the Pi checkout, so transfer the relevant changes before testing and preserve any Pi-side work. Record the revision, local edits and output in the [handoff](../handoff.md) or a linked test record.
 
 `./lab verify` runs the Python tests and integration dry run, then checks local ROS 2 delivery of a zero-duty `FanCommand`. The lab container has an isolated network namespace and uses no camera, GPIO or Serial devices. Local PC tests and isolated ROS smoke tests provide software evidence. Use the hardware gates for device acceptance.
 

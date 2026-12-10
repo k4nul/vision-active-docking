@@ -19,3 +19,4 @@ jobs:
       - run: python -m tools.pca9685_check --fake --no-log
       - run: python -m tools.actuator_watchdog_check --fake --enable-output --no-log
       - run: python -m tools.live_dock --source synthetic --actuator pca9685 --fake --enable-output --no-log --quiet
+      - run: python -m pytest -q tests/test_check_log.py

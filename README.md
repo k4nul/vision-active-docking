@@ -38,7 +38,7 @@
 
 Python 3.10+ recommended.
 
-    python -m pip install "pytest>=8,<10"
+    python -m pip install "pytest>=8,<10" "pyyaml>=6" numpy "opencv-contrib-python-headless>=4.8,<5"
     python -m pytest -q
     python -m tools.control_demo
     python -m tools.integration_dry_run
@@ -105,10 +105,14 @@ Vision scripts require OpenCV with ArUco functionality, except camera_smoke (Pic
 - Duty breakpoints and detection windows are provisional. Start with one-axis piecewise control, **not PID**.
 - Host scripts require explicit --enable-output; MCU independently disarms on command timeout.
 
-See the [handoff](docs/HANDOFF.md) for the next work, the [Pi test runbook](docs/RPI_TESTING.md) for SSH and verification, the [architecture](docs/ARCHITECTURE.md) for integration contracts, and the [prototype gates](docs/PROTOTYPES.md) for acceptance criteria.
+See the [handoff](handoff.md) for the next work, the [Pi test runbook](docs/RPI_TESTING.md) for SSH and verification, the [architecture](docs/ARCHITECTURE.md) for integration contracts, and the [prototype gates](docs/PROTOTYPES.md) for acceptance criteria.
+
+## Course agent workflow
+
+Read [AGENTS.md](AGENTS.md) and [handoff.md](handoff.md). See [workflow migration](docs/WORKFLOW_MIGRATION.md), [AI usage](docs/ai-usage.md), [meeting notes](docs/meeting-notes/), [experiment records](logs/experiments/) and [raw evidence](logs/raw/). Historical sessions and physical results are not yet reconstructed. The course workflow is adapted from Yongsoo Joo's [ESD 2026 starter](https://github.com/yongsoojoo/esd2026-starter).
 
 ## Contribution and commits
 
-Follow Conventional Commits: feat(scope): ..., fix(scope): ..., test(scope): ..., docs(scope): ..., chore(scope): ... . Do not mark a phase validated unless its acceptance test was run on the target hardware.
+Follow AGENTS.md §7 for new commits; existing history is preserved. Do not mark a phase validated unless its acceptance test was run on the target hardware.
 
 License: no license has been granted or selected; do not infer open-source licensing from repository visibility.
