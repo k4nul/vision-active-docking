@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>active_docking_sim</name>
+  <version>0.1.0</version>
+  <description>Non-actuating ROS 2 simulation for active docking.</description>
+  <maintainer email="76581333+k4nul@users.noreply.github.com">k4nul</maintainer>
+  <license>Unlicensed</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>active_docking_interfaces</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

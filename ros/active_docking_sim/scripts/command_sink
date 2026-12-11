@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Observe simulated fan commands in memory."""
+
+import rclpy
+from active_docking_interfaces.msg import FanCommand
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+
+class CommandSink(Node):
+    def __init__(self):
+        super().__init__("command_sink")
+        self.last_duties = None
+        self.subscription = self.create_subscription(
+            FanCommand, "dock/sim/fan_command", self.on_command, 1,
+        )
+
+    def on_command(self, command):
+        duties = (command.north, command.south, command.east, command.west)
+        if command.force_off != (not any(duties)) or any(duty > 100 for duty in duties):
+            self.get_logger().error(f"Invalid simulated command #{command.sequence}: {duties}")
+            return
+        if duties != self.last_duties:
+            self.last_duties = duties
+            self.get_logger().info(f"Simulated command #{command.sequence} duties={duties}")
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = CommandSink()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

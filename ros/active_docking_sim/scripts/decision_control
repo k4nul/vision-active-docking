@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Translate synthetic ROS observations into decisions and simulated fan commands."""
+
+from math import nan
+from time import monotonic
+
+import rclpy
+from active_docking_interfaces.msg import DockDecision, DockObservation, FanCommand
+from ament_index_python.packages import get_package_share_path
+from rclpy.clock import Clock, ClockType
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+from core.decision import DecisionEngine, Mode, Observation
+from core.hw_config import load
+from core.protocol import OFF
+from core.runtime import DockingController
+
+
+ROS_MODE = {
+    Mode.IDLE: DockDecision.IDLE,
+    Mode.VERIFY: DockDecision.VERIFY_MARK,
+    Mode.ACCEPT: DockDecision.ACCEPT_GUIDE,
+    Mode.REJECT: DockDecision.REJECT_GUIDE,
+    Mode.SAFE_ACCEPT: DockDecision.SAFE_ACCEPT,
+    Mode.FAIL_SAFE: DockDecision.FAIL_SAFE,
+}
+
+
+class DecisionControl(Node):
+    def __init__(self):
+        super().__init__("decision_control")
+        default_config = (get_package_share_path("active_docking_sim") / "config"
+                          / "hardware-rpi-pca9685.yaml")
+        cfg = load(self.declare_parameter("config", str(default_config)).value)
+        vision = cfg.vision
+        engine = DecisionEngine(
+            hits_required=vision.positive_hits, history_size=vision.marker_history,
+            negative_frames=vision.negative_evaluable_frames, verify_seconds=vision.verify_s,
+        )
+        self.controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
+                                           cfg.camera.frame_stale_s, engine)
+        self.stale_s = cfg.camera.frame_stale_s
+        self.max_duty = cfg.actuator.max_duty
+        self.valid_markers = cfg.vision.valid_marker_ids
+        self.width, self.height = cfg.camera.width, cfg.camera.height
+        self.last_stamp = 0
+        self.last_frame = None
+        self.sequence = 0
+        self.decisions = self.create_publisher(DockDecision, "dock/sim/state", 1)
+        self.commands = self.create_publisher(FanCommand, "dock/sim/fan_command", 1)
+        self.subscription = self.create_subscription(
+            DockObservation, "dock/sim/observation", self.on_observation, 1,
+        )
+        self.watchdog = self.create_timer(
+            self.stale_s / 4, self.check_observation_age, clock=Clock(clock_type=ClockType.STEADY_TIME),
+        )
+        self.get_logger().info(f"Loaded control configuration {cfg.source}")
+
+    def on_observation(self, msg):
+        now = monotonic()
+        stamp = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
+        if not self.valid_observation(msg, stamp):
+            self.publish_off(now, "Invalid or non-increasing observation")
+            return
+        self.last_stamp = stamp
+        age = (self.get_clock().now().nanoseconds - stamp) / 1e9
+        self.last_frame = now - age
+        obs = Observation(
+            msg.track_id or None, msg.object_count,
+            msg.cx if msg.object_present else None,
+            msg.cy if msg.object_present else None,
+            marker_valid_now=msg.marker_valid_now,
+            marker_roi_evaluable=msg.marker_roi_evaluable,
+            association_ambiguous=msg.association_ambiguous,
+            tracking_stable=msg.tracking_stable,
+        )
+        step = self.controller.step(obs, self.last_frame, now)
+        if max(step.fans.values()) > self.max_duty:
+            self.publish_off(now, "Controller exceeded the configured duty limit")
+            return
+        self.publish(obs, step)
+
+    def valid_observation(self, msg, stamp):
+        if stamp <= self.last_stamp or msg.header.stamp.nanosec >= 1_000_000_000:
+            return False
+        if msg.object_present != (msg.object_count > 0):
+            return False
+        if not msg.object_present:
+            return msg.track_id == 0 and not msg.marker_valid_now
+        if not (msg.track_id and 0 <= msg.cx < self.width and 0 <= msg.cy < self.height):
+            return False
+        return not msg.marker_valid_now or (
+            msg.marker_visible and msg.marker_roi_evaluable and msg.marker_id in self.valid_markers
+        )
+
+    def check_observation_age(self):
+        now = monotonic()
+        if self.last_frame is not None and now - self.last_frame > self.stale_s:
+            self.last_frame = None
+            self.publish_off(now, "Observation stream timed out")
+
+    def publish_off(self, now, reason):
+        obs = Observation(None, 0)
+        self.publish(obs, self.controller.step(obs, now, now, healthy=False), reason)
+
+    def publish(self, obs, step, reason=""):
+        stamp = self.get_clock().now().to_msg()
+        state = DockDecision(
+            state=ROS_MODE[step.decision.mode], track_id=obs.track_id or 0,
+            permit_fans=step.decision.permit_fans,
+            accepted_latched=(obs.track_id is not None
+                              and obs.track_id == self.controller.engine.track_id
+                              and self.controller.engine.accepted),
+            reason=reason or step.note or step.decision.reason,
+        )
+        state.header.stamp = stamp
+        state.target_x, state.target_y = map(float, step.target or (nan, nan))
+
+        north, south, east, west = step.fans.values()
+        command = FanCommand(sequence=self.sequence, north=north, south=south, east=east,
+                             west=west, force_off=step.fans == OFF)
+        command.header.stamp = stamp
+        self.sequence = (self.sequence + 1) % (1 << 16)
+        self.decisions.publish(state)
+        self.commands.publish(command)
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = DecisionControl()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()
