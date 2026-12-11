@@ -20,3 +20,23 @@ jobs:
       - run: python -m tools.actuator_watchdog_check --fake --enable-output --no-log
       - run: python -m tools.live_dock --source synthetic --actuator pca9685 --fake --enable-output --no-log --quiet
       - run: python -m pytest -q tests/test_check_log.py
+
+  ros-synthetic:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    env:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            python3-opencv ros-jazzy-launch-testing-ament-cmake
+      - run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths interfaces ros --executor sequential
+          colcon test --base-paths interfaces ros --packages-select active_docking_sim --event-handlers console_direct+
+          colcon test-result --verbose

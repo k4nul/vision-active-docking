@@ -16,4 +16,9 @@ install(FILES ../../config/hardware-rpi-pca9685.yaml
   DESTINATION share/${PROJECT_NAME}/config
 )
 
+if(BUILD_TESTING)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_synthetic_launch.py TIMEOUT 60)
+endif()
+
 ament_package()
