@@ -1,7 +1,7 @@
 # 회의록: 2026-12-11-1230-offline-software
 
 **Date**: 2026-12-11 · **세션**: [12:30]–[13:14]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Codex · GPT-6
 **시작 커밋**: f422d50d70f025a59080fab7a52115e1fc0e00e5
 
@@ -83,4 +83,4 @@ APPROVE
 학생 회의록 검토 → GitHub 인증 후 work/offline-software push·CI 확인 → 과거 원본 확보 및 복구 계획 승인 → 실물 HW-P0 계획 사전등재 순서로 진행함. 구현 9509b5d, 검증 c45978b, 실행 문서 77e54e2를 참조함.
 
 ## 학생 검토
-null
+{"at": "2026-12-11T15:35:52+09:00", "scope": "APPROVE"}
