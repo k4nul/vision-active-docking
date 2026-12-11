@@ -1,0 +1,44 @@
+name: course-harness
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      submission:
+        description: Strict submission audit
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s tests -p test_course_harness.py -v
+      - name: Audit evidence
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SUBMISSION: ${{ inputs.submission }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$SUBMISSION" = "true" ]; then
+            python -m tools.course_harness audit --submission
+          elif [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            if [ "$EVENT" = "push" ]; then
+              python -m tools.course_harness audit --base "$BASE" --allow-open
+            else
+              python -m tools.course_harness audit --base "$BASE"
+            fi
+          else
+            if [ "$EVENT" = "push" ]; then
+              python -m tools.course_harness audit --allow-open
+            else
+              python -m tools.course_harness audit
+            fi
+          fi

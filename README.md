@@ -109,6 +109,8 @@ See the [handoff](handoff.md) for the next work, the [Pi test runbook](docs/RPI_
 
 ## Course agent workflow
 
+For new development and experiments, see [Course evidence harness](docs/workflow/HARNESS.md).
+
 Read [AGENTS.md](AGENTS.md) and [handoff.md](handoff.md). See [workflow migration](docs/WORKFLOW_MIGRATION.md), [AI usage](docs/ai-usage.md), [meeting notes](docs/meeting-notes/), [experiment records](logs/experiments/) and [raw evidence](logs/raw/). Historical sessions and physical results are not yet reconstructed. The course workflow is adapted from Yongsoo Joo's [ESD 2026 starter](https://github.com/yongsoojoo/esd2026-starter).
 
 ## Contribution and commits
