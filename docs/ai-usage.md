@@ -6,3 +6,4 @@
 |---|---|---|---|---|
 | 2026-12-10 | ChatGPT · GPT-6.2 | 저장소 감사 및 과목 워크플로 이식, 복구 지침 작성 | 검토 대기 (학생 검토 완료로 간주하지 않음) | [이식 회의록](meeting-notes/2026-12-10-1323-workflow-migration.md) |
 | 2026-12-11 | ChatGPT · GPT-6.2 | Harness 구성 및 초기 CI 검증 | 검토 대기 | [Harness 도입](meeting-notes/2026-12-11-1108-harness-setup.md) |
+| 2026-12-11 | Codex · GPT-6 | PC 및 Pi의 소프트웨어 기준선을 확인하고, 합성 ROS 2 경로와 회귀·CI 검사를 추가함. 작업 커밋 9509b5d, c45978b, 77e54e2를 검증함. | 검토 대기 | [2026-12-11-1230-offline-software](meeting-notes/2026-12-11-1230-offline-software.md) |

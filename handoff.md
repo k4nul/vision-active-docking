@@ -1,31 +1,32 @@
-# Handoff: 형상관리 이식 및 과거 기록 복구
+# Handoff — 하드웨어 미연결 ROS 2 검증
 
-**상태**: workflow migration; historical evidence pending; physical hardware NOT VERIFIED.
-**기준 커밋**: `84aa894a4c36eacce2c25bbf267f8d43dbc1b686` (이식 직전 main). 이식 커밋은 git log에서 확인함.
-**마지막 종료**: 2026-12-10 이식 세션; 정확한 종료 시각 및 학생 검토는 미확인함.
+**작업 기준** `f422d50` · **검증 리비전** `c45978b` · **작업 브랜치** `work/offline-software`
+**현재 상태** PC·Pi 소프트웨어 검증 완료, 물리 HW-P0–HW-P6 검증 대기.
 
-## 세션 시작
-1. git status → 안전한 git pull --ff-only → 기준 커밋 이후 git log 전체 확인 → 이 문서 정독 → 계획 보고 → 학생 승인.
+## 검증 결과
+- PC 및 Pi 각각 Python 테스트 81개와 기존 통합 dry run을 통과함.
+- PC 및 Pi의 격리 Jazzy에서 인터페이스와 시뮬레이션 패키지를 빌드하고 ROS 검사 4개를 통과함.
+- 합성 관측, 판정, 가상 팬 명령 및 메모리 수신을 확인함. 모호·지연 관측 및 스트림 종료 이후 OFF를 확인함.
+- PC에서 출력을 0으로 고정한 대조 실행에서 두 검사의 실패를 확인함.
+- Pi 시계가 PC보다 약 한 달 뒤에 있어 Pi 콘솔의 절대 시각을 세션 근거로 쓰지 않음.
 
 ## 다음 작업 시퀀스
-1. 하드웨어·소프트웨어 과거 대화 원본을 확보하고, 중복 없는 세션별 복구 계획을 보고함.
-2. 학생 승인 후 회의록·AI 사용 기록·기존 증거를 복구함. 사전등재를 소급 작성하지 않음.
-3. 복구 결과를 학생이 검토하고, 별도 세션에서 적재 및 기록 정합성을 검증함.
-4. 학생 승인 후 Pi 기준선 확인 및 HW-P0부터 실물 검증 계획을 보고함.
-
-## 핵심 진입점
-- docs/PROJECT_MAP.md, docs/HARDWARE_DESIGN.md, docs/RPI_TESTING.md, docs/PROTOTYPES.md.
-- 기존 handoff 근거: `84aa894a4c36eacce2c25bbf267f8d43dbc1b686:docs/HANDOFF.md`.
-- 2026-11-26 기록: Python 72 tests 및 synthetic dry run 통과; Pi ROS 메시지 smoke 기록 존재; 실제 팬/closed loop 미검증; Pi SSH timeout 기록 존재.
-- PCA9685/vision/runtime 구현은 시뮬레이션 기반이며 ROS node/launch 미완료임.
+1. 학생이 Harness 회의록과 AI 사용 기록을 검토함.
+2. GitHub 쓰기 인증을 확보한 뒤 작업 브랜치를 push하고 CI 결과를 확인함.
+3. 과거 HW/SW 대화와 로그 원본을 확보하고, 중복 없는 복구 범위와 누락을 확인한 뒤 학생에게 복구 계획을 보고함.
+4. 기록 복구 확인 후 학생이 부품·판정 기준을 확정함. HW-P0 계획을 승인하고 사전등재한 뒤 학생이 실물 검증을 실행함.
 
 ## 확정 (재론 불요)
-- 학생의 2026-12-10 지시: 기존 저장소에 과목 형상관리 구조를 적용하고 HW/SW 대화 복구용 프롬프트를 분리함 (정확한 입력 시각 미확보; 이식 회의록 참조).
-- 이전 기술 결정의 결정자·시각은 원본 복구 후 확정함.
+- 학생이 2026-12-11 13:01 KST에 계획을, 13:12 KST에 결과를 Harness에서 승인함.
+- 이번 작업은 PC·Pi의 소프트웨어와 합성 입출력을 다룸. 하드웨어 설정과 실제 구동은 별도 검증 대상으로 유지함.
+- 2026-12-10 학생 지시에 따른 형상관리 이식과 HW/SW 복구 구분을 유지함. 정확한 과거 입력 시각은 미확보임.
 
 ## 미결 (결정할 사람)
-- 학생: 실제 BOM/드라이버, 허용 마커 ID, 실험 판정 기준, 과거 대화 누락, 최종 일정 및 AI trailer.
-- 학생: 이식 결과 검토 및 다음 작업 승인. 에이전트가 승인으로 간주하지 않음.
+- 학생: 이전 세션 원본·검토 범위, 실제 BOM/드라이버, 허용 마커 ID, 물리 실험 판정 기준 및 일정, AI trailer.
+- 학생: 로컬 환경에 GitHub 쓰기 권한 연결 및 Pi 원본 체크아웃에 남은 수정사항의 처리 여부.
+- 작업자: 원격 CI 실행 결과 확인. 물리 팬과 폐루프는 검증 대기 중임.
 
-## 환경 유의
-- Pi는 SSH alias 사용. 실물 구동은 학생만 실행함. 독립 cutoff/watchdog 검증 전 무인 구동 금지.
+## 핵심 진입점
+- [세션 회의록](docs/meeting-notes/2026-12-11-1230-offline-software.md), [개발 명령](docs/DEVELOPMENT.md), [Pi 절차](docs/RPI_TESTING.md).
+- 구현 `9509b5d`, 검증·CI `c45978b`, 실행 문서 `77e54e2`.
+- 기존 이력: 이식 직전 `84aa894`, [이식 회의록](docs/meeting-notes/2026-12-10-1323-workflow-migration.md), 과거 원본 확보 가이드는 `docs/recovery/`에 있음.

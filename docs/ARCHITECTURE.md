@@ -21,7 +21,7 @@ Do not treat the bare P0–P2 pyserial bench client as a ROS node or production 
 
 The `active_docking_interfaces` package in `interfaces/` builds the four message contracts with `ament_cmake` and `rosidl_generate_interfaces`.
 
-The `active_docking_sim` package in `ros/` uses the existing camera, vision and control modules. Its launch runs three nodes in sequence:
+The `active_docking_sim` package in `ros/` uses the existing camera, vision and control modules. The launch connects three nodes:
 
 - `synthetic_vision` publishes `DockObservation` on `dock/sim/observation`.
 - `decision_control` publishes `DockDecision` on `dock/sim/state` and `FanCommand` on `dock/sim/fan_command`. Ambiguous observations produce OFF commands. Invalid, stale or missing observations latch FAIL_SAFE.
