@@ -18,16 +18,20 @@ Python 3.10+, git 필요. 모든 명령은 python -m tools.course_harness 로 �
 ## 실험
 
 - preregister <id> --session <session> --plan <JSON> : 가설(hypothesis), baseline, comparison, matched_inputs, common_config, metric, acceptance, stop, stage(scout/confirm/diagnostic), replicates를 제공함.
-- 생성된 logs/experiments의 JSON/MD를 **실행 전에** commit/push함.
+- 생성된 logs/experiments의 JSON/MD를 **실행 전에** commit/push함. Pi에서 코드를 검증하기 위한 중간 push에는 학생의 계획 승인까지 기록된 세션 JSON도 함께 커밋함. push CI는 승인된 진행 중 세션을 허용하지만 PR CI는 종료된 세션만 허용함.
 - ready <id> : Git에 있는 사전등재 확인. 학생만 장치 옆에서 중단 기준을 확인하고 명령을 실행함. 전원 차단 장치, 독립 watchdog, 전기 안전을 대체하지 않음.
 - 실제 raw 로그를 검토/비밀 제거 후 logs/raw/에 저장함. record-run <id> --run <run-id> --condition <조건> --log logs/raw/<file> --rate <실제 Hz> --applied <실제 설정 파일> 실행. check_log를 실행하고 로그 hash/등록 commit/무효 이유를 남김. VOID도 유지함. CSV/JSONL의 tick이 없으면 VOID. malformed 로그는 수동 검토 필요.
-- 결과 보고와 학생 승인 후 conclude <id> --file <결과파일>. 조건별 raw 표 및 mean ± sd, n, baseline 대비, 사전 판정 기준을 포함함. scout는 결론의 근거로 사용하지 않음.
+- 결과 보고와 학생 승인 후 conclude <id> --file <결과파일>. 조건별 raw 표 및 mean ± sd, n, baseline 대비, 사전 판정 기준을 포함함. confirm에서는 baseline/comparison의 조건 이름을 정확히 일치시키고 각각 사전 지정된 반복 횟수 이상의 유효 런이 필요함. scout는 결론의 근거로 사용하지 않음.
 - 세션 종료 전에 실험 결과를 등록함.
+
+## 로컬 Git hook (권장)
+
+노트북과 Pi의 각 clone에서 git config core.hooksPath .githooks 실행. pre-push hook은 승인 없는 기술 변경과 기록 훼손을 차단함. 원격 CI와 달리 로컬 설치 후에만 동작하며 --no-verify 등으로 우회 가능함. 중간 push는 승인된 세션을 허용하며 PR에서는 종료 필수임.
 
 ## 검사
 
 - audit : 기록 연결·형식·로그 무결성 검사.
-- audit --base <SHA> : 변경된 기술 코드에 같은 변경 범위의 종료 세션 기록이 존재하는지 검사.
+- audit --base <SHA> : 변경된 기술 코드에 같은 변경 범위의 종료 세션 기록이 존재하는지 검사. --allow-open은 학생 계획 승인 후 중간 push에만 사용함.
 - audit --submission : 현재 확인 가능한 제출 차단 항목 점검. 보고서 수치 일치, 실제 승인 진위, 전체 과거 Git 비밀 정보, 원문 누락, 실험 통계, 실제 장치 동작은 사람이 독립 검증해야 함.
 - GitHub Actions는 push/PR 검사 및 수동 submission 검사 제공. CI 실패 자체는 브랜치 보호가 설정되지 않으면 push/merge를 막지 못함.
 - 이 도구는 승인 문자열을 기록할 뿐 인증 또는 신원 증명 도구가 아님. 직접 파일 수정·다른 실행 경로까지 물리적으로 차단하지 않음.

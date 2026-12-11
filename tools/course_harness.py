@@ -161,6 +161,8 @@ def validate_plan(p):
             raise ValueError("experiment plan missing "+k)
     if p["stage"] not in ("scout", "confirm", "diagnostic"):
         raise ValueError("stage must be scout, confirm or diagnostic")
+    if type(p.get("replicates")) is not int or p["replicates"] < 1:
+        raise ValueError("replicates must be a positive integer")
     if p["stage"] == "confirm" and p["replicates"] < 3:
         raise ValueError("confirmation requires >=3 replicates")
 
@@ -182,7 +184,7 @@ def save_exp(e):
     save(experiment_path(e["id"]),e)
     write(f"{EXP}/{e['id']}.md",experiment_md(e))
 
-def audit(base=None, strict=False):
+def audit(base=None, strict=False, allow_open=False):
     errors = []
     for rel in ("AGENTS.md","handoff.md","docs/ai-usage.md","docs/meeting-notes/TEMPLATE.md",
                 "logs/experiments/TEMPLATE.md","tools/check_log.py"):
@@ -196,9 +198,15 @@ def audit(base=None, strict=False):
     for p in sorted(path(SESS).glob("*.json")):
         try:
             s = load(p.relative_to(ROOT))
-            validate_session(s,True)
+            validate_session(s)
             if p.stem != s["id"]:
                 raise ValueError("session filename mismatch")
+            if not s.get("closed_at"):
+                if not allow_open or strict or state(s) not in (list(PHASES[:2]),list(PHASES[:3]),list(PHASES)) or not any(e["kind"]=="prompt" for e in s["events"]):
+                    raise ValueError("open session without approved plan or not permitted")
+                sessions[s["id"]] = s
+                continue
+            validate_session(s,True)
             if path(f"docs/meeting-notes/{s['id']}.md").read_text(encoding="utf-8") != note_text(s):
                 raise ValueError("meeting note differs from evidence")
             if usage_row(s) not in path("docs/ai-usage.md").read_text(encoding="utf-8").splitlines():
@@ -219,7 +227,10 @@ def audit(base=None, strict=False):
             for r in e["runs"]:
                 if not r["log"].startswith("logs/raw/") or digest(path(r["log"])) != r["sha256"]:
                     raise ValueError("raw log missing or changed")
-                problems,summary = inspect(path(r["log"]),r["rate"])
+                try:
+                    problems,summary = inspect(path(r["log"]),r["rate"])
+                except (ValueError,OSError,KeyError,TypeError,OverflowError) as ex:
+                    problems,summary = [str(ex)],{}
                 if ("VOID" if problems or not summary.get("tick_checked") else "PASS") != r["integrity"]:
                     raise ValueError("log integrity differs")
                 committed = json.loads(git("show",r["registration"]+":"+str(p.relative_to(ROOT))))
@@ -232,9 +243,24 @@ def audit(base=None, strict=False):
             errors.append(str(p.name)+": "+str(ex))
     if base:
         changed = git("diff","--name-only",base,"HEAD").splitlines()
+        for rel in changed:
+            if not rel.endswith(".json") or not rel.startswith((SESS+"/",EXP+"/")):
+                continue
+            try:
+                old = json.loads(git("show",base+":"+rel))
+            except subprocess.CalledProcessError:
+                continue
+            if not path(rel).exists():
+                errors.append("evidence deletion: "+rel)
+                continue
+            new = load(rel)
+            if rel.startswith(SESS+"/") and new.get("events",[])[:len(old["events"])] != old["events"]:
+                errors.append("prior session events rewritten: "+rel)
+            if rel.startswith(EXP+"/") and (new.get("plan")!=old["plan"] or new.get("runs",[])[:len(old["runs"])]!=old["runs"]):
+                errors.append("prior registration or runs rewritten: "+rel)
         technical = [x for x in changed if x.startswith(("core/","firmware/","interfaces/","config/","ros/","src/","launch/","tests/","tools/")) and x not in ("tools/course_harness.py","tests/test_course_harness.py")]
         if technical and not any(f"{SESS}/{sid}.json" in changed for sid in sessions):
-            errors.append("technical changes lack a closed session in this change range")
+            errors.append("technical changes lack an approved session in this change range")
         for rel in changed:
             if rel.startswith((SESS+"/",EXP+"/","logs/raw/")) and path(rel).is_file():
                 if path(rel).stat().st_size < 2_000_000 and SECRET.search(path(rel).read_text(encoding="utf-8",errors="ignore")):
@@ -249,7 +275,7 @@ def audit(base=None, strict=False):
         print("Manual submission checks still required: report numbers, historical prompt recovery, Git history secrets, physical safety, reproducibility.")
     for err in errors:
         print("BLOCK:",err)
-    print(f"{'BLOCKED' if errors else 'PASS'}: {len(sessions)} closed harness sessions, {len(experiments)} experiments")
+    print(f"{'BLOCKED' if errors else 'PASS'}: {len(sessions)} eligible harness sessions, {len(experiments)} experiments")
     return bool(errors)
 
 def main(argv=None):
@@ -265,11 +291,11 @@ def main(argv=None):
     a=sub.add_parser("ready"); a.add_argument("id")
     a=sub.add_parser("record-run"); a.add_argument("id"); a.add_argument("--run",required=True); a.add_argument("--condition",required=True); a.add_argument("--log",required=True); a.add_argument("--rate",required=True,type=float); a.add_argument("--applied",required=True,help="file containing observed actual settings")
     a=sub.add_parser("conclude"); a.add_argument("id"); a.add_argument("--file",required=True)
-    a=sub.add_parser("audit"); a.add_argument("--base"); a.add_argument("--submission",action="store_true")
+    a=sub.add_parser("audit"); a.add_argument("--base"); a.add_argument("--submission",action="store_true"); a.add_argument("--allow-open",action="store_true")
     a=p.parse_args(argv)
     try:
         if a.cmd=="audit":
-            return int(audit(a.base,a.submission))
+            return int(audit(a.base,a.submission,a.allow_open))
         if a.cmd=="start":
             if git("status","--porcelain"):
                 raise ValueError("dirty tree: preserve existing work, resolve before starting")
@@ -356,6 +382,11 @@ def main(argv=None):
             if state(s)!=list(PHASES): raise ValueError("student result approval required")
             if e.get("conclusion"): raise ValueError("conclusion already exists")
             if not e["runs"]: raise ValueError("no run evidence")
+            if e["plan"]["stage"] == "confirm":
+                for condition in (e["plan"]["baseline"],e["plan"]["comparison"]):
+                    valid = sum(r["condition"]==condition and r["integrity"]=="PASS" for r in e["runs"])
+                    if valid < e["plan"]["replicates"]:
+                        raise ValueError("insufficient valid confirmation runs; retain records and register a new experiment or report no conclusion")
             e["conclusion"]=read_file(a.file);save_exp(e)
         return 0
     except (ValueError,OSError,KeyError,TypeError,subprocess.CalledProcessError) as ex:

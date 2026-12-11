@@ -5,3 +5,4 @@
 | 날짜 | 도구 · 모델 | 한 일 | 학생이 검토한 범위 | 회의록 |
 |---|---|---|---|---|
 | 2026-12-10 | ChatGPT · GPT-6.2 | 저장소 감사 및 과목 워크플로 이식, 복구 지침 작성 | 검토 대기 (학생 검토 완료로 간주하지 않음) | [이식 회의록](meeting-notes/2026-12-10-1323-workflow-migration.md) |
+| 2026-12-11 | ChatGPT · GPT-6.2 | Harness 구성 및 초기 CI 검증 | 검토 대기 | [Harness 도입](meeting-notes/2026-12-11-1108-harness-setup.md) |

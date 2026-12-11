@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ "$local_ref" == "(delete)" ]] && continue
+  [[ "$local_sha" == "$(git rev-parse HEAD)" ]] || { echo "Push checked-out HEAD only for course audit"; exit 1; }
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    python3 -m tools.course_harness audit --base "$remote_sha" --allow-open
+  else
+    python3 -m tools.course_harness audit --allow-open
+  fi
+done

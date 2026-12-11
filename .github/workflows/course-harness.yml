@@ -25,11 +25,20 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           SUBMISSION: ${{ inputs.submission }}
+          EVENT: ${{ github.event_name }}
         run: |
           if [ "$SUBMISSION" = "true" ]; then
             python -m tools.course_harness audit --submission
           elif [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            python -m tools.course_harness audit --base "$BASE"
+            if [ "$EVENT" = "push" ]; then
+              python -m tools.course_harness audit --base "$BASE" --allow-open
+            else
+              python -m tools.course_harness audit --base "$BASE"
+            fi
           else
-            python -m tools.course_harness audit
+            if [ "$EVENT" = "push" ]; then
+              python -m tools.course_harness audit --allow-open
+            else
+              python -m tools.course_harness audit
+            fi
           fi
