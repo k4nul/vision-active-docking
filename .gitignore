@@ -22,3 +22,7 @@ captures/
 # Course evidence: only reviewed, sanitized experiment CSVs are tracked.
 !logs/raw/**/*.csv
 *.local.*
+
+# Local course workflow receipts
+.workflow-local/
+.obsidian/
