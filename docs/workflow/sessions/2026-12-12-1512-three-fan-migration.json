@@ -46,6 +46,13 @@
       "at": "2026-12-12T15:21:06+09:00",
       "original_at": null,
       "body": "70f0cce GitHub prototype CI passed: Python 86 tests, vector sweep n=1440 max continuous 2.49239210731e-14 deg and integer 2.033993525 deg, 716 saturated, 1422 multi; Jazzy build two packages and launch summary 5 tests, zero failures. Push Harness audit passed. Add host IPC end-to-end test and fail-safe config hardening in approved scope; physical tests not run."
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T15:24:36+09:00",
+      "original_at": null,
+      "body": "00fe0eb Python 90 tests; Jazzy two launch tests including synthetic host camera and fake host actuator (colcon summary 8 tests, no failures), push Harness passed. Registered sweep will be run through ready and record-run in CI; t is logical virtual tick, not physical time. Prior pytest sweep remains unit test evidence, not a registered run. Final safety fixes and tests in scope."
     }
   ]
 }

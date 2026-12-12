@@ -162,7 +162,8 @@ def allocate(x,y,cfg,limit=None):
             return Allocation(THREE_OFF,continuous,scale,"below measured minimum; inhibited")
     if not any(duties):
         return Allocation(THREE_OFF,continuous,scale,"quantized to zero")
-    if angle_error((x,y),reconstruct(cfg.geometry,duties))>3.0:
+    actual=reconstruct(cfg.geometry,duties)
+    if hypot(*actual)<1e-10 or angle_error((x,y),actual)>3.0:
         return Allocation(THREE_OFF,continuous,scale,"direction not realizable within 3 degrees")
     return Allocation(ThreeFanDuty(*duties),continuous,scale,"saturated" if scale<1 else "")
 

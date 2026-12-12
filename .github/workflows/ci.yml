@@ -14,6 +14,22 @@ jobs:
       - run: python -m pip install "pytest>=8,<10" "pyyaml>=6" numpy "opencv-contrib-python-headless>=4.8,<5"
       - run: python -m pytest -q
       - run: python -m pytest -q -s tests/test_three_fan.py::test_vector_sweep
+      - name: Registered vector diagnostic (virtual ticks)
+        if: github.ref == 'refs/heads/sw/three-fan-migration'
+        run: |
+          if python -c 'import json,sys; e=json.load(open("logs/experiments/three-fan-vector-sweep.json")); sys.exit(bool(e["runs"]))'; then
+            python -m tools.course_harness ready three-fan-vector-sweep
+            python -m tools.three_fan_diagnostic --output logs/raw/three-fan-vector-sweep.csv --applied /tmp/three-fan-applied.json
+            python -m tools.course_harness record-run three-fan-vector-sweep --run ci-diagnostic --condition integer-duty-allocation --log logs/raw/three-fan-vector-sweep.csv --rate 1 --applied /tmp/three-fan-applied.json
+            python - <<'PY'
+          import base64
+          from pathlib import Path
+          for name in ("logs/raw/three-fan-vector-sweep.csv","logs/experiments/three-fan-vector-sweep.json","logs/experiments/three-fan-vector-sweep.md"):
+              encoded=base64.b64encode(Path(name).read_bytes()).decode("ascii")
+              for i in range(0,len(encoded),1000):
+                  print("EVIDENCE64",name,i//1000,encoded[i:i+1000])
+          PY
+          fi
       - run: python -m compileall -q core tools ros
       - run: python -m tools.control_demo
       - run: python -m tools.integration_dry_run

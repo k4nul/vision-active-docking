@@ -41,10 +41,14 @@ class DockingController:
 
     def step(self, obs: Observation, frame_time: float, now: float,
              healthy=True) -> StepResult:
-        age = now - frame_time
+        valid_times = all(type(v) in (int,float) and isfinite(v) for v in (now,frame_time))
+        age = now - frame_time if valid_times else float('inf')
+        if not valid_times:
+            now = 0.0
+            healthy = False
         stale = not isfinite(age) or age > self.frame_stale_s or age < -0.05
         if isinstance(self.control, ThreeFanControlConfig) and obs.object_count > 0:
-            healthy = healthy and obs.x is not None and obs.y is not None and all(isfinite(v) for v in (obs.x, obs.y)) and 0 <= obs.x < self.control.width and 0 <= obs.y < self.control.height
+            healthy = healthy and obs.x is not None and obs.y is not None and all(type(v) in (int,float) and isfinite(v) for v in (obs.x, obs.y)) and 0 <= obs.x < self.control.width and 0 <= obs.y < self.control.height
         decision = self.engine.update(obs, now, healthy=healthy and not stale)
         if stale and decision.mode == Mode.FAIL_SAFE:
             note = f"stale frame {age * 1000:.0f} ms"

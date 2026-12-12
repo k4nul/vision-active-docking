@@ -43,6 +43,8 @@ def stop_frame(seq: int) -> bytes:
 
 
 def fan_frame(seq: int, duty: FanDuty) -> bytes:
+    if type(duty) is not FanDuty:
+        raise ValueError('Serial protocol requires legacy four-fan duty')
     _sequence(seq)
     return _encode("F," + str(seq) + "," + ",".join(map(str, duty.values())))
 

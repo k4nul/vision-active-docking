@@ -72,8 +72,8 @@ def actuator(args,cfg,p):
             if not unused_off:
                 permitted=False
                 act.disable("Unused channel not OFF")
-            packet={"t":time.monotonic(),"sequence":last_seq or 0,
-                "unused_channels_off":unused_off,"backend":"fake-host" if args.fake else "pca9685-host",**status}
+            packet={**status,"t":time.monotonic(),"sequence":last_seq or 0,
+                "unused_channels_off":unused_off,"backend":"fake-host" if args.fake else "pca9685-host"}
             send(tx,p/"status.sock",packet)
             ticks+=1
             log.write({"type":"status","i":ticks,**packet})

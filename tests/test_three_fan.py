@@ -107,3 +107,16 @@ def test_unused_channel_readback_fault():
         act.command(ThreeFanDuty(30,0,0))
     assert act.status()["faulted"] and not any(bus.channel_duty(c) for c in range(16))
     act.close()
+
+
+def test_bad_types_and_serial_contract():
+    from core.protocol import fan_frame
+    ctl=DockingController(ThreeFanControlConfig(),(160,120),(290,120))
+    for bad in ("not-a-coordinate",True,float("inf")):
+        ctl.reset()
+        result=ctl.step(Observation(1,1,bad,60,True,True),1.,1.)
+        assert result.decision.mode==Mode.FAIL_SAFE and result.fans==THREE_OFF
+    ctl.reset()
+    assert ctl.step(Observation(None,0),"bad",1.).decision.mode==Mode.FAIL_SAFE
+    with pytest.raises(ValueError):
+        fan_frame(0,ThreeFanDuty(20,0,0))
