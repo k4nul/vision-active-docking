@@ -210,8 +210,12 @@ class PCA9685:
     def get_duty(self, channel):
         if type(channel) is not int or not 0 <= channel < CHANNELS:
             raise ValueError("PCA9685 channel must be 0..15")
-        return _duty_from_registers(
-            self.bus.read_reg(self.address, LED0_ON_L + 4 * channel, 4))
+        register = LED0_ON_L + 4 * channel
+        if self.read(MODE1) & MODE1_AI:
+            raw = self.bus.read_reg(self.address, register, 4)
+        else:
+            raw = bytes(self.read(register + offset) for offset in range(4))
+        return _duty_from_registers(raw)
 
     def snapshot(self):
         return {

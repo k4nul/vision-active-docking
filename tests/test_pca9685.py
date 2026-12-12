@@ -1,6 +1,6 @@
 import pytest
 
-from core.pca9685 import (LED0_ON_L, MODE1, MODE1_SLEEP, PRESCALE, PCA9685,
+from core.pca9685 import (LED0_ON_L, MODE1, MODE1_AI, MODE1_SLEEP, PRESCALE, PCA9685,
                           FakePCA9685Bus, prescale_for)
 
 
@@ -46,6 +46,21 @@ def test_all_off_clears_every_channel():
         pca.set_duty(ch, 40)
     pca.all_off()
     assert all(bus.channel_duty(ch) == 0 for ch in range(16))
+
+
+def test_snapshot_reads_standby_registers_without_auto_increment():
+    class StandbyBus(FakePCA9685Bus):
+        def read_reg(self, address, register, length):
+            if not self.registers[MODE1] & MODE1_AI:
+                return super().read_reg(address, register, 1) * length
+            return super().read_reg(address, register, length)
+
+    bus = StandbyBus()
+    pca = PCA9685(bus)
+    bus.registers[LED0_ON_L + 3] = 0x08
+    snapshot = pca.snapshot()
+    assert snapshot["duty"] == [50.0] + [0.0] * 15
+    assert bus.writes == []
 
 
 @pytest.mark.parametrize("channel,duty", [(16, 10), (-1, 10), (0, 101), (0, -1), (0, True)])

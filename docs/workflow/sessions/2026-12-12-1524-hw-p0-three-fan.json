@@ -1,0 +1,65 @@
+{
+  "id": "2026-12-12-1524-hw-p0-three-fan",
+  "started_at": "2026-12-12T15:24:18+09:00",
+  "base": "00fe0ebeef60b77950c132c6defe6cb5dc4d4300",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T15:25:51+09:00",
+      "original_at": null,
+      "body": "# HW-P0: 3팬 하드웨어 구동 검증\n\n## 1. 현재 하드웨어 상태\n\n- Raspberry Pi 3 사용\n- PCA9685 연결 완료, POWER LED 점등 확인\n- DFR0457 V1.0 MOSFET 3개 연결\n- DC FAN 5V / 0.2A 3개 사용\n- 외부 전원 5V / 3A 사용\n- PCA9685와 MOSFET의 PWM 및 GND 커넥터 방향 육안 확인 완료\n- CH0\\~CH3 모두 출력 OFF라고 확인됨\n- PCA9685 칩은 대기 상태라고 확인됨\n- 실제 팬 구동은 아직 검증하지 않음\n\n## 2. 채널 매핑\n\n| PCA9685 | MOSFET   | FAN    |\n| ------- | -------- | ------ |\n| CH0     | MOSFET 1 | FAN 1  |\n| CH1     | MOSFET 2 | FAN 2  |\n| CH2     | MOSFET 3 | FAN 3  |\n| CH3     | 미사용      | 항상 OFF |\n\n## 3. 작업 목표\n\n현재 Raspberry Pi에 연결된 PCA9685의 상태를 확인하고, MOSFET과 팬 3개가 독립적으로 정상 구동될 수 있도록 검증 환경을 준비하라.\n\n\n\n기존 구현과 테스트 도구를 최대한 활용하고, 불필요한 신규 코드 작성은 최소화하라.\n\n## 4. 작업 순서\n\n### STEP 1. PCA9685 상태 확인\n\n- I2C 장치 인식 여부 확인\n- 실제 I2C 주소 확인\n- MODE1, MODE2, PRE_SCALE 레지스터 확인\n- SLEEP 상태 확인\n- PWM 주파수 확인\n- OE 상태 및 구성 확인\n- CH0\\~CH15 출력 상태 확인\n- 3팬 소프트웨어 설정 적용 여부 확인\n\n### STEP 2. PWM 초기화\n\n- 팬 전원을 물리적으로 차단한 상태에서 진행\n- PCA9685 대기 모드 해제\n- 기존 설정에 따른 PWM 주파수 적용\n- 전체 채널 OFF 설정 및 Read-back 검증\n- PWM 출력 및 신호 극성 확인\n- CH3\\~CH15 미사용 채널 OFF 유지\n\n### STEP 3. 개별 팬 구동 테스트\n\n학생이 전원, 배선, 절연, 팬 고정 및 비상 차단 수단을 확인한 이후 진행한다.\n\n| 테스트   | CH0 | CH1 | CH2 | CH3 |\n| ----- | --- | --- | --- | --- |\n| 초기 상태 | 0%  | 0%  | 0%  | 0%  |\n| FAN 1 | 50% | 0%  | 0%  | 0%  |\n| 정지    | 0%  | 0%  | 0%  | 0%  |\n| FAN 2 | 0%  | 50% | 0%  | 0%  |\n| 정지    | 0%  | 0%  | 0%  | 0%  |\n| FAN 3 | 0%  | 0%  | 50% | 0%  |\n| 최종 정지 | 0%  | 0%  | 0%  | 0%  |\n\n각 테스트는 짧은 구동 시간으로 제한하고, 학생이 실제 팬 회전 여부를 확인할 수 있도록 하라.\n\n\n\n50% Duty에서 팬이 회전하지 않는 경우 즉시 고장으로 판단하지 말고 출력 신호, MOSFET 동작, 전원 전압 및 최소 기동 Duty를 구분하여 진단하라.\n\n### STEP 4. 팬별 PWM 특성 확인\n\n개별 구동이 확인된 이후 별도 검증 단계로 진행한다.\n\n- PWM Duty: 0%, 20%, 30%, 40%, 50%, 60%, 70%, 85%\n- 최소 기동 Duty 측정\n- 최소 유지 Duty 측정\n- 팬별 회전 상태 비교\n- 비정상 소음 및 발열 확인\n- 다른 팬의 의도하지 않은 동작 여부 확인\n\n기존 최대 Duty 제한을 변경하지 말 것.\n\n### STEP 5. 안전 기능 검증\n\n- 모든 팬 OFF 명령 확인\n- 명령 수신 중단 시 Timeout 동작 확인\n- Watchdog 동작 확인\n- 잘못된 Duty 입력 차단\n- 정상적인 프로그램 종료 시 전체 출력 OFF\n- CH3\\~CH15 미사용 채널 OFF 유지\n\nPCA9685는 프로세스 비정상 종료 또는 Raspberry Pi 장애 시 마지막 PWM 출력을 유지할 수 있으므로, 소프트웨어 Watchdog만으로 완전한 안전성을 확보했다고 판단하지 말 것.\n\n### STEP 6. 통합 구동 테스트\n\n개별 팬 검증과 안전 기능 검증이 완료되고 별도 실행 승인을 받은 후 진행한다.\n\n- FAN 1 + FAN 2\n- FAN 1 + FAN 3\n- FAN 2 + FAN 3\n- FAN 1 + FAN 2 + FAN 3\n\n전원 안정성, 채널 간 간섭, MOSFET 발열 및 정상 정지 여부를 확인한다.\n\n## 5. 실행 방식\n\nAI가 수행할 수 있는 저장소 분석, 코드 수정, 시뮬레이션, SSH 환경 확인, 비구동 진단 및 테스트 환경 준비는 직접 수행하라.\n\n\n\n실제 팬을 회전시키는 명령은 AI가 직접 실행하지 말고 학생에게 실행할 명령어, 예상 동작, 중단 기준을 제공하라.\n\n\n\n각 단계에서 학생이 확인해야 할 물리적 현상을 명확하게 설명하라. 학생이 확인 결과를 전달하면 다음 단계로 진행하라.\n\n\n\n문제가 발생하면 첫 번째 이상 현상에서 멈추고 원인을 분석하라. 합선, 비정상 발열, 냄새, 예상하지 않은 팬 회전 또는 정지 실패가 발생하면 즉시 외부 팬 전원을 차단하도록 안내하라.\n\n## 6. 형상관리\n\n저장소의 AGENTS.md 및 ESD2026 Agent Workflow Harness를 준수하라.\n\n- 최신 GitHub 저장소 상태 확인\n- 하드웨어 및 소프트웨어 3팬 변경 사항 확인\n- 작업 계획 및 승인 기록\n- 실험 사전등재\n- 실제 실행 로그 보존\n- 기술적 의사결정 기록\n- 테스트 결과 기록\n- AI 사용 기록\n- Handoff 갱신\n\n학생이 확인하지 않은 물리적 동작을 PASS로 기록하지 말 것.\n\n## 7. 최종 결과 보고\n\n다음 표를 실제 검증 결과에 따라 작성하라.\n\n| 검증 항목          | 결과 | 근거 |\n| -------------- | -- | -- |\n| PCA9685 I2C 인식 |    |    |\n| SLEEP 해제       |    |    |\n| PWM 초기화        |    |    |\n| FAN 1 독립 구동    |    |    |\n| FAN 2 독립 구동    |    |    |\n| FAN 3 독립 구동    |    |    |\n| 최소 기동 Duty     |    |    |\n| 최소 유지 Duty     |    |    |\n| 동시 구동          |    |    |\n| 전체 출력 OFF      |    |    |\n| Watchdog       |    |    |\n| 미사용 채널 OFF     |    |    |\n\n결과는 PASS, FAIL, BLOCKED, NOT VERIFIED로 구분하라.\n\n\n\n현재는 카메라 기반 자동 제어보다 하드웨어 구동 검증을 우선한다. HW-P0 완료 조건을 충족한 뒤 다음 하드웨어 실험 단계로 넘어갈 수 있도록 준비하라."
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-12T15:25:51+09:00",
+      "original_at": null,
+      "body": "목표\n학생의 HW-P0 요청에 따라 CH0=F1, CH1=F2, CH2=F3, CH3–CH15 OFF인 3팬 비구동 진단과 현장 시험 환경을 준비함.\n\n승인 범위와 순서\n1. 원격 sw/three-fan-migration의 3팬 구현을 기반으로 기존 코드와 구성, DFR0457 V1.0 원문, 실제 Pi 상태를 대조함. Windows 작업 브랜치는 codex/hw-p0-three-fan임. Pi의 기존 미커밋 체크아웃은 보존하고 별도 작업폴더에 검증용 리비전을 배치함.\n2. 시뮬레이션과 관련 회귀 검사, 50% 단일 팬 계획 preview, 최대 85%·명령 timeout 300ms·주파수 후보 200Hz·미사용 13채널 OFF를 확인함. 변경이 필요한 경우 이 범위의 최소 수정과 회귀 검사를 수행함.\n3. HW-P0 비구동 진단을 사전등재 commit/push 및 ready 이후 실행함. I2C 실제 주소, MODE1/MODE2/PRE_SCALE, 16채널 레지스터, SLEEP, 소프트웨어 매핑과 OE 구성을 기록함. 레지스터 기반 계산 주파수와 파형 실측을 구분함. OE 실제 결선/전압은 학생 확인으로 남김.\n4. 학생이 외부 팬 전원을 물리적으로 차단했다고 명시한 후 STEP 2의 SLEEP 해제, 기존 주파수 적용, 전체 OFF 및 read-back을 AI가 실행 가능함. 실제 PWM 파형·극성은 학생이 측정함.\n5. 학생이 전원·배선·절연·팬 고정·차단수단을 확인한 후, 학생만 F1→정지→F2→정지→F3→최종정지 시험을 실행함. 각 50% 출력 구간은 1초를 제안하며, 기존 --ask 확인과 로그를 활용함. 각 현장 결과를 받은 뒤 다음 팬으로 진행함. AI가 ENABLE을 입력하거나 비영점 실물 PWM을 실행하지 않음.\n6. 독립 구동 확인 후 STEP 4를 별도 판정함. 각 20/30/40/50/60/70/85%는 정지 상태에서 기동을 확인하며, 유지 Duty는 기동 성공 Duty에서 하강시켜 별도 측정함. 소음·열·전원 전압·교차 구동을 현장에서 기록함.\n7. STEP 5는 학생이 실행하며 OFF, timeout, 소프트웨어 watchdog, 잘못된 Duty, 종료 및 13개 미사용 채널 OFF를 검사함. 첫 이상에서 중지함. 프로세스 사망/Pi 장애에 대한 독립 차단 보장은 별도 미검증으로 유지함.\n8. STEP 6의 조합 시험은 개별 구동과 안전 기능 확인 및 학생의 별도 실행 승인 후 새 사전등재로 진행함.\n\n검증과 근거\n코드 리비전과 dirty 상태, 적용 설정, 원시 stdout/JSONL, 학생 관찰, 판정표를 남김. tick이 없는 레지스터/step 이벤트 로그는 harness record-run의 정기 샘플 검사 PASS로 포장하지 않고 진단 원시 근거로 보존함. 유효 성능 측정은 각 조건에서 n≥3 및 mean±sd로 보고함. 지금 수행하는 최초 동작 확인은 diagnostic으로 구분함.\nPi 시계가 요청의 현재 날짜와 다름. 수집 PC의 실제 시각과 장치 시각을 함께 기록하고 과거 timestamp를 수정하지 않음.\n원래 프롬프트 입력 시각은 미확보이므로 harness original_at을 비워 기록함. 이 계획은 학생 승인 대상이며 승인 사실을 에이전트가 대신 생성하지 않음.\n\n중단과 범위 밖\n합선·냄새·비정상 발열·예상 외 회전·정지 실패 시 즉시 외부 팬 전원 차단 및 첫 이상 분석으로 전환함. 최대 Duty 등 안전 한계 변경, 카메라 자동 제어, main 병합, 과거 실험/승인 소급 작성은 이번 범위에 포함하지 않음.\n결과 승인 후 Harness를 통해 회의록·AI 사용 기록·handoff를 갱신하고 학생 검토를 받음. 실제 시험 전 사전등재와 승인된 중간 변경을 작업 브랜치에 commit/push함."
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T15:25:51+09:00",
+      "original_at": null,
+      "body": "환경 준비 중 확인함. main=f422d50은 4팬 후보이고 origin/sw/three-fan-migration=00fe0eb에 3팬 F1/F2/F3 구현이 있음. Pi 원래 체크아웃은 b6ad558 및 미커밋 변경이 있어 보존함. SSH 연결과 /dev/i2c-1, i2c 그룹 접근을 확인함. Pi가 출력한 시각은 2026-11-11T05:22:32+09:00이며 수집 PC는 2026-12-12임. 새 실물 레지스터/구동 실험은 아직 수행하지 않음. Windows Harness start 최초 실행은 cp949의 em dash 출력 오류로 세션 저장 전에 중단됐고 PYTHONIOENCODING=utf-8을 설정해 정상 시작함."
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-12T15:26:43+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T15:29:36+09:00",
+      "original_at": null,
+      "body": "했어"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T15:29:36+09:00",
+      "original_at": null,
+      "body": "Windows의 전체 Python 검사에서 84 passed, 3 skipped, 1 failed임. 실패는 Pi/Linux 전용 tests/test_three_fan_ipc.py::test_local_socket_delivery에서 Windows os.getuid 미지원으로 발생함. 하드웨어 이상으로 판정하지 않으며 동일 소스를 Pi/Linux에서 확인함. PWM 상태 조회와 초기화를 분리하기 위해 기존 tools.pca9685_check에 --read-only를 추가함. standby에서 MODE1 auto-increment가 꺼진 경우 채널 4바이트 읽기가 같은 주소를 반복할 수 있어 core.pca9685.get_duty가 단일 레지스터 읽기를 사용하도록 보완하고 그 회귀 사례와 read-only 무쓰기 검사를 추가함. 관련 PC 검사 32 passed, 1 skipped 및 integration_dry_run 종료 코드 0을 확인함."
+    },
+    {
+      "kind": "assumption",
+      "actor": "agent",
+      "at": "2026-12-12T15:29:37+09:00",
+      "original_at": null,
+      "body": "학생의 '했어'는 Harness 계획 승인 완료로 해석함. plan-approval 이벤트의 APPROVE와 require-plan 성공으로 확인함. 외부 팬 전원이 물리적으로 차단됐다는 확인으로 해석하지 않음. 따라서 STEP 2는 별도 전원 차단 확인까지 대기함."
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T15:32:05+09:00",
+      "original_at": null,
+      "body": "Pi의 신규 별도 폴더 ~/vision-active-docking-hwp0에서 수정 소스의 전체 pytest 92 passed 및 integration_dry_run 종료 코드 0을 확인함. 기존 구버전 수정사항은 원래 폴더에 보존함. PCA read-only/초기화/소프트웨어 watchdog은 fake bus에서 검사했으며 모두 정상 완료함. ALL preview가 F1/F2/F3만 대상으로 0→50→0% 각1초를 제시함. 실물 read/write 구동은 아직 미실행임. 소프트웨어 근거는 logs/raw/hwp0-20261212-pi-software-tests.json 및 hwp0-20261212-simulation-and-preview.txt에 보존함. 원래 prompt 입력 시각 미확보는 유지함.\n"
+    }
+  ]
+}

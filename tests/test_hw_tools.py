@@ -8,6 +8,19 @@ def test_pca9685_check_fake():
     assert pca9685_check.main(["--fake", "--no-log"]) == 0
 
 
+def test_pca9685_read_only_preserves_standby(monkeypatch, capsys):
+    from core.pca9685 import FakePCA9685Bus
+
+    bus = FakePCA9685Bus()
+    original_registers = bytes(bus.registers)
+    monkeypatch.setattr(pca9685_check, "open_bus", lambda args, cfg: bus)
+    assert pca9685_check.main(["--fake", "--read-only", "--no-log"]) == 0
+    assert bytes(bus.registers) == original_registers
+    assert bus.writes == []
+    output = capsys.readouterr().out
+    assert "SLEEP=True" in output
+    assert "CH15: 0.00%" in output
+
 def test_watchdog_check_fake():
     assert actuator_watchdog_check.main(["--fake", "--enable-output", "--no-log"]) == 0
 
