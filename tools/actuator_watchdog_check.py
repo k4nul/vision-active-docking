@@ -51,6 +51,8 @@ def main(argv=None):
         results.append(ok)
         print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail if detail else ''}")
         log.write({"type": "check", "name": name, "pass": ok, **detail})
+        if not ok:
+            raise ActuatorFault(f"Check failed: {name}")
 
     def all_off():
         return not any(actuator.read_outputs().values())
@@ -97,7 +99,9 @@ def main(argv=None):
         actuator.clear_fault()
         actuator.command(OFF)
     except ActuatorFault as exc:
-        record("unexpected actuator fault", False, error=str(exc))
+        results.append(False)
+        print(f"CHECK STOPPED: {exc}")
+        log.write({"type": "fault", "error": str(exc)})
     except KeyboardInterrupt:
         record("interrupted", False)
     finally:

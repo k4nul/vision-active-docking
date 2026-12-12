@@ -1,0 +1,12 @@
+Before: MODE1=0x11; all outputs zero=True
+FAN 1 / CH0: 50% for 1 second
+Readback: {'F1': 50.0, 'F2': 0.0, 'F3': 0.0}
+ALL OFF
+FAN 2 / CH1: 50% for 1 second
+Readback: {'F1': 0.0, 'F2': 50.0, 'F3': 0.0}
+ALL OFF
+FAN 3 / CH2: 50% for 1 second
+Readback: {'F1': 0.0, 'F2': 0.0, 'F3': 50.0}
+ALL OFF
+FINAL ALL 16 OFF: True
+log: /home/pi/vision-active-docking-hwp0/captures/hw/20261111-054744-three-fan-retry.jsonl

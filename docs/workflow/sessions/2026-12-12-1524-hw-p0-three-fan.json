@@ -109,6 +109,48 @@
       "at": "2026-12-12T15:42:46+09:00",
       "original_at": null,
       "body": "학생이 팬 세개 모두 회전하지 않았다고 보고함. 50%/1초 시험의 회전 관찰은0/3임. PCA 로그상 각50% register readback은 확인됐으나 실제PWM 핀전압과 OE, DFR0457 제어측 VCC, VIN/VOUT/GND 실측은 미확보임. 팬 고장으로 확정하지 않음. 추가 비영점 구동을 중단함. 이후 읽기전용 확인에서 MODE1=0x20, MODE2=0x04, PRE_SCALE30 및16개채널 FULL_OFF를 확인함. DFR0457 제조사 문서와 현재 하드웨어 설계서의 제어측3핀 S/V/G 및 VIN/GND/VOUT 경로를 대조하고 학생에게 실제 제어VCC 배선을 확인 요청함. 원인은 미확정임.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T16:04:52+09:00",
+      "original_at": null,
+      "body": "다시 확인해봐\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T16:04:52+09:00",
+      "original_at": null,
+      "body": "학생 재확인 요청을 앞선 직접 구동 재시도 요청으로 해석함. 시작 snapshot은 MODE1=0x11 및16채널0%였음. 기존 FanActuator로 F1→F2→F3 각각50%/1초를 실행하고 각펄스 뒤 전체OFF 및1초대기를 수행함. readback은 해당팬50%, 나머지0%였고 최종16채널0%임. 학생 회전관찰은 아직 미확보임. 원시출력과Pi JSONL은 logs/raw/hwp0-20261212-retry-02-*로 보존함. 원래 계획과 다른 에이전트 직접실행 및 별도계획승인 미확보 사실은 앞 사건 기록을 유지함. 추가Duty증가나조합구동은 수행하지 않음.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T16:10:13+09:00",
+      "original_at": null,
+      "body": "다 돌아 그럼 이제 원래 하려던거 진행해"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T16:10:13+09:00",
+      "original_at": null,
+      "body": "학생이 '다 돌아'라고 보고하여 재시도50%/1초에서 세팬 회전 관찰을 확보함. 이전0/3 미회전 기록과 원인 미확정은 유지함. 특정채널 명령시 다른팬 정지, 최종OFF의 실제 정지 및 발열·소음 관찰은 아직 명시되지 않아 독립성/정지/안전 전체PASS로 확장하지 않음. 다음 단계는 학생이 기존 pca_fan_sweep --ask로 F1부터 기동Duty를 관찰하는 것임. 유지Duty는 --continuous로 enable을 단계간 유지하여 측정함. 기존 기본 sweep 동작은 유지함. --continuous와--ask는 동시사용을 차단함. watchdog 검사 도구는 첫 실패후 구동절차를 멈추도록 보완함. PC 관련도구 검사9 passed/1 skipped임. 통합 조합구동은 별도실행승인을 기다림. 최신 origin/sw/three-fan-migration의 추가커밋 d8136bc까지 확인했으며, 현재 HW-P0 검증계통은 기존 검증리비전계통을 유지함."
+    },
+    {
+      "kind": "assumption",
+      "actor": "agent",
+      "at": "2026-12-12T16:10:14+09:00",
+      "original_at": null,
+      "body": "학생이 보고한50% 회전은 최초진단1회의 관찰로 취급함. 최소 기동·유지Duty 확정이나 정상정지·무간섭·온도안전 승인을 대신하지 않음. 기동시험 각구간1초, 유지시험 각구간2초는 제안하는 진단조건이며 최소Duty는 지정격자에서의 관찰범위로 보고함."
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T16:11:39+09:00",
+      "original_at": null,
+      "body": "수정된 pca_fan_sweep --continuous 및 watchdog 첫실패중단 동작을 포함한 Pi/Linux 전체시험96개가18.92초에통과함. integration_dry_run과 F1 기동/유지계획preview, fake watchdog도종료코드0임. 근거는 logs/raw/hwp0-20261212-characterization-software-check.txt임. 해당검사에서 실제팬은구동하지않음. 기동/유지·실물안전사전등재를분리해등록했고 다음에는학생이 F1기동명령의 ENABLE과관찰입력을직접수행함. F1완료후다음팬으로진행하며 조합구동은아직승인대기임.\n"
     }
   ]
 }

@@ -49,9 +49,13 @@ def main(argv=None):
     p.add_argument("--rate", type=float, default=20.0, help="Command refresh rate, Hz")
     p.add_argument("--ask", action="store_true",
                    help="After each step, turn OFF and record an operator observation")
+    p.add_argument("--continuous", action="store_true",
+                   help="Keep outputs enabled between steps to measure hold duty")
     p.add_argument("--enable-output", action="store_true",
                    help="Write nonzero PWM (otherwise preview only)")
     args = p.parse_args(argv)
+    if args.continuous and args.ask:
+        p.error("--continuous cannot be combined with --ask, which stops each step")
     cfg = load_config(args)
     try:
         plan = build_plan(args)
@@ -83,7 +87,9 @@ def main(argv=None):
         log.write({"type": "open", "frequency_hz": actuator.actual_frequency_hz,
                    "outputs": actuator.read_outputs()})
         for index, (label, duty) in enumerate(plan):
-            actuator.enable()
+            if not args.continuous or index == 0:
+                actuator.enable()
+            print(f"step {index} starting: {label} {duty.values()}", flush=True)
             start = time.monotonic()
             while time.monotonic() - start < args.seconds:
                 tick = time.monotonic()

@@ -37,6 +37,48 @@ def test_sweep_fake_live_and_limits():
         pca_fan_sweep.main(["--levels", "90", "--fake", "--no-log"])
 
 
+@pytest.mark.parametrize("continuous,expected_enables", [(False, 3), (True, 1)])
+def test_hold_sweep_keeps_enable_between_steps(monkeypatch, continuous, expected_enables):
+    from core.actuator import FanActuator
+
+    original_enable = FanActuator.enable
+    calls = []
+
+    def enable(actuator):
+        calls.append(actuator)
+        original_enable(actuator)
+
+    monkeypatch.setattr(FanActuator, "enable", enable)
+    args = ["--channel", "F1", "--levels", "50", "20", "0", "--seconds", "0.01",
+            "--fake", "--enable-output", "--no-log"]
+    if continuous:
+        args.append("--continuous")
+    assert pca_fan_sweep.main(args) == 0
+    assert len(calls) == expected_enables
+    assert all(calls[0].pca.get_duty(channel) == 0 for channel in range(16))
+
+
+def test_continuous_sweep_rejects_stop_between_steps():
+    with pytest.raises(SystemExit):
+        pca_fan_sweep.main(["--continuous", "--ask", "--fake", "--no-log"])
+
+
+def test_watchdog_check_stops_at_first_failed_check(monkeypatch, capsys):
+    original_build = actuator_watchdog_check.build_actuator
+
+    def build(args, cfg):
+        actuator, bus = original_build(args, cfg)
+        actuator.read_outputs = lambda: dict.fromkeys(("F1", "F2", "F3"), 0.0)
+        return actuator, bus
+
+    monkeypatch.setattr(actuator_watchdog_check, "build_actuator", build)
+    assert actuator_watchdog_check.main(["--fake", "--enable-output", "--no-log"]) == 1
+    output = capsys.readouterr().out
+    assert "[FAIL] enabled command reaches channel" in output
+    assert "CHECK STOPPED" in output
+    assert "over-limit command faults" not in output
+
+
 def test_live_dock_synthetic_with_fake_actuator():
     cv2 = pytest.importorskip("cv2")
     if not hasattr(cv2, "aruco"):

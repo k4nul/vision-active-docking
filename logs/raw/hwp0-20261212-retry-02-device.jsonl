@@ -1,0 +1,5 @@
+{"type": "header", "tool": "three-fan-retry", "revision": "08f770a", "wall_time": "2026-11-11T05:47:44", "argv": [], "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml", "fake": false, "duty_percent": 50, "seconds_per_fan": 1, "physical_rotation": "awaiting student observation", "t_mono": 75.447}
+{"type": "pulse", "fan": 1, "readback": {"F1": 50.0, "F2": 0.0, "F3": 0.0}, "t_mono": 76.5653}
+{"type": "pulse", "fan": 2, "readback": {"F1": 0.0, "F2": 50.0, "F3": 0.0}, "t_mono": 78.6305}
+{"type": "pulse", "fan": 3, "readback": {"F1": 0.0, "F2": 0.0, "F3": 50.0}, "t_mono": 80.7165}
+{"type": "close", "all_channel_duty": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t_mono": 81.841}
