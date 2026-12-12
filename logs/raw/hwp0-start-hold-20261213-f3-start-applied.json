@@ -1,0 +1,206 @@
+{
+  "collected_at": "2026-12-13T00:26:31+09:00",
+  "original_user_timestamp": null,
+  "operator_replies_chat": [
+    "F3 돌렸어 로그 확인해봐 85는 안돌아갔어",
+    "20부터 돌았고 85는 70에서 돌던게 멈추는 중이었어"
+  ],
+  "reply_source": "student chat after run (log operator fields empty)",
+  "start_lowest_observed": "<=20% (student: started from 20)",
+  "other_fans_and_final_stop": "NOT VERIFIED",
+  "anomaly": "85% step: readback 85.01 but student observed the fan still coasting down from the 70% step, no re-acceleration; cause undetermined (observation timing vs no drive). Stopped further runs per AGENTS 5.1.",
+  "channels_3_to_15_during_steps": "NOT VERIFIED (tool logs F1-F3 only)",
+  "baseline_log": "logs/raw/hwp0-start-hold-20261213-baseline-readonly.jsonl",
+  "post_run_readonly_16ch_zero": true,
+  "actual_configuration": {
+    "tool": "pca-fan-sweep",
+    "revision": "58aa111",
+    "wall_time": "2026-12-13T00:23:11",
+    "argv": [
+      "--channel",
+      "F3",
+      "--levels",
+      "0",
+      "20",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70",
+      "85",
+      "0",
+      "--seconds",
+      "1",
+      "--ask",
+      "--enable-output"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 85,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    }
+  },
+  "open_frequency_hz": 196.88760080645162,
+  "steps": [
+    {
+      "index": 0,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": null
+    },
+    {
+      "index": 1,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 20
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 20.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 5.34
+    },
+    {
+      "index": 2,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 30
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 30.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 3.71
+    },
+    {
+      "index": 3,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 40
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 39.99
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 3.74
+    },
+    {
+      "index": 4,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 50
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 50.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 2.12
+    },
+    {
+      "index": 5,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 60
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 60.01
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 2.18
+    },
+    {
+      "index": 6,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 70
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 70.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 2.4
+    },
+    {
+      "index": 7,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 85
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 85.01
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 2.16
+    },
+    {
+      "index": 8,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_step_end": 3.58
+    }
+  ],
+  "close_outputs": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+  }
+}
