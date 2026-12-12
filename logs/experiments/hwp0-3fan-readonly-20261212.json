@@ -13,5 +13,25 @@
     "stage": "diagnostic",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "readonly-01",
+      "condition": "read-only",
+      "log": "logs/raw/hwp0-20261212-readonly-device.jsonl",
+      "sha256": "e87d336917972d231bf4c2f5db3df448336922b9539cda971d66e62c52c85df5",
+      "rate": 1.0,
+      "applied": "{\n  \"source_revision\": \"c51871ff43126fb8de7e10de9499cc01da8d1ba9\",\n  \"device_time\": \"2026-11-11T05:32:51+09:00\",\n  \"loaded_configuration\": {\n    \"bus\": 1,\n    \"address\": 64,\n    \"pwm_frequency_hz\": 200.0,\n    \"channel_map\": {\n      \"F1\": 0,\n      \"F2\": 1,\n      \"F3\": 2\n    },\n    \"max_duty\": 85,\n    \"command_timeout_s\": 0.3,\n    \"verify_readback\": true,\n    \"oe_gpio\": null\n  },\n  \"output_registers_changed\": false,\n  \"oe_physical_level\": \"NOT VERIFIED\",\n  \"physical_pwm_waveform\": \"NOT VERIFIED\"\n}\n",
+      "registration": "c51871ff43126fb8de7e10de9499cc01da8d1ba9",
+      "at": "2026-12-12T15:34:53+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    }
+  ]
 }

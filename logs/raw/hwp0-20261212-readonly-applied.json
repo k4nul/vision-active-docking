@@ -1,0 +1,21 @@
+{
+  "source_revision": "c51871ff43126fb8de7e10de9499cc01da8d1ba9",
+  "device_time": "2026-11-11T05:32:51+09:00",
+  "loaded_configuration": {
+    "bus": 1,
+    "address": 64,
+    "pwm_frequency_hz": 200.0,
+    "channel_map": {
+      "F1": 0,
+      "F2": 1,
+      "F3": 2
+    },
+    "max_duty": 85,
+    "command_timeout_s": 0.3,
+    "verify_readback": true,
+    "oe_gpio": null
+  },
+  "output_registers_changed": false,
+  "oe_physical_level": "NOT VERIFIED",
+  "physical_pwm_waveform": "NOT VERIFIED"
+}

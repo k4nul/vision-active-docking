@@ -1,0 +1,259 @@
+c51871ff43126fb8de7e10de9499cc01da8d1ba9
+2026-11-11T05:32:49+09:00
+Approved plan recorded; student remains responsible for hardware execution.
+Registration verified. Student alone executes after checking stop criteria: I2C 통신 오류, 설정 불일치, 예상 외 비영점 출력, 학생의 이상 관찰 시 중단함. 예상 외 회전·열·냄새·합선·정지 실패는 학생이 즉시 외부 팬 전원을 차단함.
+configured fan map: {'F1': 0, 'F2': 1, 'F3': 2}; OE GPIO: None
+PCA9685 ACK at 0x40 on bus 1; MODE1=0x11 MODE2=0x04 PRE_SCALE=30
+SLEEP=True; inverted=False; nominal oscillator calculation=196.89 Hz
+CH0: 0.00%
+CH1: 0.00%
+CH2: 0.00%
+CH3: 0.00%
+CH4: 0.00%
+CH5: 0.00%
+CH6: 0.00%
+CH7: 0.00%
+CH8: 0.00%
+CH9: 0.00%
+CH10: 0.00%
+CH11: 0.00%
+CH12: 0.00%
+CH13: 0.00%
+CH14: 0.00%
+CH15: 0.00%
+READ-ONLY COMPLETE; physical OE level and PWM waveform need measurement
+log: /home/pi/vision-active-docking-hwp0/captures/hw/20261111-053250-pca9685-check.jsonl
+{
+  "device_time": "2026-11-11T05:32:51+09:00",
+  "config_source": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+  "actuator_configuration": {
+    "bus": 1,
+    "address": 64,
+    "pwm_frequency_hz": 200.0,
+    "channel_map": {
+      "F1": 0,
+      "F2": 1,
+      "F3": 2
+    },
+    "max_duty": 85,
+    "command_timeout_s": 0.3,
+    "verify_readback": true,
+    "oe_gpio": null
+  },
+  "found_addresses": [
+    "0x40",
+    "0x70"
+  ],
+  "channels": [
+    {
+      "channel": 0,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 1,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 2,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 3,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 4,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 5,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 6,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 7,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 8,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 9,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 10,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 11,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 12,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 13,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 14,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    },
+    {
+      "channel": 15,
+      "registers": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "duty_percent": 0.0,
+      "full_off": true,
+      "full_on": false
+    }
+  ],
+  "unused_channels": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "oe_physical_level": "NOT VERIFIED",
+  "physical_pwm_waveform": "NOT VERIFIED",
+  "fan_rotation": "NOT VERIFIED"
+}

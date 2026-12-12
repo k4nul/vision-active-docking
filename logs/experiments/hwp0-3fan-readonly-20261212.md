@@ -16,6 +16,7 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| readonly-01 | read-only | logs/raw/hwp0-20261212-readonly-device.jsonl | {\n  "source_revision": "c51871ff43126fb8de7e10de9499cc01da8d1ba9",\n  "device_time": "2026-11-11T05:32:51+09:00",\n  "loaded_configuration": {\n    "bus": 1,\n    "address": 64,\n    "pwm_frequency_hz": 200.0,\n    "channel_map": {\n      "F1": 0,\n      "F2": 1,\n      "F3": 2\n    },\n    "max_duty": 85,\n    "command_timeout_s": 0.3,\n    "verify_readback": true,\n    "oe_gpio": null\n  },\n  "output_registers_changed": false,\n  "oe_physical_level": "NOT VERIFIED",\n  "physical_pwm_waveform": "NOT VERIFIED"\n}\n | VOID |
 
 ## 3. 결과
 미판정 — 결과 승인 전

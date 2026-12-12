@@ -60,6 +60,20 @@
       "at": "2026-12-12T15:32:05+09:00",
       "original_at": null,
       "body": "Pi의 신규 별도 폴더 ~/vision-active-docking-hwp0에서 수정 소스의 전체 pytest 92 passed 및 integration_dry_run 종료 코드 0을 확인함. 기존 구버전 수정사항은 원래 폴더에 보존함. PCA read-only/초기화/소프트웨어 watchdog은 fake bus에서 검사했으며 모두 정상 완료함. ALL preview가 F1/F2/F3만 대상으로 0→50→0% 각1초를 제시함. 실물 read/write 구동은 아직 미실행임. 소프트웨어 근거는 logs/raw/hwp0-20261212-pi-software-tests.json 및 hwp0-20261212-simulation-and-preview.txt에 보존함. 원래 prompt 입력 시각 미확보는 유지함.\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T15:35:19+09:00",
+      "original_at": null,
+      "body": "STEP 1 읽기 전용 진단을 c51871f에서 실행함. 원시 로그와 수집시각은 logs/raw/hwp0-20261212-readonly-*에 보존함. 주소0x40 및0x70이 응답했고 MODE1=0x11, MODE2=0x04, PRE_SCALE30, SLEEP=true, INVRT=false임. 내부25MHz 가정 계산주파수196.89Hz이며 실측PWM 주파수로 주장하지 않음. 16개 채널 각각 raw[0,0,0,16], FULL_OFF=true, duty0%임. 실제 YAML F1=0/F2=1/F3=2, 최대85%, timeout300ms를 확인함. OE GPIO=null이며 실제 OE핀 배선·전압은 미확인임.\n원본JSONL은 정기frame 샘플이 없는 snapshot 이벤트로그임. rate=1은 record-run의 필수 형식 입력이며 실제취득률로 해석하지 않음. 무결성검사는 final summary 없음, 두개미만 샘플, tick 없음으로 VOID인 사실을 보존하며 주기/지터/성능 증거에 사용하지 않음. 단발성 I2C 및 채널레지스터 판정은 원시출력과 별도 단일주소 읽기 결과를 수동 대조함. STEP 2는 외부팬전원 물리차단 미확인으로 BLOCKED임. FAN1–3 회전, 실물watchdog, 기동/유지Duty는 NOT VERIFIED임. 조합구동은 선행검사와 별도승인까지 대기함.\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T15:36:40+09:00",
+      "original_at": null,
+      "body": "증거 등록 후 Windows Harness audit에서 Git 객체 경로에 역슬래시가 들어가 c51871f의 사전등재를 찾지 못함. tools/course_harness.py의 relative Git 경로 한 곳을 as_posix()로 변경하여 같은 audit의 통과를 확인함. 이 수정 후 Pi/Linux 전체검사는 92 passed in13.21s 및 integration_dry_run 종료 코드0임. 원시출력은 logs/raw/hwp0-20261212-pi-final-software-tests.txt임. c51871f의 GitHub prototype-ci 및 course-harness는 모두 success임. 현재 결과는 STEP1의 레지스터 상태 진단이며 HW-P0 실물완료가 아님. 다음 동작은 학생의 외부팬5V 전원 물리차단 확인 이후 STEP2 초기화임.\n"
     }
   ]
 }
