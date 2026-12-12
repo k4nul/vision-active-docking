@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-12-1512-three-fan-migration",
+  "started_at": "2026-12-12T15:12:51+09:00",
+  "base": "b509aa749103972897dd5756bcd6522196660f56",
+  "tool": "ChatGPT",
+  "model": "GPT-6.2",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T15:12:51+09:00",
+      "original_at": null,
+      "body": "승인해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-12T15:12:51+09:00",
+      "original_at": null,
+      "body": "승인용 계획(직전 응답의 계획 요지): 기존 offline-software 및 하드웨어 PR #3을 보존하여 통합하고 F1/F2/F3 비음수 벡터 할당, 보정곡선/기동·유지 Duty, CH0–2 제어 및 CH3 OFF, 85%/200ms/300ms 안전 한계, ROS2 3팬 명령 및 합성 launch/실물 브리지, 도구·문서·회귀 검사를 구현함. 360도 1도 간격 sweep, 여러 크기 및 포화, 양자화 전 1e-6도·충분한 크기에서 양자화 후 3도 이내, 불가능 조건 별도 기록. 기존 Arduino와 과거 증거 유지. 실물 접근·main 병합·안전 한계 변경 금지. 결과 별도 학생 승인. 로컬 PC/Pi 작업 트리와 터미널 접근 불가 시 동등한 수동 절차 및 근거를 남기고, ROS CI 미확보는 NOT_RUN/BLOCKED로 표시함."
+    },
+    {
+      "kind": "assumption",
+      "actor": "agent",
+      "at": "2026-12-12T15:12:51+09:00",
+      "original_at": null,
+      "body": "AGENTS.md §1-4의 도구 미접근 시 수동 절차 적용. 실제 채팅에서 직전 마이그레이션 계획을 학생이 승인함. 터미널 approve/require-plan을 학생이 실행한 사실은 없음. 원래 승인 시각은 미확보, 기록 시각은 실행 환경 date 실측. 전체 요구사항 원문은 채팅에 보존되며 이 JSON에는 현재 승인 원문만 포함함. 이전 프롬프트 누락은 종료 시 명시할 것. 로컬 작업 트리 및 원격 외 미푸시 변경 확인 불가."
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-12T15:12:51+09:00",
+      "original_at": null,
+      "body": "승인해"
+    }
+  ]
+}
