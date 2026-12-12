@@ -13,5 +13,25 @@
     "stage": "diagnostic",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "f1-full-duty-01",
+      "condition": "f1-100-1s",
+      "log": "logs/raw/fan1-full-duty-20261212-device.jsonl",
+      "sha256": "242457b0bc50069eab686d782d4303a7a8c121f19edff814dbce6a9c7c5c188e",
+      "rate": 20.0,
+      "applied": "{\n  \"collected_at\": \"2026-12-12T17:30:20+09:00\",\n  \"original_user_timestamp\": null,\n  \"operator_reply\": \"ㅇㅇ\",\n  \"reply_context\": \"실제로 1번 팬만 회전했나요?\",\n  \"observation\": \"학생이 FAN 1만 회전했음을 확인함.\",\n  \"physical_stop\": \"NOT VERIFIED\",\n  \"voltage_and_temperature\": \"NOT VERIFIED\",\n  \"sample_count\": 1,\n  \"actual_configuration\": {\n    \"type\": \"header\",\n    \"tool\": \"fan1-100-percent-1s\",\n    \"revision\": \"9d576b7\",\n    \"wall_time\": \"2026-11-11T07:12:26\",\n    \"argv\": [],\n    \"fake\": false,\n    \"actuator\": {\n      \"bus\": 1,\n      \"address\": 64,\n      \"pwm_frequency_hz\": 200.0,\n      \"channel_map\": {\n        \"F1\": 0,\n        \"F2\": 1,\n        \"F3\": 2\n      },\n      \"max_duty\": 100,\n      \"command_timeout_s\": 0.3,\n      \"verify_readback\": true,\n      \"oe_gpio\": null\n    },\n    \"default_max_duty_percent\": 85,\n    \"channel\": 0,\n    \"duty_percent\": 100,\n    \"requested_seconds\": 1,\n    \"approval_source\": \"student chat confirmation\",\n    \"physical_rotation\": \"awaiting student observation\",\n    \"t_mono\": 5156.6665\n  },\n  \"pulse\": {\n    \"type\": \"pulse\",\n    \"elapsed_until_disable_s\": 1.0296124469996357,\n    \"all_channel_readback_during_pulse\": [\n      100.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"t_mono\": 5157.7914\n  },\n  \"close\": {\n    \"type\": \"close\",\n    \"all_channel_duty\": [\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"t_mono\": 5157.8411\n  }\n}\n",
+      "registration": "9d576b707f3b3eca79a3697a5c8fda7269cc5d19",
+      "at": "2026-12-12T17:30:21+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    }
+  ]
 }

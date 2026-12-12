@@ -1,0 +1,84 @@
+{
+  "collected_at": "2026-12-12T17:30:20+09:00",
+  "original_user_timestamp": null,
+  "operator_reply": "ㅇㅇ",
+  "reply_context": "실제로 1번 팬만 회전했나요?",
+  "observation": "학생이 FAN 1만 회전했음을 확인함.",
+  "physical_stop": "NOT VERIFIED",
+  "voltage_and_temperature": "NOT VERIFIED",
+  "sample_count": 1,
+  "actual_configuration": {
+    "type": "header",
+    "tool": "fan1-100-percent-1s",
+    "revision": "9d576b7",
+    "wall_time": "2026-11-11T07:12:26",
+    "argv": [],
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 100,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    },
+    "default_max_duty_percent": 85,
+    "channel": 0,
+    "duty_percent": 100,
+    "requested_seconds": 1,
+    "approval_source": "student chat confirmation",
+    "physical_rotation": "awaiting student observation",
+    "t_mono": 5156.6665
+  },
+  "pulse": {
+    "type": "pulse",
+    "elapsed_until_disable_s": 1.0296124469996357,
+    "all_channel_readback_during_pulse": [
+      100.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "t_mono": 5157.7914
+  },
+  "close": {
+    "type": "close",
+    "all_channel_duty": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "t_mono": 5157.8411
+  }
+}

@@ -46,6 +46,27 @@
       "at": "2026-12-12T17:28:01+09:00",
       "original_at": null,
       "body": "3팬ActuatorConfig에서중복된85%상수제한을제거하여공통0..100%검증과명시적max_duty설정을따르도록수정함. 일반YAML과자동제어상한85%는유지함. 시험시dataclasses.replace로해당ActuatorConfig만100%로설정함. 회귀검사는F1100%/다른15채널0%,timeout후전체OFF및close전체OFF를검사함. Pi/Linux전체97개검사가14.64초에통과하고integration_dry_run종료코드0임. 실제시험은F1만1초,나머지15채널OFF로제한함. 채팅승인원문을기록했으며학생이CLI approve를실행한것으로기록하지않음.\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T17:29:28+09:00",
+      "original_at": null,
+      "body": "학생의채팅승인을근거로9d576b7의시험설정max100%를사용해F1(CH0)만100%/1초명령을실행함. 실제중간readback은[100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]이며disable와close후16채널0%를확인함. 기본YAML최대85%와자동제어상한85%는유지함. 이실험은벤치ActuatorConfig만명시적으로100%로교체함. 원시명령/출력/Pi JSONL은logs/raw/fan1-full-duty-20261212-*에보존함. 실제회전·정지·발열·전압과100%의물리효과는학생관찰미확보임. 학생의CLI approve 실행으로기록하지않으며채팅승인근거를유지함.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T17:30:20+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T17:30:20+09:00",
+      "original_at": null,
+      "body": "학생이 '실제로1번팬만회전했나요?'에 'ㅇㅇ'라고답하여이번F1100%/1초단독회전관찰을확인함. headermax100,중간16채널[100,0...0],close16채널0을대조함. 학생답변의원래입력시각은미확보이며PC기록시각을별도로보존함. 회전정지·온도·전압·성능및장시간안전성확증으로확대하지않음. 근거는logs/raw/fan1-full-duty-20261212-observation.json임.\n"
     }
   ]
 }
