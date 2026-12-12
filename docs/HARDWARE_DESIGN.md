@@ -1,4 +1,46 @@
-# Hardware design — Raspberry Pi 3 + PCA9685, four DC fans
+# Hardware design — three-fan Raspberry Pi 3 + PCA9685 target
+
+## Current design change — 2026-12-12 (student-directed, physical verification pending)
+
+**The following target supersedes the four-fan wiring and count in the historical design below. Do not use the historical four-fan/low-side wiring to connect DFR0457 modules.** The existing runtime/configuration still implements the four-fan reference and is not approved for live closed-loop operation on the new geometry.
+
+- Student reports one fan failed and directs use of three fans and three MOSFET modules. Fourth driver remains a spare; failed fan is excluded. Failure cause is unknown. Source: student messages “팬이 하나 고장나서 3개로 해야해”, “그럼 MOSFET도 3개 구성으로 가야지?”, “업데이트해놔”. Exact original timestamps not fully available.
+- DFR0457 is the selected driver per prior conversation; confirm actual board labels and polarity before energizing. 5 V / 0.20 A per fan, nominal combined load 0.60 A / 3 W, excluding driver consumption and startup current. Retain regulated external 5 V / 3 A supply, separate Pi supply, four WAGO 221-415 connectors, 24 AWG individual fan wiring where appropriate.
+- Candidate geometry: three inward-pointing fans with 120-degree angular separation around the dock; adjustable brackets. This is an agent proposal, not a measured or separately approved geometry. Square frame retained. Calibrate actual directions, airflow and lever geometry; do not assume equal force per duty.
+
+### Three-fan electrical target (unpowered wiring reference)
+
+| Fan | PCA9685 signal | Driver | Load positive | Load negative |
+|---|---|---|---|---|
+| F1 | CH0 | DFR0457 #1 | VOUT 1 | common load GND |
+| F2 | CH1 | DFR0457 #2 | VOUT 2 | common load GND |
+| F3 | CH2 | DFR0457 #3 | VOUT 3 | common load GND |
+| Spare | CH3 unused | disconnected | none | none |
+
+Each DFR0457 VIN receives external +5 V; power GND goes to external supply negative. Manufacturer specifies the load between VOUT and GND, not between VIN and a generic low-side drain. Connect the Gravity control-side S/V/G to the corresponding PWM signal, suitable regulated 3.3 V logic supply, and logic GND respectively; verify actual cable pinout and module revision. PCA9685 V+ is not a logic supply and remains unused for fan power. Pi/PCA logic ground and external supply ground share a reference in this target. Verify default OFF, actual control voltage, current, switching protection, and absence of backfeed before live testing.
+
+| WAGO port | A (+5 V) | B (GND) | C (GND) | D (GND) |
+|---|---|---|---|---|
+| 1 | PSU + | PSU - | link to B | link to B |
+| 2 | VIN 1 | power GND 1 | power GND 3 | FAN 3 - |
+| 3 | VIN 2 | power GND 2 | FAN 1 - | logic GND reference |
+| 4 | VIN 3 | link to C | FAN 2 - | spare |
+| 5 | spare | link to D | spare | spare |
+
+Each WAGO is a single common electrical node. Never mix +5 V and GND in one connector. Use verified wire sizes, correctly stripped conductors and secure termination; no loose jumper pins in WAGO or screw terminals. Do not energize until continuity, polarity, insulation, fan guards and accessible cutoff are checked. For DFR0457 consult the [manufacturer wiki](https://wiki.dfrobot.com/dfr0457/) and [connection example](https://wiki.dfrobot.com/dfr0457/docs/18202).
+
+### Migration and acceptance gates
+
+- HW-P0: check one channel, default-OFF behavior, startup/hold duty and voltage/current; identify failed fan separately without reusing it.
+- HW-P1: matched fan-OFF/ON canopy drops; HW-P2: verify each of three channels and measured direction vectors; CH3 physically disconnected and commanded OFF in migrated software.
+- HW-P3: camera tests unchanged; HW-P4–P6: only after three-fan allocation, safety and physical acceptance are verified. Independent cutoff/watchdog requirement and existing duty/timeout limits unchanged.
+- Software pending: migrate configuration, control allocation, actuator mapping, tools, ROS contracts/adapters and tests together. Existing N/S/E/W four-field contract may remain a legacy interface, but must not issue nonzero CH3 on three-fan hardware. Verify zero/invalid/stale/fault behavior and vector coverage with synthetic tests before guarded hardware tests.
+- No physical test, performance claim, or software migration PASS is recorded here. Local laptop/Pi working trees and harness approvals could not be inspected from the web session; do not treat this design proposal as a completed harness session. Existing configuration and safety code are intentionally not edited.
+
+---
+
+## Historical four-fan reference (superseded target; retained for traceability)
+
 
 **Status:** hardware target documented; **not electrically assembled, powered, or physically validated**.  
 **Revision:** 2026-11-11 (supersedes the Arduino-based *hardware target*; does not replace existing legacy firmware).  
