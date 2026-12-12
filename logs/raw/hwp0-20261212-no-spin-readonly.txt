@@ -1,0 +1,17 @@
+MODE1=0x20 MODE2=0x04 PRE_SCALE=30
+CH0: [0, 0, 0, 16], full_off=True
+CH1: [0, 0, 0, 16], full_off=True
+CH2: [0, 0, 0, 16], full_off=True
+CH3: [0, 0, 0, 16], full_off=True
+CH4: [0, 0, 0, 16], full_off=True
+CH5: [0, 0, 0, 16], full_off=True
+CH6: [0, 0, 0, 16], full_off=True
+CH7: [0, 0, 0, 16], full_off=True
+CH8: [0, 0, 0, 16], full_off=True
+CH9: [0, 0, 0, 16], full_off=True
+CH10: [0, 0, 0, 16], full_off=True
+CH11: [0, 0, 0, 16], full_off=True
+CH12: [0, 0, 0, 16], full_off=True
+CH13: [0, 0, 0, 16], full_off=True
+CH14: [0, 0, 0, 16], full_off=True
+CH15: [0, 0, 0, 16], full_off=True

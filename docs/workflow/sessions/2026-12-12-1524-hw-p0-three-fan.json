@@ -81,6 +81,34 @@
       "at": "2026-12-12T15:37:21+09:00",
       "original_at": null,
       "body": "Git이 logs/raw의 JSONL 줄바꿈을 Windows checkout에서 CRLF로 바꿀 수 있다고 경고함. 원시로그 무결성 보존을 위해 .gitattributes에 logs/raw/** -text를 추가함. 실제 저장된 snapshot 데이터와 판정은 변경하지 않음. 결과 승인·회의록·handoff 종료 갱신은 실물 단계 진행 및 학생 결과 승인 후 수행함.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T15:40:49+09:00",
+      "original_at": null,
+      "body": "아니 팬이 잘 연결되었는지 확인하고 싶은건데 딴거만해 팬만 돌려봐\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T15:40:50+09:00",
+      "original_at": null,
+      "body": "학생 최신 지시를 직접 구동 요청으로 해석해 에이전트가 Pi에서 기존 FanActuator를 사용하여 CH0→CH1→CH2 각각50%로1초, 각 펄스 뒤 disable 및1초OFF를 실행함. 기존 계획의 학생 직접 실행 및 typed ENABLE 방식과 달리 실제 에이전트가 실행했으며, 변경된 실행 주체에 대한 별도 Harness 계획 승인 이벤트는 없음. 이 차이를 삭제하거나 학생 직접 실행으로 기록하지 않음.\n프로그램 종료코드0, 각 펄스 readback은 해당채널50%와 다른팬0%, 각 펄스 후OFF, 종료후16채널0%임. 실물 회전·정지·소음·발열은 학생 관찰 미확보로 NOT VERIFIED임. 실제 로그는 logs/raw/hwp0-20261212-single-pulse-output.txt 및 hwp0-20261212-single-pulse-device.jsonl에 보존함. Pi 원본 시각은2026-11-11이며 PC 수집시각을 별도로 기록함. 추가Duty 또는 조합시험은 실행하지 않음.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T15:42:46+09:00",
+      "original_at": null,
+      "body": "하나도 안돌았어\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-12T15:42:46+09:00",
+      "original_at": null,
+      "body": "학생이 팬 세개 모두 회전하지 않았다고 보고함. 50%/1초 시험의 회전 관찰은0/3임. PCA 로그상 각50% register readback은 확인됐으나 실제PWM 핀전압과 OE, DFR0457 제어측 VCC, VIN/VOUT/GND 실측은 미확보임. 팬 고장으로 확정하지 않음. 추가 비영점 구동을 중단함. 이후 읽기전용 확인에서 MODE1=0x20, MODE2=0x04, PRE_SCALE30 및16개채널 FULL_OFF를 확인함. DFR0457 제조사 문서와 현재 하드웨어 설계서의 제어측3핀 S/V/G 및 VIN/GND/VOUT 경로를 대조하고 학생에게 실제 제어VCC 배선을 확인 요청함. 원인은 미확정임.\n"
     }
   ]
 }

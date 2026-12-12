@@ -1,0 +1,8 @@
+FAN 1 / CH0: 50% for 1 second
+FAN 1: OFF; {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}
+FAN 2 / CH1: 50% for 1 second
+FAN 2: OFF; {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}
+FAN 3 / CH2: 50% for 1 second
+FAN 3: OFF; {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}
+FINAL ALL OFF: True
+log: /home/pi/vision-active-docking-hwp0/captures/hw/20261111-053922-three-fan-single-pulses.jsonl
