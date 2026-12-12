@@ -10,6 +10,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/DockDecision.msg"
   "msg/DockObservation.msg"
   "msg/FanCommand.msg"
+  "msg/ThreeFanCommand.msg"
+  "msg/ThreeFanStatus.msg"
   DEPENDENCIES std_msgs
 )
 

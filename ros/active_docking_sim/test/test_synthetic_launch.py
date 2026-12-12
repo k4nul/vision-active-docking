@@ -4,7 +4,7 @@ from time import monotonic
 import launch
 import launch_testing
 import rclpy
-from active_docking_interfaces.msg import DockDecision, DockObservation, FanCommand
+from active_docking_interfaces.msg import DockDecision, DockObservation, ThreeFanCommand, ThreeFanStatus
 from ament_index_python.packages import get_package_share_path
 from launch_ros.actions import Node, PushRosNamespace
 from rclpy.duration import Duration
@@ -28,7 +28,7 @@ def generate_test_description():
 
 
 def duties(command):
-    return command.north, command.south, command.east, command.west
+    return command.f1, command.f2, command.f3
 
 
 class TestSyntheticLaunch(unittest.TestCase):
@@ -58,7 +58,8 @@ class TestSyntheticLaunch(unittest.TestCase):
     def test_full_pipeline_moves_then_times_out(self, proc_output):
         obs = self.subscribe(DockObservation, "/pipeline/dock/sim/observation")
         states = self.subscribe(DockDecision, "/pipeline/dock/sim/state")
-        commands = self.subscribe(FanCommand, "/pipeline/dock/sim/fan_command")
+        commands = self.subscribe(ThreeFanCommand, "/pipeline/dock/sim/fan_command")
+        statuses = self.subscribe(ThreeFanStatus, "/pipeline/dock/sim/actuator_status")
 
         self.wait_until(
             lambda: any(state.state == DockDecision.FAIL_SAFE for state in states),
@@ -71,18 +72,20 @@ class TestSyntheticLaunch(unittest.TestCase):
         )
         proc_output.assertWaitFor("Loaded camera configuration", timeout=10)
         proc_output.assertWaitFor("Loaded control configuration", timeout=10)
-        proc_output.assertWaitFor("duties=(0, 0, 0, 85)", timeout=10)
 
+        self.wait_until(lambda: statuses and statuses[-1].applied_f1 == 0 and statuses[-1].applied_f2 == 0 and statuses[-1].applied_f3 == 0, "Fake actuator did not stop")
+        self.assertTrue(any(s.applied_f1 or s.applied_f2 or s.applied_f3 for s in statuses))
+        self.assertTrue(all(s.unused_channels_off for s in statuses))
         self.assertGreater(len(obs), 10)
         self.assertGreater(len(commands), 10)
         self.assertTrue(any(msg.marker_visible and msg.marker_valid_now and msg.marker_id == 1
                             for msg in obs))
         self.assertTrue(any(state.state == DockDecision.ACCEPT_GUIDE and state.accepted_latched
                             for state in states))
-        self.assertTrue(any(duties(command) == (0, 0, 0, 85) and not command.force_off
+        self.assertTrue(any(any(duties(command)) and not command.force_off
                             for command in commands))
         self.assertEqual(states[-1].reason, "Observation stream timed out")
-        self.assertEqual(duties(commands[-1]), (0, 0, 0, 0))
+        self.assertEqual(duties(commands[-1]), (0, 0, 0))
         self.assertTrue(all(msg.force_off == (not any(duties(msg))) for msg in commands))
         self.assertTrue(all(first.sequence < second.sequence
                             for first, second in zip(commands, commands[1:])))
@@ -90,7 +93,7 @@ class TestSyntheticLaunch(unittest.TestCase):
     def injector(self, namespace):
         base = f"/{namespace}/dock/sim/"
         states = self.subscribe(DockDecision, base + "state")
-        commands = self.subscribe(FanCommand, base + "fan_command")
+        commands = self.subscribe(ThreeFanCommand, base + "fan_command")
         publisher = self.node.create_publisher(DockObservation, base + "observation", 1)
         self.wait_until(
             lambda: publisher.get_subscription_count() and
@@ -126,27 +129,27 @@ class TestSyntheticLaunch(unittest.TestCase):
         for _ in range(3):
             state, command = send()
         self.assertEqual(state.state, DockDecision.ACCEPT_GUIDE)
-        self.assertEqual(duties(command), (0, 0, 0, 85))
+        self.assertEqual(duties(command), (85, 0, 0))
 
         state, command = send(ambiguous=True)
         self.assertEqual(state.state, DockDecision.SAFE_ACCEPT)
         self.assertTrue(command.force_off)
-        self.assertEqual(duties(command), (0, 0, 0, 0))
+        self.assertEqual(duties(command), (0, 0, 0))
 
         state, command = send()
         self.assertEqual(state.state, DockDecision.ACCEPT_GUIDE)
-        self.assertGreater(command.west, 0)
+        self.assertGreater(command.f1, 0)
 
         state, command = send(stale=True)
         self.assertEqual(state.state, DockDecision.FAIL_SAFE)
         self.assertEqual(state.reason, "Invalid or non-increasing observation")
         self.assertTrue(command.force_off)
-        self.assertEqual(duties(command), (0, 0, 0, 0))
+        self.assertEqual(duties(command), (0, 0, 0))
 
         state, command = send()
         self.assertEqual(state.state, DockDecision.FAIL_SAFE)
         self.assertTrue(command.force_off)
-        self.assertEqual(duties(command), (0, 0, 0, 0))
+        self.assertEqual(duties(command), (0, 0, 0))
 
 
     def test_old_first_observation_latches_fail_safe(self):
@@ -155,7 +158,7 @@ class TestSyntheticLaunch(unittest.TestCase):
         self.assertEqual(state.state, DockDecision.FAIL_SAFE)
         self.assertIn("stale frame", state.reason)
         self.assertTrue(command.force_off)
-        self.assertEqual(duties(command), (0, 0, 0, 0))
+        self.assertEqual(duties(command), (0, 0, 0))
 
 
 @launch_testing.post_shutdown_test()

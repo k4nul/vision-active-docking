@@ -9,6 +9,7 @@ install(PROGRAMS
   scripts/synthetic_vision
   scripts/decision_control
   scripts/command_sink
+  scripts/vision_bridge
   DESTINATION lib/${PROJECT_NAME}
 )
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})

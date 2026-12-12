@@ -1,43 +1,104 @@
 #!/usr/bin/env python3
-"""Observe simulated fan commands in memory."""
-
+"""Three-fan fake PCA9685 or same-host IPC actuator bridge. Never opens real I2C."""
+import socket
+import time
 import rclpy
-from active_docking_interfaces.msg import FanCommand
+from active_docking_interfaces.msg import ThreeFanCommand, ThreeFanStatus
+from ament_index_python.packages import get_package_share_path
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-
+from core.hw_config import load
+from core.protocol import THREE_OFF
+from core.pca9685 import PCA9685, FakePCA9685Bus
+from core.actuator import FanActuator
+from core.ipc import directory,receiver,close_receiver,send,receive,decode_command,fresh_stamp
 
 class CommandSink(Node):
     def __init__(self):
-        super().__init__("command_sink")
-        self.last_duties = None
-        self.subscription = self.create_subscription(
-            FanCommand, "dock/sim/fan_command", self.on_command, 1,
-        )
+        super().__init__("actuator_bridge")
+        default=get_package_share_path("active_docking_sim")/"config"/"hardware-rpi-pca9685.yaml"
+        self.cfg=load(self.declare_parameter("config",str(default)).value)
+        self.backend=self.declare_parameter("backend","fake").value
+        self.last_stamp=self.last_seq=None
+        self.last_duties=None
+        self.act=self.tx=self.rx=None
+        self.inhibited=False
+        if self.backend=="fake":
+            self.act=FanActuator(PCA9685(FakePCA9685Bus(self.cfg.actuator.address),self.cfg.actuator.address),self.cfg.actuator)
+            self.act.open();self.act.start_watchdog_thread()
+        elif self.backend=="ipc":
+            self.path=directory(self.declare_parameter("socket_dir","/tmp/active-docking-ipc").value)
+            self.tx=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM);self.tx.setblocking(False)
+            self.rx=receiver(self.path/"status.sock")
+        else:
+            raise ValueError("Unknown backend")
+        self.subscription=self.create_subscription(ThreeFanCommand,"dock/sim/fan_command",self.on_command,1)
+        self.pub=self.create_publisher(ThreeFanStatus,"dock/sim/actuator_status",1)
+        self.timer=self.create_timer(.05,self.publish_status)
 
-    def on_command(self, command):
-        duties = (command.north, command.south, command.east, command.west)
-        if command.force_off != (not any(duties)) or any(duty > 100 for duty in duties):
-            self.get_logger().error(f"Invalid simulated command #{command.sequence}: {duties}")
-            return
-        if duties != self.last_duties:
-            self.last_duties = duties
-            self.get_logger().info(f"Simulated command #{command.sequence} duties={duties}")
+    def on_command(self,command):
+        now=time.monotonic()
+        age=(self.get_clock().now().nanoseconds-(command.header.stamp.sec*1000000000+command.header.stamp.nanosec))/1e9
+        packet={"t":now-age,"sequence":command.sequence,"f1":command.f1,"f2":command.f2,
+                "f3":command.f3,"force_off":command.force_off}
+        try:
+            duty,self.last_stamp,self.last_seq=decode_command(packet,now,self.cfg.actuator.command_timeout_s,self.cfg.actuator.max_duty,self.last_stamp,self.last_seq)
+            if self.inhibited:
+                return
+            if self.act is not None:
+                if self.last_duties is None:
+                    self.act.enable()
+                self.act.command(duty)
+            else:
+                if not send(self.tx,self.path/"command.sock",packet):
+                    self.get_logger().warning("Host actuator unavailable")
+            if duty.values()!=self.last_duties:
+                self.last_duties=duty.values()
+                self.get_logger().info(f"Command #{command.sequence} duties={self.last_duties}")
+        except Exception as exc:
+            self.inhibited=True
+            if self.act is not None:
+                self.act.disable(str(exc))
+            # Stop forwarding; host independent software timeout is the fallback.
+            self.get_logger().error(f"Command rejected: {exc}")
 
+    def publish_status(self):
+        if self.act is not None:
+            s=self.act.status()
+            s.update({"sequence":self.last_seq or 0,"unused_channels_off":all(self.act.pca.get_duty(c)==0 for c in self.act.unused),"backend":"fake"})
+        else:
+            try:
+                s=receive(self.rx)
+                if s is None:
+                    return
+                fresh_stamp(s,time.monotonic(),self.cfg.actuator.command_timeout_s)
+            except (ValueError,KeyError,TypeError):
+                return
+        age=s.get("command_age_ms")
+        out=s.get("applied",{})
+        msg=ThreeFanStatus(link_ready=bool(s["link_ready"]),armed=bool(s["armed"]),
+            watchdog_expired=bool(s["watchdog_expired"]),faulted=bool(s["faulted"]),
+            last_ack_sequence=int(s["sequence"]),command_age_ms=4294967295 if age is None else min(4294967295,max(0,int(age))),
+            applied_f1=int(out.get("F1",0)),applied_f2=int(out.get("F2",0)),applied_f3=int(out.get("F3",0)),
+            unused_channels_off=bool(s["unused_channels_off"]),backend=s["backend"],last_error=s["last_error"])
+        msg.header.stamp=self.get_clock().now().to_msg();self.pub.publish(msg)
+
+    def destroy_node(self):
+        if self.act is not None:
+            self.act.close()
+        if self.tx is not None:
+            self.tx.close();close_receiver(self.rx,self.path/"status.sock")
+        return super().destroy_node()
 
 def main():
-    rclpy.init()
-    node = None
+    rclpy.init();node=None
     try:
-        node = CommandSink()
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
+        node=CommandSink();rclpy.spin(node)
+    except (KeyboardInterrupt,ExternalShutdownException):
         pass
     finally:
-        if node is not None:
-            node.destroy_node()
+        if node is not None: node.destroy_node()
         rclpy.try_shutdown()
 
-
-if __name__ == "__main__":
+if __name__=="__main__":
     main()

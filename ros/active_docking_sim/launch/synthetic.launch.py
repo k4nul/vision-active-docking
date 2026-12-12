@@ -24,5 +24,5 @@ def generate_launch_description():
              parameters=[{"config": config, "marker_id": marker_id}], output="screen"),
         Node(package="active_docking_sim", executable="decision_control",
              parameters=[{"config": config}], output="screen"),
-        Node(package="active_docking_sim", executable="command_sink", output="screen"),
+        Node(package="active_docking_sim", executable="command_sink", parameters=[{"config": config}], output="screen"),
     ])

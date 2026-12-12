@@ -5,7 +5,7 @@ from math import nan
 from time import monotonic
 
 import rclpy
-from active_docking_interfaces.msg import DockDecision, DockObservation, FanCommand
+from active_docking_interfaces.msg import DockDecision, DockObservation, ThreeFanCommand
 from ament_index_python.packages import get_package_share_path
 from rclpy.clock import Clock, ClockType
 from rclpy.executors import ExternalShutdownException
@@ -13,7 +13,7 @@ from rclpy.node import Node
 
 from core.decision import DecisionEngine, Mode, Observation
 from core.hw_config import load
-from core.protocol import OFF
+from core.protocol import THREE_OFF as OFF
 from core.runtime import DockingController
 
 
@@ -45,10 +45,11 @@ class DecisionControl(Node):
         self.valid_markers = cfg.vision.valid_marker_ids
         self.width, self.height = cfg.camera.width, cfg.camera.height
         self.last_stamp = 0
+        self.last_observation_rx = None
         self.last_frame = None
         self.sequence = 0
         self.decisions = self.create_publisher(DockDecision, "dock/sim/state", 1)
-        self.commands = self.create_publisher(FanCommand, "dock/sim/fan_command", 1)
+        self.commands = self.create_publisher(ThreeFanCommand, "dock/sim/fan_command", 1)
         self.subscription = self.create_subscription(
             DockObservation, "dock/sim/observation", self.on_observation, 1,
         )
@@ -64,6 +65,7 @@ class DecisionControl(Node):
             self.publish_off(now, "Invalid or non-increasing observation")
             return
         self.last_stamp = stamp
+        self.last_observation_rx = now
         age = (self.get_clock().now().nanoseconds - stamp) / 1e9
         self.last_frame = now - age
         obs = Observation(
@@ -96,7 +98,7 @@ class DecisionControl(Node):
 
     def check_observation_age(self):
         now = monotonic()
-        if self.last_frame is not None and now - self.last_frame > self.stale_s:
+        if self.last_frame is not None and (now - self.last_frame > self.stale_s or now - self.last_observation_rx > self.stale_s):
             self.last_frame = None
             self.publish_off(now, "Observation stream timed out")
 
@@ -117,9 +119,8 @@ class DecisionControl(Node):
         state.header.stamp = stamp
         state.target_x, state.target_y = map(float, step.target or (nan, nan))
 
-        north, south, east, west = step.fans.values()
-        command = FanCommand(sequence=self.sequence, north=north, south=south, east=east,
-                             west=west, force_off=step.fans == OFF)
+        f1, f2, f3 = step.fans.values()
+        command = ThreeFanCommand(sequence=self.sequence, f1=f1, f2=f2, f3=f3, force_off=step.fans == OFF)
         command.header.stamp = stamp
         self.sequence = (self.sequence + 1) % (1 << 16)
         self.decisions.publish(state)

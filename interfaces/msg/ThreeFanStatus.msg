@@ -1,0 +1,13 @@
+std_msgs/Header header
+bool link_ready
+bool armed
+bool watchdog_expired
+bool faulted
+uint16 last_ack_sequence
+uint32 command_age_ms
+uint8 applied_f1
+uint8 applied_f2
+uint8 applied_f3
+bool unused_channels_off
+string backend
+string last_error
