@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-13-0007-hwp0-duty-guard",
+  "started_at": "2026-12-13T00:07:06+09:00",
+  "base": "545d6387ed1b94f6f8b7e34a81315faf0eb613e0",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:07:06+09:00",
+      "original_at": null,
+      "body": "다음 세션 진행해"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:07:06+09:00",
+      "original_at": null,
+      "body": "복원으로 하고 커밋도 너가 해줘"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-13T00:07:20+09:00",
+      "original_at": null,
+      "body": "학생 결정(2026-12-13 00:06 이전 채팅, 원문 \"복원으로 하고 커밋도 너가 해줘\"): 9d576b7에서 삭제된 core/actuator.py 3팬 ActuatorConfig의 max_duty>85 거부 조건을 복원함. 커밋은 에이전트가 수행함.\n"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T00:07:20+09:00",
+      "original_at": null,
+      "body": "# 계획: 85% 상한 검사 복원 + F2/F3 기동·세 팬 유지 Duty 진단\n\n## 목표\n1. 9d576b7에서 삭제된 3팬 ActuatorConfig의 max_duty>85 거부 조건을 복원하여 YAML과 코드의 이중 한계를 회복함(학생 결정).\n2. handoff 3단계: F2/F3 기동 Duty와 F1/F2/F3 유지 Duty를 n=1 진단으로 관찰함.\n\n## 단계\n1. (에이전트) core/actuator.py에서 `self.max_duty > 85` 조건을 3팬 검증에 되돌림.\n2. (에이전트) tests/test_three_fan.py의 full-duty 허용 테스트를 \"max_duty>85 3팬 설정은 ValueError\" 테스트로 교체하고, 85는 허용됨을 함께 검사함(양성 대조).\n3. (에이전트) 노트북과 Pi에서 pytest 전체를 실행하고 결과 수를 보고함. 커밋 후 학생 push를 요청함.\n4. (에이전트) 새 사전등재 `hwp0-start-hold-duty-20261213`을 작성하여 학생 승인 후 커밋함. Pi pull, read-only baseline, ready 검사, 미리보기를 수행함.\n5. (학생) 장치 옆에서 기동 진단 F2→F3, 이후 유지 진단 F1→F2→F3를 한 명령씩 실행하고 `observation:`에 직접 입력함.\n6. (에이전트) raw 로그 보존, record-run, 결과 표·판정 독립 보고.\n\n## 학생 실행 명령 (예정, 사전등재에서 확정)\n- 기동: `python3 -m tools.pca_fan_sweep --channel F2 --levels 0 20 30 40 50 60 70 85 0 --seconds 1 --ask --enable-output` (F3 반복)\n- 유지: `python3 -m tools.pca_fan_sweep --channel F1 --levels 50 40 30 20 0 --seconds 2 --continuous --enable-output` (F2, F3 반복)\n\n## 검증 방법\n- 코드: pytest 전체 통과, 새 테스트가 max_duty=100 3팬 설정을 거부하고 85를 허용함. 복원 전 코드에서 새 테스트가 실패함을 확인함(양성 대조).\n- 실험: 각 Duty readback, 미사용 채널 0%, 종료 후 16채널 0%, 학생 관찰 원문. 최저 기동·유지 관찰값은 후보로만 보고함.\n\n## 범위 밖\n- 85% 초과 명령, 동시(조합) 구동, Watchdog 실물 시험, F1 기동 재측정(이전 세션 20% 기동 관찰 존재).\n- 이전 열린 세션 1512/1725 정리.\n\n## 안전 전제 (학생 확인)\n- 외부 팬 전원 차단 스위치가 손 닿는 곳에 있음. 팬 고정·배선 유지. 유지 진단은 --continuous라 단계 사이에 출력이 꺼지지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T00:08:38+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:08:58+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
