@@ -78,3 +78,14 @@ def decode_command(data,now,timeout,max_duty,last_stamp=None,last_seq=None):
     if type(data.get("force_off")) is not bool or data["force_off"]!=(d==THREE_OFF) or max(d.values())>max_duty:
         raise ValueError("Invalid command duty or force_off")
     return d,stamp,seq
+
+
+def latest(s,limit=32):
+    """Drain bounded backlog; timestamps are still validated by the consumer."""
+    data=None
+    for _ in range(limit):
+        item=receive(s)
+        if item is None:
+            break
+        data=item
+    return data

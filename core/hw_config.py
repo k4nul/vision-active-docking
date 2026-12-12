@@ -5,6 +5,7 @@ it the built-in defaults below are used; tests keep them equal to the file.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
+from math import isfinite
 
 from core.actuator import ActuatorConfig
 from core.three_fan import ThreeFanControlConfig, FanGeometry, FAN_NAMES, default_geometry
@@ -62,6 +63,10 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         width=int(cam.get("width", 320)), height=int(cam.get("height", 240)),
         fps_target=float(cam.get("fps_target", 20)),
         frame_stale_s=float(cam.get("frame_stale_ms", 200)) / 1000)
+    if (camera.width <= 0 or camera.height <= 0 or not isfinite(camera.fps_target)
+            or camera.fps_target <= 0 or not isfinite(camera.frame_stale_s)
+            or not 0 < camera.frame_stale_s <= .2):
+        raise ValueError("Invalid active camera rate, frame size or stale limit")
     address = pwm.get("address", "0x40")
     actuator = ActuatorConfig(
         bus=int(pwm.get("bus", 1)),
@@ -108,11 +113,13 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         near_duty=int(duties[0]), mid_duty=int(duties[1]), far_duty=int(duties[2]),
         fine_limit=int(ctl.get("fine_limit", 55)),
         max_duty=actuator.max_duty, geometry=geometry)
-    return TargetConfig(
-        camera=camera, actuator=actuator, vision=vision, control=control,
-        accept_target=tuple(ctl.get("accept_target", (160, 120))),
-        reject_target=tuple(ctl.get("reject_target", (290, 120))),
-        source=source)
+    accept=tuple(ctl.get("accept_target",(160,120)))
+    reject=tuple(ctl.get("reject_target",(290,120)))
+    for target in (accept,reject):
+        if len(target)!=2 or not all(isfinite(v) for v in target) or not (0<=target[0]<camera.width and 0<=target[1]<camera.height):
+            raise ValueError("Invalid target coordinates")
+    return TargetConfig(camera=camera,actuator=actuator,vision=vision,control=control,
+                        accept_target=accept,reject_target=reject,source=source)
 
 
 def load(path=None, warn=print) -> TargetConfig:

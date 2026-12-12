@@ -11,7 +11,7 @@ from core.camera import open_source
 from core.vision import VisionPipeline
 from core.protocol import THREE_OFF
 from core.ipc import directory, receiver, close_receiver, send, receive, decode_command
-from tools._hw import add_common_args, load_config, build_actuator, confirm_live, raise_on_sigterm
+from tools._hw import add_common_args, load_config, build_actuator, confirm_live, raise_on_sigterm, JsonlLog
 
 def vision(args,cfg,p):
     source=open_source(args.source,cfg.camera.width,cfg.camera.height,cfg.camera.fps_target,realtime=True)
@@ -45,6 +45,8 @@ def actuator(args,cfg,p):
     last_stamp=last_seq=None
     permitted=args.enable_output
     started=False
+    log=JsonlLog("ros-host-actuator",{"config":cfg.source,"fake":args.fake,"live":permitted,"actuator":cfg.actuator.__dict__},enabled=not args.no_log)
+    ticks=0
     try:
         act,bus=build_actuator(args,cfg)
         act.open();act.start_watchdog_thread()
@@ -70,9 +72,12 @@ def actuator(args,cfg,p):
             if not unused_off:
                 permitted=False
                 act.disable("Unused channel not OFF")
-            send(tx,p/"status.sock",{"t":time.monotonic(),"sequence":last_seq or 0,
-                "unused_channels_off":unused_off,"backend":"fake-host" if args.fake else "pca9685-host",**status})
-            time.sleep(.02)
+            packet={"t":time.monotonic(),"sequence":last_seq or 0,
+                "unused_channels_off":unused_off,"backend":"fake-host" if args.fake else "pca9685-host",**status}
+            send(tx,p/"status.sock",packet)
+            ticks+=1
+            log.write({"type":"status","i":ticks,**packet})
+            time.sleep(.05)
     finally:
         try:
             if act is not None:
@@ -81,6 +86,7 @@ def actuator(args,cfg,p):
             if bus is not None:
                 bus.close()
             tx.close();close_receiver(sock,p/"command.sock")
+            log.close()
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)

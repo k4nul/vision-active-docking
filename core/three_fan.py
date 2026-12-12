@@ -30,12 +30,12 @@ class FanGeometry:
             raise ValueError("Hold duty exceeds start duty")
         if self.calibration_curve is not None:
             pts = self.calibration_curve
-            if len(pts) < 2 or tuple(pts[0]) != (0, 0) or pts[-1][0] != 100:
-                raise ValueError("Curve must cover duty 0..100 and start at (0,0)")
+            if len(pts) < 2 or tuple(pts[0]) != (0, 0) or not 0 < pts[-1][0] <= 100:
+                raise ValueError("Curve must start at (0,0) and end within duty 1..100")
             if any(len(p) != 2 or not all(isfinite(x) for x in p) for p in pts):
                 raise ValueError("Invalid curve point")
-            if any(b[0] <= a[0] or b[1] <= a[1] for a,b in zip(pts,pts[1:])):
-                raise ValueError("Curve must be strictly monotonic")
+            if any(b[0] <= a[0] or b[1] < a[1] for a,b in zip(pts,pts[1:])):
+                raise ValueError("Curve duty must increase; force must be nondecreasing")
 
     @property
     def vector(self):
@@ -60,7 +60,9 @@ class FanGeometry:
         v = force / self.force_coefficient
         for (x0,y0),(x1,y1) in zip(self.calibration_curve,self.calibration_curve[1:]):
             if v <= y1 + 1e-10:
-                return min(x1,x0+(v-y0)*(x1-x0)/(y1-y0))
+                if y1 == y0:
+                    return x0
+                return max(x0,min(x1,x0+(v-y0)*(x1-x0)/(y1-y0)))
         raise ValueError("Force outside calibration")
 
 
@@ -101,6 +103,8 @@ class ThreeFanControlConfig:
             raise ValueError("Invalid candidate duty")
         if any((g.start_duty_percent or 0) > self.max_duty or (g.hold_duty_percent or 0) > self.max_duty for g in self.geometry):
             raise ValueError("Fan minimum exceeds approved maximum")
+        if any(g.calibration_curve is not None and (g.calibration_curve[-1][0]<self.max_duty or g.force(self.max_duty)<=0) for g in self.geometry):
+            raise ValueError("Calibration must cover the configured maximum and provide positive force")
 
 
 @dataclass(frozen=True)
@@ -176,4 +180,4 @@ def compute_three(px,py,tx,ty,cfg,fine=False):
     strength=min(strength,limit)
     norm=hypot(ex,ey)
     a=allocate(strength*ex/norm,strength*ey/norm,cfg,limit)
-    return ControlResult("VECTOR" if any(a.fans.values()) else "OFF",max(a.fans.values()),a.fans,ex,ey)
+    return ControlResult("VECTOR" if any(a.fans.values()) else "OFF",max(a.fans.values()),a.fans,ex,ey,a.reason)

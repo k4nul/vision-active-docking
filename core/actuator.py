@@ -8,6 +8,7 @@ Safety contract (software side only):
 The PCA9685 holds its last output if this process dies. Keep the manual fan
 power cutoff within reach; it is the real safety boundary.
 """
+from math import isfinite
 import threading
 import time
 from dataclasses import dataclass, field
@@ -38,9 +39,9 @@ class ActuatorConfig:
         channels = list(self.channel_map.values())
         if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):
             raise ValueError("channel_map needs four distinct PCA9685 channels 0..15")
-        if not 0 <= self.max_duty <= 100:
+        if type(self.max_duty) is not int or not 0 <= self.max_duty <= 100:
             raise ValueError("max_duty must be within 0..100")
-        if self.command_timeout_s <= 0:
+        if not isfinite(self.command_timeout_s) or self.command_timeout_s <= 0:
             raise ValueError("command_timeout_s must be positive")
 
 

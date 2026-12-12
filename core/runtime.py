@@ -64,4 +64,4 @@ class DockingController:
         except (ValueError, TypeError) as exc:
             decision = self.engine.update(obs, now, healthy=False)
             return StepResult(decision, self.off, "OFF", (tx, ty), age, f"control error: {exc}")
-        return StepResult(decision, result.fans, result.push, (tx, ty), age, note)
+        return StepResult(decision, result.fans, result.push, (tx, ty), age, note or result.note)

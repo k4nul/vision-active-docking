@@ -42,6 +42,7 @@ class ControlResult:
     fans: FanDuty | ThreeFanDuty
     ex: float
     ey: float
+    note: str = ""
 
 
 def compute_fans(px, py, tx, ty, cfg=None, fine=False):

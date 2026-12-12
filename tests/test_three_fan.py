@@ -82,3 +82,28 @@ def test_active_channels_timeout_fault_and_shutdown():
         act.command(ThreeFanDuty(86,0,0))
     act.close()
     assert all(bus.channel_duty(ch)==0 for ch in range(16))
+
+
+def test_curve_plateau_and_safe_range():
+    g=FanGeometry(0,calibration_curve=((0,0),(20,0),(50,30),(85,70)))
+    cfg=ThreeFanControlConfig(geometry=(g,FanGeometry(120),FanGeometry(240)))
+    assert g.force(10)==0 and g.inverse(15)==35
+    assert allocate(30,0,cfg).fans.f1==50
+    with pytest.raises(ValueError):
+        ThreeFanControlConfig(geometry=(FanGeometry(0,calibration_curve=((0,0),(50,50))),FanGeometry(120),FanGeometry(240)))
+
+def test_nonfinite_safety_config_rejected():
+    from core.hw_config import from_dict
+    for data in ({"actuators":{"command_timeout_ms":float("nan")}},{"camera":{"frame_stale_ms":float("nan")}},{"camera":{"fps_target":float("inf")}}):
+        with pytest.raises(ValueError):
+            from_dict(data)
+
+def test_unused_channel_readback_fault():
+    bus=FakePCA9685Bus();pca=PCA9685(bus)
+    act=FanActuator(pca,ActuatorConfig(channel_map={"F1":0,"F2":1,"F3":2}))
+    act.open();act.enable()
+    pca.set_duty(4,30)
+    with pytest.raises(ActuatorFault):
+        act.command(ThreeFanDuty(30,0,0))
+    assert act.status()["faulted"] and not any(bus.channel_duty(c) for c in range(16))
+    act.close()

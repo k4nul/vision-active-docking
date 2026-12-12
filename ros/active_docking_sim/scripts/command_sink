@@ -11,7 +11,7 @@ from core.hw_config import load
 from core.protocol import THREE_OFF
 from core.pca9685 import PCA9685, FakePCA9685Bus
 from core.actuator import FanActuator
-from core.ipc import directory,receiver,close_receiver,send,receive,decode_command,fresh_stamp
+from core.ipc import directory,receiver,close_receiver,send,receive,decode_command,fresh_stamp,latest
 
 class CommandSink(Node):
     def __init__(self):
@@ -68,12 +68,20 @@ class CommandSink(Node):
             s.update({"sequence":self.last_seq or 0,"unused_channels_off":all(self.act.pca.get_duty(c)==0 for c in self.act.unused),"backend":"fake"})
         else:
             try:
-                s=receive(self.rx)
+                s=latest(self.rx)
                 if s is None:
-                    return
+                    raise ValueError("No fresh host status")
                 fresh_stamp(s,time.monotonic(),self.cfg.actuator.command_timeout_s)
+                self.host_status=s
             except (ValueError,KeyError,TypeError):
-                return
+                s=getattr(self,"host_status",None)
+                if s is not None and time.monotonic()-s["t"]<=self.cfg.actuator.command_timeout_s:
+                    pass
+                else:
+                    # Unknown applied outputs are not represented as verified OFF.
+                    s={"link_ready":False,"armed":False,"watchdog_expired":False,"faulted":True,
+                       "sequence":self.last_seq or 0,"command_age_ms":None,"unused_channels_off":False,
+                       "backend":"ipc-unavailable","last_error":"Host status unavailable; output state unknown"}
         age=s.get("command_age_ms")
         out=s.get("applied",{})
         msg=ThreeFanStatus(link_ready=bool(s["link_ready"]),armed=bool(s["armed"]),
