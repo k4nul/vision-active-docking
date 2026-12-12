@@ -13,12 +13,12 @@ def test_watchdog_check_fake():
 
 
 def test_sweep_preview_writes_nothing(capsys):
-    assert pca_fan_sweep.main(["--channel", "N", "--no-log"]) == 0
+    assert pca_fan_sweep.main(["--channel", "F1", "--no-log"]) == 0
     assert "PREVIEW ONLY" in capsys.readouterr().out
 
 
 def test_sweep_fake_live_and_limits():
-    assert pca_fan_sweep.main(["--combo", "N=60,E=40", "--seconds", "0.1",
+    assert pca_fan_sweep.main(["--combo", "F1=60,F2=40", "--seconds", "0.1",
                                "--fake", "--enable-output", "--no-log"]) == 0
     with pytest.raises(SystemExit):
         pca_fan_sweep.main(["--levels", "90", "--fake", "--no-log"])

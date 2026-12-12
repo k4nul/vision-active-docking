@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from core.actuator import ActuatorConfig
-from core.control import ControlConfig
+from core.three_fan import ThreeFanControlConfig, FanGeometry, FAN_NAMES, default_geometry
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "hardware-rpi-pca9685.yaml"
 
@@ -42,9 +42,9 @@ class VisionConfig:
 @dataclass(frozen=True)
 class TargetConfig:
     camera: CameraConfig = field(default_factory=CameraConfig)
-    actuator: ActuatorConfig = field(default_factory=ActuatorConfig)
+    actuator: ActuatorConfig = field(default_factory=lambda: ActuatorConfig(channel_map={"F1":0,"F2":1,"F3":2}))
     vision: VisionConfig = field(default_factory=VisionConfig)
-    control: ControlConfig = field(default_factory=ControlConfig)
+    control: ThreeFanControlConfig = field(default_factory=ThreeFanControlConfig)
     accept_target: tuple = (160, 120)
     reject_target: tuple = (290, 120)
     source: str = "built-in defaults"
@@ -56,6 +56,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     act = data.get("actuators", {})
     vis = data.get("vision", {})
     ctl = data.get("control", {})
+    if act.get("fan_count", 3) != 3 or pwm.get("unused_channels",[3]) != [3]:
+        raise ValueError("Active configuration requires three fans and CH3 unused")
     camera = CameraConfig(
         width=int(cam.get("width", 320)), height=int(cam.get("height", 240)),
         fps_target=float(cam.get("fps_target", 20)),
@@ -65,7 +67,7 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         bus=int(pwm.get("bus", 1)),
         address=int(address, 0) if isinstance(address, str) else int(address),
         pwm_frequency_hz=float(pwm.get("pwm_frequency_hz") or 200),
-        channel_map={k: int(v) for k, v in pwm.get("channel_map", {"N": 0, "S": 1, "E": 2, "W": 3}).items()},
+        channel_map={k: int(v) for k, v in pwm.get("channel_map", {"F1": 0, "F2": 1, "F3": 2}).items()},
         max_duty=int(act.get("max_duty_percent", 85)),
         command_timeout_s=float(act.get("command_timeout_ms", 300)) / 1000,
         verify_readback=bool(act.get("verify_readback", True)),
@@ -89,13 +91,23 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     dead = ctl.get("deadzone_xy", (15, 15))
     thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))
     duties = ctl.get("candidate_duty", (50, 65, 85))
-    control = ControlConfig(
+    if actuator.channel_map != {"F1":0,"F2":1,"F3":2}:
+        raise ValueError("Legacy channel mapping forbidden in active configuration")
+    raw = data.get("fan_geometry")
+    if raw is not None and set(raw) != set(FAN_NAMES):
+        raise ValueError("Missing or unknown fan geometry")
+    geometry = default_geometry() if raw is None else tuple(
+        FanGeometry(float(raw[name]["direction_deg"]), float(raw[name].get("force_coefficient",1)),
+                    raw[name].get("start_duty_percent"),raw[name].get("hold_duty_percent"),
+                    tuple(tuple(p) for p in raw[name]["calibration_curve"]) if raw[name].get("calibration_curve") is not None else None)
+        for name in FAN_NAMES)
+    control = ThreeFanControlConfig(
         width=camera.width, height=camera.height,
         dead_x=float(dead[0]), dead_y=float(dead[1]),
         near_norm=float(thresholds[0]), far_norm=float(thresholds[1]),
         near_duty=int(duties[0]), mid_duty=int(duties[1]), far_duty=int(duties[2]),
         fine_limit=int(ctl.get("fine_limit", 55)),
-        push_mapping=dict(ctl.get("push_mapping", ControlConfig().push_mapping)))
+        max_duty=actuator.max_duty, geometry=geometry)
     return TargetConfig(
         camera=camera, actuator=actuator, vision=vision, control=control,
         accept_target=tuple(ctl.get("accept_target", (160, 120))),

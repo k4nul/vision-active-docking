@@ -4,17 +4,17 @@ Preview by default. Live output needs --enable-output and a typed confirmation.
 Commands are refreshed at ~20 Hz; the software watchdog turns fans OFF if the
 loop stalls. Ctrl+C, errors and exit write all channels OFF.
 
-    python3 -m tools.pca_fan_sweep --channel N                         # preview
-    python3 -m tools.pca_fan_sweep --channel N --enable-output --ask   # HW-P0
+    python3 -m tools.pca_fan_sweep --channel F1                         # preview
+    python3 -m tools.pca_fan_sweep --channel F1 --enable-output --ask   # HW-P0
     python3 -m tools.pca_fan_sweep --channel ALL --levels 0 60 0 --enable-output
-    python3 -m tools.pca_fan_sweep --combo N=60,E=60 --seconds 2 --enable-output
+    python3 -m tools.pca_fan_sweep --combo F1=60,F2=60 --seconds 2 --enable-output
 """
 import argparse
 import time
 
 from core.actuator import ActuatorFault
-from core.control import FAN_FIELDS
-from core.protocol import FanDuty, OFF
+from core.three_fan import FAN_FIELDS, FAN_NAMES
+from core.protocol import ThreeFanDuty as FanDuty, THREE_OFF as OFF
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
                        load_config, raise_on_sigterm)
 
@@ -25,7 +25,7 @@ def parse_combo(text):
         name, _, value = item.partition("=")
         name = name.strip().upper()
         if name not in FAN_FIELDS or not value.strip().isdigit():
-            raise ValueError(f"Bad combo item {item!r}; use e.g. N=60,E=60")
+            raise ValueError(f"Bad combo item {item!r}; use e.g. F1=60,F2=60")
         duty[FAN_FIELDS[name]] = int(value)
     return FanDuty(**duty)
 
@@ -42,9 +42,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(p)
-    p.add_argument("--channel", choices=[*FAN_FIELDS, "ALL"], default="N")
+    p.add_argument("--channel", choices=[*FAN_FIELDS, "ALL"], default="F1")
     p.add_argument("--levels", type=int, nargs="+", default=[0, 50, 65, 85, 0])
-    p.add_argument("--combo", help="Simultaneous duties, e.g. N=60,E=60")
+    p.add_argument("--combo", help="Simultaneous duties, e.g. F1=60,F2=60")
     p.add_argument("--seconds", type=float, default=2.0, help="Hold time per step")
     p.add_argument("--rate", type=float, default=20.0, help="Command refresh rate, Hz")
     p.add_argument("--ask", action="store_true",
@@ -67,7 +67,7 @@ def main(argv=None):
     print(f"PCA9685 0x{a.address:02X} bus {a.bus}, {a.pwm_frequency_hz:g} Hz, "
           f"channels {a.channel_map}, timeout {a.command_timeout_s * 1000:.0f} ms")
     for label, duty in plan:
-        print(f"  {label:>5}: N,S,E,W={duty.values()} for {args.seconds:g}s")
+        print(f"  {label:>5}: F1,F2,F3={duty.values()} for {args.seconds:g}s")
     live = confirm_live(args, f"drive {len(plan)} sweep steps up to {top}% duty")
     if not live:
         return 0
@@ -91,7 +91,7 @@ def main(argv=None):
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
             outputs = actuator.read_outputs()
             record = {"type": "step", "index": index, "label": label,
-                      "duty": dict(zip("NSEW", duty.values())), "readback": outputs,
+                      "duty": dict(zip(FAN_NAMES, duty.values())), "readback": outputs,
                       "seconds": args.seconds, "status": actuator.status()}
             print(f"step {index}: {label} {duty.values()} readback {outputs}")
             if args.ask:

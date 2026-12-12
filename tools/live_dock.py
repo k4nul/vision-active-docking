@@ -19,7 +19,8 @@ import time
 from core.actuator import ActuatorFault
 from core.camera import open_source
 from core.decision import DecisionEngine, Mode
-from core.protocol import OFF
+from core.protocol import THREE_OFF as OFF
+from core.three_fan import FAN_NAMES
 from core.runtime import DockingController
 from core.vision import VisionPipeline
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
@@ -116,8 +117,8 @@ def main(argv=None):
                 "evaluable": obs.marker_roi_evaluable, "ambiguous": obs.association_ambiguous,
                 "stable": obs.tracking_stable, "sharpness": round(result.sharpness, 1),
                 "mode": mode.value, "reason": step.decision.reason, "push": step.push,
-                "target": step.target, "command": dict(zip("NSEW", step.fans.values())),
-                "applied": dict(zip("NSEW", applied.values())), "note": step.note,
+                "target": step.target, "command": dict(zip(FAN_NAMES, step.fans.values())),
+                "applied": dict(zip(FAN_NAMES, applied.values())), "note": step.note,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

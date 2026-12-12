@@ -1,9 +1,9 @@
-# Raspberry Pi 3 + PCA9685 target configuration (revised 2026-11-26).
+# Raspberry Pi 3 + PCA9685 target configuration (three-fan candidate).
 # Loaded by core.hw_config for the HW-P0..HW-P5 tools (tools.pca9685_check,
 # tools.pca_fan_sweep, tools.actuator_watchdog_check, tools.camera_check,
 # tools.live_dock). Every value is a CANDIDATE until a hardware gate measures it.
 # Do not power fans based only on these settings. Keep the manual fan cutoff in reach.
-version: "hardware-draft-0.2"
+version: "hardware-draft-0.3"
 runtime_status: bench_tools_unverified
 controller: raspberry_pi_3
 camera:
@@ -20,22 +20,21 @@ pwm:
   address: "0x40" # check physical address jumpers and i2cdetect
   logic_vcc_v: 3.3
   servo_v_plus_for_fans: false
-  channel_map: {N: 0, S: 1, E: 2, W: 3}
+  channel_map: {F1: 0, F2: 1, F3: 2}
+  unused_channels: [3]
   pwm_frequency_hz: 200 # candidate; characterize start/hold duty, noise and heat in HW-P0
   oe_gpio: null # BCM pin wired to PCA9685 OE (active low, pull-up required); null = not wired
 actuators:
   fan_voltage_v: 5.0
   fan_nominal_current_a: 0.20
-  fan_count: 4
-  driver: four_independent_3v3_logic_low_side_mosfet_channels
+  fan_count: 3
+  driver: DFR0457
   power_supply: external_regulated_5v_min_3a
   common_ground: true
   fan_pins_not_connected_to_pi_or_pca: true
   max_duty_percent: 85 # commands above this latch a fault
   command_timeout_ms: 300 # software watchdog; not an independent hardware cutoff
   verify_readback: true
-  start_duty_percent: null # measure in HW-P0
-  hold_duty_percent: null # measure in HW-P0
   independent_watchdog_verified: false
 vision:
   roi: [0, 0, 320, 240]
@@ -60,13 +59,17 @@ control:
   thresholds_normalized: [0.12, 0.25]
   candidate_duty: [50, 65, 85]
   fine_limit: 55
-  push_mapping: {PUSH_RIGHT: W, PUSH_LEFT: E, PUSH_DOWN: N, PUSH_UP: S} # verify in HW-P2
+# Effective camera-space PUSH angles; unmeasured synthetic model only.
+fan_geometry:
+  F1: {direction_deg: 0, force_coefficient: 1.0, start_duty_percent: null, hold_duty_percent: null, calibration_curve: null}
+  F2: {direction_deg: 120, force_coefficient: 1.0, start_duty_percent: null, hold_duty_percent: null, calibration_curve: null}
+  F3: {direction_deg: 240, force_coefficient: 1.0, start_duty_percent: null, hold_duty_percent: null, calibration_curve: null}
 mechanical:
   board_length_mm: 500
   board_width_mm: 50
   board_thickness_mm: 20
   frame_inner_opening_mm: null # measure after actual joints
-  fan_mounts: four_mid_sides_adjustable
+  fan_mounts: three_adjustable_120deg_candidate
   canopy_diameter_candidates_mm: [100, 120, 150]
 verification:
   physical_fans_powered: false

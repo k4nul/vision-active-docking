@@ -79,3 +79,21 @@ def decode_frame(data: bytes):
     except (UnicodeError, ValueError) as exc:
         raise ValueError(f"Malformed frame: {exc}") from exc
     raise ValueError("Unknown command or wrong field count")
+
+
+@dataclass(frozen=True)
+class ThreeFanDuty:
+    """Active PCA9685 command; never a legacy Serial packet."""
+    f1: int = 0
+    f2: int = 0
+    f3: int = 0
+
+    def __post_init__(self):
+        if any(type(v) is not int or not 0 <= v <= 100 for v in self.values()):
+            raise ValueError("Three fan duties must be integers in 0..100")
+
+    def values(self):
+        return self.f1, self.f2, self.f3
+
+
+THREE_OFF = ThreeFanDuty()

@@ -13,7 +13,8 @@ import time
 from dataclasses import dataclass, field
 
 from core.pca9685 import PCA9685
-from core.protocol import FanDuty, OFF
+from core.protocol import FanDuty, OFF, ThreeFanDuty, THREE_OFF
+from core.pca9685 import LinuxI2CBus
 
 FAN_NAMES = ("N", "S", "E", "W")
 
@@ -30,10 +31,12 @@ class ActuatorConfig:
     oe_gpio: object = None
 
     def __post_init__(self):
-        if sorted(self.channel_map) != sorted(FAN_NAMES):
-            raise ValueError("channel_map must name exactly N, S, E, W")
+        if set(self.channel_map) not in (set(FAN_NAMES), {"F1", "F2", "F3"}):
+            raise ValueError("Invalid channel map")
+        if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
+            raise ValueError("Invalid active three-fan safety configuration")
         channels = list(self.channel_map.values())
-        if len(set(channels)) != 4 or not all(type(c) is int and 0 <= c < 16 for c in channels):
+        if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):
             raise ValueError("channel_map needs four distinct PCA9685 channels 0..15")
         if not 0 <= self.max_duty <= 100:
             raise ValueError("max_duty must be within 0..100")
@@ -74,6 +77,12 @@ class FanActuator:
         self.pca = pca
         self.cfg = cfg or ActuatorConfig()
         self.output_enable = output_enable
+        self.names = ("F1", "F2", "F3") if "F1" in self.cfg.channel_map else FAN_NAMES
+        self.three = self.names[0] == "F1"
+        if not self.three and isinstance(self.pca.bus, LinuxI2CBus):
+            raise ValueError("Legacy four-fan actuator cannot access real PCA9685")
+        self.off = THREE_OFF if self.three else OFF
+        self.unused = tuple(c for c in range(16) if c not in self.cfg.channel_map.values())
         self.clock = clock
         self.lock = threading.RLock()
         self.opened = False
@@ -82,7 +91,7 @@ class FanActuator:
         self.watchdog_expired = False
         self.last_error = ""
         self.last_command_at = None
-        self.applied = OFF
+        self.applied = self.off
         self.actual_frequency_hz = None
         self.sequence = 0
         self._thread = None
@@ -149,17 +158,21 @@ class FanActuator:
         with self.lock:
             if not self.opened:
                 raise ActuatorFault("Actuator not opened")
+            if type(duty) is not type(self.off):
+                self._fault("Wrong command contract")
             self.sequence = (self.sequence + 1) % 65536
             if any(v > self.cfg.max_duty for v in duty.values()):
                 self._fault(f"Duty {duty.values()} exceeds max {self.cfg.max_duty}")
             if not self.enabled or self.faulted:
                 if any(duty.values()):
                     self.last_error = "Nonzero command while not enabled; held OFF"
-                if self.applied != OFF:
+                if self.applied != self.off or self.three:
                     self._write_off()
-                return OFF
+                return self.off
             try:
-                for name, value in _as_map(duty).items():
+                if self.three:
+                    self.pca.set_duty(3, 0)
+                for name, value in dict(zip(self.names, duty.values())).items():
                     self.pca.set_duty(self.cfg.channel_map[name], value)
                 if self.cfg.verify_readback:
                     self._verify(duty)
@@ -216,7 +229,7 @@ class FanActuator:
                 "faulted": self.faulted,
                 "sequence": self.sequence,
                 "command_age_ms": None if age is None else round(age * 1000, 1),
-                "applied": _as_map(self.applied),
+                "applied": dict(zip(self.names,self.applied.values())),
                 "pwm_frequency_hz": self.actual_frequency_hz,
                 "last_error": self.last_error,
             }
@@ -229,17 +242,19 @@ class FanActuator:
 
     # -- internals ---------------------------------------------------------
     def _verify(self, duty):
-        for name, value in _as_map(duty).items():
+        if self.three and any(self.pca.get_duty(c) != 0 for c in self.unused):
+            self._fault("Unused channel not OFF")
+        for name, value in dict(zip(self.names, duty.values())).items():
             got = self.pca.get_duty(self.cfg.channel_map[name])
             if abs(got - value) > 0.05:
                 self._fault(f"Read-back mismatch on {name}: wrote {value}, read {got:.2f}")
 
     def _write_off(self):
-        self.pca.all_off(self.cfg.channel_map.values())
-        self.applied = OFF
+        self.pca.all_off() if self.three else self.pca.all_off(self.cfg.channel_map.values())
+        self.applied = self.off
         if self.cfg.verify_readback:
             outputs = {name: self.pca.get_duty(ch) for name, ch in self.cfg.channel_map.items()}
-            if any(outputs.values()):
+            if any(outputs.values()) or (self.three and any(self.pca.get_duty(c) != 0 for c in self.unused)):
                 self.faulted = True
                 self.enabled = False
                 self.last_error = f"Outputs not OFF after all-off: {outputs}"

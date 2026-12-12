@@ -16,8 +16,8 @@ import argparse
 import time
 
 from core.actuator import ActuatorFault
-from core.control import FAN_FIELDS
-from core.protocol import FanDuty, OFF
+from core.three_fan import FAN_FIELDS, FAN_NAMES
+from core.protocol import ThreeFanDuty as FanDuty, THREE_OFF as OFF
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
                        load_config, raise_on_sigterm)
 
@@ -26,7 +26,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(p)
-    p.add_argument("--channel", choices=list(FAN_FIELDS), default="N")
+    p.add_argument("--channel", choices=list(FAN_FIELDS), default="F1")
     p.add_argument("--duty", type=int, default=50)
     p.add_argument("--enable-output", action="store_true")
     args = p.parse_args(argv)
@@ -85,7 +85,7 @@ def main(argv=None):
         actuator.enable()
         try:
             actuator.command(FanDuty(**{FAN_FIELDS[args.channel]: a.max_duty + 1})
-                             if a.max_duty < 100 else FanDuty(north=101))
+                             if a.max_duty < 100 else FanDuty(f1=101))
             record("over-limit command faults", False)
         except (ActuatorFault, ValueError) as exc:
             record("over-limit command faults", all_off(), error=str(exc))
