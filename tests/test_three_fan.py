@@ -109,23 +109,12 @@ def test_unused_channel_readback_fault():
     act.close()
 
 
-def test_explicit_full_duty_bench_configuration_keeps_other_channels_off():
-    from dataclasses import replace
+@pytest.mark.parametrize("max_duty", [86, 100])
+def test_three_fan_configuration_rejects_max_duty_above_85(max_duty):
+    with pytest.raises(ValueError):
+        ActuatorConfig(channel_map={"F1": 0, "F2": 1, "F3": 2}, max_duty=max_duty)
 
-    base = ActuatorConfig(channel_map={"F1": 0, "F2": 1, "F3": 2})
-    assert base.max_duty == 85
-    clock = [0.0]
-    bus = FakePCA9685Bus()
-    actuator = FanActuator(PCA9685(bus), replace(base, max_duty=100),
-                          clock=lambda: clock[0])
-    actuator.open()
-    actuator.enable()
-    actuator.command(ThreeFanDuty(100, 0, 0))
-    assert [bus.channel_duty(channel) for channel in range(16)] == [100] + [0] * 15
-    clock[0] = 0.301
-    assert actuator.service()
-    assert all(bus.channel_duty(channel) == 0 for channel in range(16))
-    actuator.enable()
-    actuator.command(ThreeFanDuty(100, 0, 0))
-    actuator.close()
-    assert all(bus.channel_duty(channel) == 0 for channel in range(16))
+
+def test_three_fan_configuration_accepts_max_duty_85():
+    cfg = ActuatorConfig(channel_map={"F1": 0, "F2": 1, "F3": 2}, max_duty=85)
+    assert cfg.max_duty == 85
