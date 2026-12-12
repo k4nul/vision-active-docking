@@ -46,6 +46,13 @@
       "at": "2026-12-13T00:08:58+09:00",
       "original_at": null,
       "body": "했어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:11:04+09:00",
+      "original_at": null,
+      "body": "push 했어 사전등재 진행해"
     }
   ]
 }
