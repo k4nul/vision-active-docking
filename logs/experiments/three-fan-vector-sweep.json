@@ -13,5 +13,26 @@
     "stage": "diagnostic",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "ci-diagnostic",
+      "condition": "integer-duty-allocation",
+      "log": "logs/raw/three-fan-vector-sweep.csv",
+      "sha256": "08c0b6ee64bdeed22f6b43179b0e79bd9e05c93a9b3b20406a7823ef01372275",
+      "rate": 1.0,
+      "applied": "{\"model\": \"candidate linear force, not physical\", \"logical_time\": \"one virtual tick per case; not elapsed seconds\", \"geometry\": [{\"direction_deg\": 0.0, \"force_coefficient\": 1.0, \"start_duty_percent\": null, \"hold_duty_percent\": null, \"calibration_curve\": null}, {\"direction_deg\": 120.0, \"force_coefficient\": 1.0, \"start_duty_percent\": null, \"hold_duty_percent\": null, \"calibration_curve\": null}, {\"direction_deg\": 240.0, \"force_coefficient\": 1.0, \"start_duty_percent\": null, \"hold_duty_percent\": null, \"calibration_curve\": null}], \"max_duty\": 85, \"angles_deg\": [0, 359, 1], \"magnitudes\": [20, 50, 85, 120]}",
+      "registration": "bc626e72788192247cca97703161af04e66ceaab",
+      "at": "2026-12-12T06:25:41+00:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 1440,
+        "expected": 1440.0,
+        "duration_s": 1439.0,
+        "mean_rate_hz": 1.0,
+        "max_gap_s": 1.0,
+        "tick_checked": true
+      }
+    }
+  ]
 }

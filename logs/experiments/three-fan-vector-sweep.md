@@ -16,6 +16,7 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| ci-diagnostic | integer-duty-allocation | logs/raw/three-fan-vector-sweep.csv | {"model": "candidate linear force, not physical", "logical_time": "one virtual tick per case; not elapsed seconds", "geometry": [{"direction_deg": 0.0, "force_coefficient": 1.0, "start_duty_percent": null, "hold_duty_percent": null, "calibration_curve": null}, {"direction_deg": 120.0, "force_coefficient": 1.0, "start_duty_percent": null, "hold_duty_percent": null, "calibration_curve": null}, {"direction_deg": 240.0, "force_coefficient": 1.0, "start_duty_percent": null, "hold_duty_percent": null, "calibration_curve": null}], "max_duty": 85, "angles_deg": [0, 359, 1], "magnitudes": [20, 50, 85, 120]} | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
