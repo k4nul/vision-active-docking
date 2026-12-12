@@ -186,6 +186,20 @@
       "at": "2026-12-12T16:27:09+09:00",
       "original_at": null,
       "body": "F1 기동 진단의 학생 캡처2장을 logs/raw/hwp0-20261212-f1-start-wait.png 및 f1-start-observations.png로 보존함. 두 이미지 첨부 메시지는 사용자 텍스트가 없으며 첨부시각은 미확보임. 뒤따른 텍스트프롬프트4개의 원문은 이번 checkpoint에서기록했고 원래입력시각은미확보임. 이미지와텍스트의 실제순서는 첫이미지→'돌아 이거 계속 해야해/'→두번째이미지→'그럼 이제 뭐해'→'프레임이랑 붙일까'→현재커밋질문임. 이 첨부사실 기록은 새로 복원한 텍스트 원문이라고 주장하지 않음.\nPi 원본 F1 로그를 logs/raw/hwp0-20261212-f1-start-device.jsonl로 보존함. header=a0a86f0, fake=false, F1/2/3 map, max85%, timeout300ms, step0 stopped, step1 duty20 started, interrupted 및 close의세팬0%를10개조건으로검사함. F1은20%에서기동관찰1회이며20%미만최소값이나반복확증은미실행임. 30/40/50%의operator빈칸은기동PASS로기록하지않음. 마지막이미지는60%관찰대기였고그step은중단전관찰값이로그에저장되지않아별도원본이미지근거로만보존함.\nPi ready receipt를그대로가져와이실험의원래사전등재연결을유지함. log는명령/관찰이벤트이므로주기샘플검사VOID를유지함. 프레임부착은학생이질문했고에이전트가전원차단후기계고정순서를안내했으나실제장착완료는미확인임.\n현재checkpoint는F1원시근거와진행기록커밋이며세션종료/결과승인/회의록/AI사용기록/handoff최종갱신은미완료임. 다음은프레임고정여부및정지/무간섭확인후F2/F3기동·유지Duty와실물Watchdog검증임. 동시구동은별도승인대기임.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T16:32:05+09:00",
+      "original_at": null,
+      "body": "갱신해\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-12T16:32:05+09:00",
+      "original_at": null,
+      "body": "# HW-P0 3팬 진행 결과 검토안\n\n## 판정 범위\n\n2026-12-12에 확보한 소프트웨어 검사, PCA9685 레지스터 조회, 학생의 회전 관찰과 FAN 1 기동 로그를 보고함. HW-P0 전체 완료 판정은 보류함.\n\n| 검증 항목 | 결과 | 근거 |\n| --- | --- | --- |\n| PCA9685 I2C 인식 | PASS | bus 1의 0x40 ACK 및 MODE1/MODE2/PRE_SCALE 조회를 확인함. |\n| SLEEP 해제 | PASS | 구동 후 읽기에서 MODE1=0x20을 확인함. 전원 차단 확인을 선행하는 별도 초기화 절차의 준수 여부는 미확보임. |\n| PWM 초기화 | PASS | MODE2=0x04, PRE_SCALE=30과 출력 레지스터를 확인함. 내부 25MHz 가정 계산값은 196.89Hz이며 실제 파형 주파수·극성·OE 전압은 NOT VERIFIED임. |\n| FAN 1 독립 구동 | NOT VERIFIED | FAN 1 회전과 20% 기동 관찰을 확보함. 다른 팬의 실제 무회전과 정상 정지에 관한 명시적 현장 관찰은 미확보임. |\n| FAN 2 독립 구동 | NOT VERIFIED | 50% 재시도 후 학생이 세 팬 모두 회전했다고 보고함. 교차 구동 및 개별 정지 관찰은 미확보임. |\n| FAN 3 독립 구동 | NOT VERIFIED | 50% 재시도 후 학생이 세 팬 모두 회전했다고 보고함. 교차 구동 및 개별 정지 관찰은 미확보임. |\n| 최소 기동 Duty | NOT VERIFIED | FAN 1은 20%에서 started를 1회 기록함. 20% 미만과 FAN 2/3의 기동 임계값 및 반복 확증은 미실행임. |\n| 최소 유지 Duty | NOT VERIFIED | 유지 측정용 --continuous 옵션을 준비함. 실제 유지 측정은 미실행임. |\n| 동시 구동 | BLOCKED | 개별·안전 검증과 별도 학생 실행 승인 대기임. |\n| 전체 출력 OFF | PASS | 직접 펄스 종료 후 16채널 모두 0%, FAN 1 Ctrl+C 종료 close에서 세 팬 출력 0%를 읽음. 실제 회전 정지의 별도 관찰은 미확보임. |\n| Watchdog | NOT VERIFIED | fake 도구 및 회귀 검사 통과함. 실물 timeout/정지 시험과 독립 cutoff/watchdog 검증은 미실행임. |\n| 미사용 채널 OFF | PASS | CH3–CH15의 FULL-OFF와 펄스 중 unused_channels_off를 확인함. |\n\n## 실제 적용값과 수치\n\n- CH0=F1, CH1=F2, CH2=F3이며 CH3–CH15는 미사용으로 관리함.\n- 최대 Duty 85%, 명령 timeout 300ms, 후보 PWM 200Hz를 유지함. 300ms는 설정값이며 실물 정지 지연 실측값은 미확보임.\n- 최초 50%/1초 시험은 학생이 0/3 미회전을 보고함. 재시도 후 3/3 회전을 보고함. 두 시도의 사이에서 어떤 배선·전원 조건이 바뀌었는지는 미확보로 유지함.\n- FAN 1 기동 진단은 0% stopped, 20% started를 확보함. 같은 로그의 30/40/50% 관찰값은 빈칸으로 유지함. 60% 단계 대기는 화면 캡처만 확보함.\n- FAN 1은 n=1 진단으로 취급함. 평균±표준편차 및 성능 확증은 산출하지 않음. 최소 기동 Duty가 20%라는 확정값을 설정 파일에 쓰지 않음.\n- Pi/Linux 최종 소프트웨어 검사는 96 passed in 18.92s와 integration_dry_run 종료 코드 0임. Windows 전체 검사에서 Linux IPC의 os.getuid 미지원 1건이 발생했고, Linux 검사로 해당 경로를 확인함.\n\n## 원시 근거와 무결성\n\n- logs/raw/hwp0-20261212-readonly-*와 single-pulse-*, retry-02-*를 보존함.\n- logs/raw/hwp0-20261212-f1-start-device.jsonl 및 f1-start-observations.png에 학생 입력과 종료 기록을 보존함.\n- logs/raw/hwp0-20261212-characterization-software-check.txt에 비구동 소프트웨어 검사와 계획 preview를 보존함.\n- 레지스터 및 관찰 로그는 주기 frame/tick와 성공 summary가 없는 이벤트 형식임. 등록된 두 run은 Harness에서 VOID로 유지함. 주기·지터·성능 주장에 사용하지 않음. 단발성 상태와 학생 입력은 원본을 수동 대조해 제한적으로 보고함.\n- Pi 시각은 2026-11-11로 잘못 표시되어 PC의 수집 시각과 구별함. 원본 시각을 덮어쓰지 않음.\n\n## 수행 방법의 차이\n\n- P3의 직접 구동 요청과 P5의 재시도 요청을 에이전트 직접 실행 지시로 해석해 짧은 펄스를 실행함. 이는 승인된 원래 계획의 학생 직접 실행·typed ENABLE·단계별 확인 방식과 다름.\n- 변경된 실행 주체에 대한 별도 Harness 계획 승인 및 실제 단독 펄스의 등록 ready 확인은 확보되지 않았음. 학생이 직접 실행한 시험으로 기록하거나 절차 준수 PASS로 소급하지 않음.\n- 이후 FAN 1의 --ask 시험은 학생이 ENABLE 및 관찰값을 입력함. 종료 로그에서 interrupted와 close를 확인함.\n\n## 다음 작업\n\n프레임 부착 완료 여부를 확인한 뒤, 학생 입회 및 실행으로 단독 팬 선택 시 다른 팬의 무동작과 실제 정지를 먼저 확인함. FAN 2/3 기동, 세 팬 유지 Duty, 실물 timeout/Watchdog/정상 종료를 검증하고, 조합 구동은 별도 승인을 받은 뒤 진행함.\n"
     }
   ]
 }
