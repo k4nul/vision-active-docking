@@ -19,7 +19,18 @@
 | f1-start-01 | f1-start | logs/raw/hwp0-20261212-f1-start-device.jsonl | {\n  "collected_at": "2026-12-12T16:27:09+09:00",\n  "revision": "a0a86f0",\n  "header": {\n    "type": "header",\n    "tool": "pca-fan-sweep",\n    "revision": "a0a86f0",\n    "wall_time": "2026-11-11T06:01:34",\n    "argv": [\n      "--channel",\n      "F1",\n      "--levels",\n      "0",\n      "20",\n      "30",\n      "40",\n      "50",\n      "60",\n      "70",\n      "85",\n      "0",\n      "--seconds",\n      "1",\n      "--ask",\n      "--enable-output"\n    ],\n    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",\n    "fake": false,\n    "actuator": {\n      "bus": 1,\n      "address": 64,\n      "pwm_frequency_hz": 200.0,\n      "channel_map": {\n        "F1": 0,\n        "F2": 1,\n        "F3": 2\n      },\n      "max_duty": 85,\n      "command_timeout_s": 0.3,\n      "verify_readback": true,\n      "oe_gpio": null\n    },\n    "t_mono": 905.1028\n  },\n  "close": {\n    "type": "close",\n    "outputs": {\n      "F1": 0.0,\n      "F2": 0.0,\n      "F3": 0.0\n    },\n    "t_mono": 1273.6359\n  },\n  "observation": "F1 at 20%: started, n=1",\n  "run_status": "interrupted after partial sweep",\n  "rate_note": "20 Hz is the commanded refresh rate; this event log is not periodic frame sampling"\n}\n | VOID |
 
 ## 3. 결과
-미판정 — 결과 승인 전
+# 기동 진단 중간 결과
+
+| 관찰 | 근거 | 판정 |
+| --- | --- | --- |
+| F1 0% | 학생 입력 stopped임. | 정지 관찰 기록을 확보함. |
+| F1 20% | 학생 입력 started이며 n=1임. | 해당 Duty의 기동 관찰을 확보함. |
+| F1 30/40/50% | operator 값이 빈칸임. | 물리 관찰 미확보임. |
+| 중단 및 종료 | interrupted와 close의 세 팬 출력 0%를 읽음. | 레지스터 정지 근거를 확보함. |
+| 주기 로그 | frame/tick와 성공 summary가 없음. | VOID로 유지함. |
+
+20% 미만 기동 Duty, F2/F3의 기동 임계값, 유지 Duty, 교차 구동·열·실제 정지의 확증은 미실행임. 최소값을 확정하지 않으며 평균±표준편차도 산출하지 않음. 최초 50% 재시도의 회전 보고와 이 진단은 조건·실행 주체가 달라 하나의 반복 표본으로 합치지 않음.
+
 
 ## 4. 다음
 실패/VOID를 삭제하지 않음.

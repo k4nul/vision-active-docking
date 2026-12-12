@@ -8,3 +8,4 @@
 | 2026-12-11 | ChatGPT · GPT-6.2 | Harness 구성 및 초기 CI 검증 | 검토 대기 | [Harness 도입](meeting-notes/2026-12-11-1108-harness-setup.md) |
 | 2026-12-11 | Codex · GPT-6 | PC 및 Pi의 소프트웨어 기준선을 확인하고, 합성 ROS 2 경로와 회귀·CI 검사를 추가함. 작업 커밋 9509b5d, c45978b, 77e54e2를 검증함. | APPROVE | [2026-12-11-1230-offline-software](meeting-notes/2026-12-11-1230-offline-software.md) |
 | 2026-12-11 | Codex · GPT-6 | Pi 빌드 로그 2건, 카메라 JPEG 1건과 설계 문서 3건을 Git 이력과 대조하여 증거 목록을 작성함. | 검토 대기 | [2026-12-11-1539-historical-evidence](meeting-notes/2026-12-11-1539-historical-evidence.md) |
+| 2026-12-12 | Codex · GPT-6 | 3팬 HW-P0 환경과 사전등재를 준비하고, PCA9685 조회·펄스 시험·FAN 1의 20% 기동 관찰을 보존함. 읽기 전용 진단, 유지 Duty용 연속 출력, Watchdog 첫 실패 중단 및 Windows 증거 감사를 보완함. Pi 소프트웨어 검사 96개를 확인함. | 검토 대기 | [2026-12-12-1524-hw-p0-three-fan](meeting-notes/2026-12-12-1524-hw-p0-three-fan.md) |

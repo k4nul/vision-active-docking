@@ -19,7 +19,16 @@
 | readonly-01 | read-only | logs/raw/hwp0-20261212-readonly-device.jsonl | {\n  "source_revision": "c51871ff43126fb8de7e10de9499cc01da8d1ba9",\n  "device_time": "2026-11-11T05:32:51+09:00",\n  "loaded_configuration": {\n    "bus": 1,\n    "address": 64,\n    "pwm_frequency_hz": 200.0,\n    "channel_map": {\n      "F1": 0,\n      "F2": 1,\n      "F3": 2\n    },\n    "max_duty": 85,\n    "command_timeout_s": 0.3,\n    "verify_readback": true,\n    "oe_gpio": null\n  },\n  "output_registers_changed": false,\n  "oe_physical_level": "NOT VERIFIED",\n  "physical_pwm_waveform": "NOT VERIFIED"\n}\n | VOID |
 
 ## 3. 결과
-미판정 — 결과 승인 전
+# 읽기 전용 진단 결과
+
+| 항목 | 판정 | 근거 |
+| --- | --- | --- |
+| I2C 및 채널 상태 조회 | PASS | 0x40 ACK, MODE1=0x11, MODE2=0x04, PRE_SCALE=30 및 16채널 FULL-OFF를 단발성으로 읽음. |
+| 주기 로그 무결성 | VOID | frame/tick와 성공 summary가 없는 이벤트 로그임. |
+| 파형·OE·전압·회전 | NOT VERIFIED | 이 진단의 측정 근거가 없음. |
+
+n=1의 진단으로 취급함. 평균±표준편차와 성능 차이를 산출하지 않음. 원본 로그와 단일 레지스터 읽기를 대조한 범위에서만 상태를 보고함. 준비·초기화·구동 이력을 하나의 물리적 안전성 PASS로 확대하지 않음.
+
 
 ## 4. 다음
 실패/VOID를 삭제하지 않음.
