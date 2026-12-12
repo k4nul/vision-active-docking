@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-0036-f3-85-stopstart",
+  "started_at": "2026-12-13T00:36:02+09:00",
+  "base": "dd48bac85627db4d698d41a54187cd9feffa2af0",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:36:13+09:00",
+      "original_at": null,
+      "body": "push 했어 다음 세션 진행해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T00:36:13+09:00",
+      "original_at": null,
+      "body": "# 계획: F3 85% 정지 기동 진단 (비교 F2)\n\n## 목표\n- 이전 세션 F3 85% 구간 이상(readback 85.01, 학생 관찰상 70% 이후 감속 중)의 원인 후보 2개(관찰 타이밍 vs 실제 미구동)를 구분함. handoff 다음 작업 시퀀스 2단계임.\n\n## 단계\n1. (에이전트) 사전등재 `f3-85-stopstart-20261213`을 작성해 학생 승인 후 commit, 학생 push.\n2. (에이전트) Pi pull, pytest, read-only baseline 16채널 0%, ready, 미리보기.\n3. (학생) F3: `python3 -m tools.pca_fan_sweep --channel F3 --levels 0 70 0 85 0 --seconds 2 --ask --enable-output` 실행. 각 구간 후 팬이 완전히 멈춘 것을 확인한 다음 `observation:`에 직접 입력함.\n4. (학생) 이상이 없으면 비교용 F2 동일 조건 실행.\n5. (에이전트) raw 로그 보존, record-run, 결과 표·판정 독립 보고.\n\n## 검증 방법 / 판정 규칙(사전 지정)\n- 레지스터: 구간별 readback 일치, 다른 팬 채널 0%, 종료 후 16채널 0%.\n- 구간 간 시간(t_mono)으로 정지 대기 여부를 확인함. 구간 사이 OFF 후 입력까지 3 s 미만이면 해당 구간의 정지 기동 판정은 NOT VERIFIED로 둠.\n- F3가 정지 상태에서 85%에 기동하면 이전 이상은 관찰 타이밍으로 정리함. 70%는 기동하고 85%는 정지 상태에서 기동하지 않으면 실제 미구동 후보로 보고하고 전압·배선·DFR0457 진단을 새 계획으로 제안함.\n- n=1 진단이며 확증으로 확대하지 않음.\n\n## 범위 밖\n- 유지 진단, 85% 초과 명령, 동시 구동, Watchdog 실물, 전압·배선 측정(결과에 따라 새 계획).\n\n## 안전 전제 (학생 확인)\n- 외부 팬 전원 차단 스위치가 손 닿는 곳에 있음. 팬 고정·배선 유지.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T00:36:46+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T00:37:04+09:00",
+      "original_at": null,
+      "body": "승인했어 사전등재 진행해"
+    }
+  ]
+}
