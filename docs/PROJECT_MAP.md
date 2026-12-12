@@ -8,3 +8,5 @@
 - Runtime: `core/`, `tools/`, `interfaces/`; legacy: `firmware/`, `config/docking.yaml`
 - Verification: `tests/`, `.github/workflows/ci.yml`, `docs/PROTOTYPES.md`
 - Course evidence: `docs/meeting-notes/`, `docs/ai-usage.md`, `logs/experiments/`, `logs/raw/`
+
+- Current three-fan design and launch runbook: [THREE_FAN_MIGRATION.md](THREE_FAN_MIGRATION.md).

@@ -1,7 +1,7 @@
 [project]
 name = "vision-active-docking-prototype"
 version = "0.1.0"
-description = "Raspberry Pi + PCA9685 (legacy Arduino) 4-fan active docking prototype"
+description = "Raspberry Pi + PCA9685 (legacy Arduino) three-fan active docking prototype"
 requires-python = ">=3.10"
 dependencies = []
 

@@ -13,7 +13,7 @@ python -m tools.integration_dry_run
 
 ## ROS 2 Jazzy simulation
 
-From the repository root, run the build and test in a subshell with local ROS discovery. The simulation uses synthetic camera frames and records fan commands in memory.
+From the repository root, run the build and test in a subshell with local ROS discovery. The simulation uses synthetic camera frames and drives fake PCA9685 registers and publishes applied-output status.
 
 ```bash
 (
@@ -27,5 +27,7 @@ From the repository root, run the build and test in a subshell with local ROS di
 ```
 
 To inspect the command changes, source `install/local_setup.bash` after the build and run `ros2 launch active_docking_sim synthetic.launch.py` in the same local-discovery environment. The launch accepts `marker_id:=-1` to generate frames without a marker.
+
+The launch test suite also exercises hardware.launch.py with synthetic host camera frames and a fake host actuator. See [three-fan migration](THREE_FAN_MIGRATION.md) for IPC startup and physical gate restrictions.
 
 See [handoff](../handoff.md) for current state. Preserve verified raw evidence under `logs/raw/`; local bulky captures remain ignored.
