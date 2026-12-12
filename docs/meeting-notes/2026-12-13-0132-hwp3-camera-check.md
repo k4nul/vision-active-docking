@@ -1,7 +1,7 @@
 # 회의록: 2026-12-13-0132-hwp3-camera-check
 
 **Date**: 2026-12-13 · **세션**: [01:32]–[01:40]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Claude Code · claude-opus-5-5
 **시작 커밋**: 9f0f51a03196a8c362d5844355736bc95ad1ae01
 
@@ -101,4 +101,4 @@ camera_check는 프레임 크기만으로 PASS를 출력하므로 사전등재 �
 학생 회의록 검토(review) → 시작 구간 제외 기준을 사전 지정한 camera_check 재실행 → live_dock picamera 30 s → F1 복구 후 기동 재측정 → 유지 Duty → Watchdog → 조합 시험.
 
 ## 학생 검토
-null
+{"at": "2026-12-13T01:40:49+09:00", "scope": "APPROVE"}
