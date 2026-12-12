@@ -107,3 +107,25 @@ def test_unused_channel_readback_fault():
         act.command(ThreeFanDuty(30,0,0))
     assert act.status()["faulted"] and not any(bus.channel_duty(c) for c in range(16))
     act.close()
+
+
+def test_explicit_full_duty_bench_configuration_keeps_other_channels_off():
+    from dataclasses import replace
+
+    base = ActuatorConfig(channel_map={"F1": 0, "F2": 1, "F3": 2})
+    assert base.max_duty == 85
+    clock = [0.0]
+    bus = FakePCA9685Bus()
+    actuator = FanActuator(PCA9685(bus), replace(base, max_duty=100),
+                          clock=lambda: clock[0])
+    actuator.open()
+    actuator.enable()
+    actuator.command(ThreeFanDuty(100, 0, 0))
+    assert [bus.channel_duty(channel) for channel in range(16)] == [100] + [0] * 15
+    clock[0] = 0.301
+    assert actuator.service()
+    assert all(bus.channel_duty(channel) == 0 for channel in range(16))
+    actuator.enable()
+    actuator.command(ThreeFanDuty(100, 0, 0))
+    actuator.close()
+    assert all(bus.channel_duty(channel) == 0 for channel in range(16))

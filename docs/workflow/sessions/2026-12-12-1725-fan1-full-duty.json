@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-12-1725-fan1-full-duty",
+  "started_at": "2026-12-12T17:25:53+09:00",
+  "base": "388db4091a1b24534874f888114cebbc2caa02b4",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T17:26:26+09:00",
+      "original_at": null,
+      "body": "100%로 1만 돌려봐"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-12T17:26:26+09:00",
+      "original_at": null,
+      "body": "목표는 FAN 1(CH0)만100%로1초 시험한 뒤16채널OFF를 확인하는 것임. 학생에게 제시한 계획은 '상한을100%로변경하고,FAN1만1초시험하는변경'이며 학생이채팅에서 'ㅇㅇ'라고승인함. 이번시험의ActuatorConfig만max_duty100으로설정하고 기본YAML과자동제어후보85%는유지함. ActuatorConfig의3팬검증상한이공통0..100%검증을따르도록중복85%조건을제거하고,F1100%/다른15채널OFF/timeout/종료회귀검사를추가함. Pi에서검사후코드·사전등재를commit/push하고ready를확인함. 기존FanActuator와watchdog300ms를사용하며단한번1초만명령을갱신하고,finally에서전체OFF및read-back을수행함. 관찰되지않은회전/정지는NOT VERIFIED임. 구동주체는이번사용자지시를AI직접시험승인으로해석함. 채팅승인원문을실제근거로기록하며학생이CLI approve를실행했다고기록하지않음. timeout증가,다른팬구동,동시구동,자동제어상한확대는포함하지않음."
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-12T17:26:26+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-12T17:26:26+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T17:26:26+09:00",
+      "original_at": null,
+      "body": "승인 근거는 현재 채팅 원문임. 학생 터미널 approve 실행은 없었으며, 이번 명시적100%/1초 요청과채팅승인으로계획승인을기록함. CLI승인으로소급하지않음."
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T17:28:01+09:00",
+      "original_at": null,
+      "body": "3팬ActuatorConfig에서중복된85%상수제한을제거하여공통0..100%검증과명시적max_duty설정을따르도록수정함. 일반YAML과자동제어상한85%는유지함. 시험시dataclasses.replace로해당ActuatorConfig만100%로설정함. 회귀검사는F1100%/다른15채널0%,timeout후전체OFF및close전체OFF를검사함. Pi/Linux전체97개검사가14.64초에통과하고integration_dry_run종료코드0임. 실제시험은F1만1초,나머지15채널OFF로제한함. 채팅승인원문을기록했으며학생이CLI approve를실행한것으로기록하지않음.\n"
+    }
+  ]
+}

@@ -34,7 +34,7 @@ class ActuatorConfig:
     def __post_init__(self):
         if set(self.channel_map) not in (set(FAN_NAMES), {"F1", "F2", "F3"}):
             raise ValueError("Invalid channel map")
-        if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
+        if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
             raise ValueError("Invalid active three-fan safety configuration")
         channels = list(self.channel_map.values())
         if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):
