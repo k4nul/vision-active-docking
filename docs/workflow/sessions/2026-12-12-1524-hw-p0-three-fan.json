@@ -74,6 +74,13 @@
       "at": "2026-12-12T15:36:40+09:00",
       "original_at": null,
       "body": "증거 등록 후 Windows Harness audit에서 Git 객체 경로에 역슬래시가 들어가 c51871f의 사전등재를 찾지 못함. tools/course_harness.py의 relative Git 경로 한 곳을 as_posix()로 변경하여 같은 audit의 통과를 확인함. 이 수정 후 Pi/Linux 전체검사는 92 passed in13.21s 및 integration_dry_run 종료 코드0임. 원시출력은 logs/raw/hwp0-20261212-pi-final-software-tests.txt임. c51871f의 GitHub prototype-ci 및 course-harness는 모두 success임. 현재 결과는 STEP1의 레지스터 상태 진단이며 HW-P0 실물완료가 아님. 다음 동작은 학생의 외부팬5V 전원 물리차단 확인 이후 STEP2 초기화임.\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-12T15:37:21+09:00",
+      "original_at": null,
+      "body": "Git이 logs/raw의 JSONL 줄바꿈을 Windows checkout에서 CRLF로 바꿀 수 있다고 경고함. 원시로그 무결성 보존을 위해 .gitattributes에 logs/raw/** -text를 추가함. 실제 저장된 snapshot 데이터와 판정은 변경하지 않음. 결과 승인·회의록·handoff 종료 갱신은 실물 단계 진행 및 학생 결과 승인 후 수행함.\n"
     }
   ]
 }
