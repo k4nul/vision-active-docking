@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-13T00:54:27+09:00",
+  "original_user_timestamp": null,
+  "operator_replies_chat": [
+    "이상없음"
+  ],
+  "reply_source": "student chat (log operator fields empty)",
+  "observation_mapping_note": "Chat observations may be aligned to the line printed above the observation prompt (the step that just finished); the fan actually runs during the step started by pressing Enter.",
+  "physical": "70% and 85% started from stop (student: 이상없음); step mapping may be shifted by one, alternating pattern unaffected",
+  "stop_gap_before_85_s": "~14",
+  "channels_3_to_15_during_steps": "NOT VERIFIED (tool logs F1-F3 only)",
+  "baseline_log": "logs/raw/f3-85-stopstart-20261213-baseline-readonly.jsonl",
+  "actual_configuration": {
+    "tool": "pca-fan-sweep",
+    "revision": "5b64bbc",
+    "wall_time": "2026-12-13T00:42:07",
+    "argv": [
+      "--channel",
+      "F3",
+      "--levels",
+      "0",
+      "70",
+      "0",
+      "85",
+      "0",
+      "--seconds",
+      "2",
+      "--ask",
+      "--enable-output"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 85,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    }
+  },
+  "open_frequency_hz": 196.88760080645162,
+  "steps": [
+    {
+      "index": 0,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_record": null
+    },
+    {
+      "index": 1,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 70
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 70.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_record": 10.52
+    },
+    {
+      "index": 2,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_record": 5.89
+    },
+    {
+      "index": 3,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 85
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 85.01
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_record": 4.69
+    },
+    {
+      "index": 4,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": "",
+      "seconds_since_previous_record": 2.92
+    }
+  ],
+  "close_outputs": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+  }
+}
