@@ -16,8 +16,8 @@ import argparse
 import time
 
 from core.actuator import ActuatorFault
-from core.three_fan import FAN_FIELDS, FAN_NAMES
-from core.protocol import ThreeFanDuty as FanDuty, THREE_OFF as OFF
+from core.control import FAN_FIELDS as FOUR_FIELDS
+from core.three_fan import FAN_FIELDS as THREE_FIELDS
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
                        load_config, raise_on_sigterm)
 
@@ -26,27 +26,33 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(p)
-    p.add_argument("--channel", choices=list(FAN_FIELDS), default="F1")
+    p.add_argument("--channel", choices=(*THREE_FIELDS, *FOUR_FIELDS))
     p.add_argument("--duty", type=int, default=50)
     p.add_argument("--enable-output", action="store_true")
     args = p.parse_args(argv)
     cfg = load_config(args)
     if cfg.bench_only:
         p.error("four-fan bench config is for pca9685_check/pca_fan_sweep only")
+    fields = FOUR_FIELDS if cfg.actuator.four_fan_bench else THREE_FIELDS
+    channel = args.channel or next(iter(fields))
+    if channel not in fields:
+        p.error(f"--channel must be one of {', '.join(fields)} for this config")
+    off = cfg.control.off
+    duty_type = type(off)
     a = cfg.actuator
     if not 1 <= args.duty <= a.max_duty:
         p.error(f"--duty must be within 1..{a.max_duty}")
     timeout = a.command_timeout_s
-    print(f"Channel {args.channel} (CH{a.channel_map[args.channel]}) at {args.duty}%, "
+    print(f"Channel {channel} (CH{a.channel_map[channel]}) at {args.duty}%, "
           f"watchdog timeout {timeout * 1000:.0f} ms")
-    if not confirm_live(args, f"pulse {args.channel} at {args.duty}% and test the watchdog"):
+    if not confirm_live(args, f"pulse {channel} at {args.duty}% and test the watchdog"):
         return 0
 
     raise_on_sigterm()
     actuator, bus = build_actuator(args, cfg)
     log = JsonlLog("actuator-watchdog-check", {"config": cfg.source, "fake": args.fake},
                    enabled=not args.no_log)
-    duty = FanDuty(**{FAN_FIELDS[args.channel]: args.duty})
+    duty = duty_type(**{fields[channel]: args.duty})
     results = []
 
     def record(name, ok, **detail):
@@ -73,8 +79,8 @@ def main(argv=None):
             time.sleep(0.05)
         out = actuator.read_outputs()
         record("enabled command reaches channel",
-               abs(out[args.channel] - args.duty) < 0.05
-               and all(v == 0 for k, v in out.items() if k != args.channel), outputs=out)
+               abs(out[channel] - args.duty) < 0.05
+               and all(v == 0 for k, v in out.items() if k != channel), outputs=out)
 
         stopped = time.monotonic()
         while not all_off() and time.monotonic() - stopped < timeout + 1.0:
@@ -88,8 +94,7 @@ def main(argv=None):
 
         actuator.enable()
         try:
-            actuator.command(FanDuty(**{FAN_FIELDS[args.channel]: a.max_duty + 1})
-                             if a.max_duty < 100 else FanDuty(f1=101))
+            actuator.command(duty_type(**{fields[channel]: a.max_duty + 1}))
             record("over-limit command faults", False)
         except (ActuatorFault, ValueError) as exc:
             record("over-limit command faults", all_off(), error=str(exc))
@@ -99,7 +104,7 @@ def main(argv=None):
         except ActuatorFault:
             record("enable refused while fault latched", all_off())
         actuator.clear_fault()
-        actuator.command(OFF)
+        actuator.command(off)
     except ActuatorFault as exc:
         results.append(False)
         print(f"CHECK STOPPED: {exc}")

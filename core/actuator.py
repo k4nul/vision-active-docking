@@ -31,7 +31,7 @@ class ActuatorConfig:
     command_timeout_s: float = 0.3
     verify_readback: bool = True
     oe_gpio: object = None
-    four_fan_bench: bool = False  # HW bench tools only; same limits as three-fan
+    four_fan_bench: bool = False  # Strict N/S/E/W PCA9685 layout
 
     def __post_init__(self):
         if set(self.channel_map) not in (set(FAN_NAMES), {"F1", "F2", "F3"}):
@@ -39,7 +39,7 @@ class ActuatorConfig:
         if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
             raise ValueError("Invalid active three-fan safety configuration")
         if self.four_fan_bench and (self.channel_map != FOUR_BENCH_MAP or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
-            raise ValueError("Invalid four-fan bench safety configuration")
+            raise ValueError("Invalid four-fan safety configuration")
         channels = list(self.channel_map.values())
         if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):
             raise ValueError("channel_map needs four distinct PCA9685 channels 0..15")

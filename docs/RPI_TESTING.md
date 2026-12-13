@@ -12,6 +12,17 @@ Run Raspberry Pi tests over the configured SSH target. From the Windows developm
 | Lab root | `/home/pi/vision-active-docking-lab` |
 | Pi checkout | `/home/pi/vision-active-docking-lab/src/vision-active-docking` |
 
+## Four-fan configuration
+
+Pass `--config config/hardware-rpi-pca9685-4fan.yaml` to the Pi hardware tools to select CH0=N, CH1=S, CH2=E, and CH3=W. To exercise the closed loop with synthetic frames and a fake PCA9685:
+
+```bash
+python3 -m tools.live_dock --config config/hardware-rpi-pca9685-4fan.yaml --source synthetic --actuator pca9685 --fake --enable-output
+python3 -m tools.actuator_watchdog_check --config config/hardware-rpi-pca9685-4fan.yaml --channel W --fake --enable-output
+```
+
+Physical testing follows the approved and preregistered hardware steps. The student runs output-enabled tests at the bench with the manual cutoff in reach.
+
 ## Establish the software baseline
 
 From Windows:

@@ -1,30 +1,24 @@
-# Handoff — 4팬(N/S/E/W) 벤치 모드 구현, HW-P0 스윕 4팬 모두 30%부터 회전
-**브랜치** `hw/four-fan-bench` (← `codex/hw-p0-three-fan`) · **근거** `4976008`(4팬 벤치 모드·사전등재) 및 이번 종료 커밋임.
-**상태** 배선 Pi → PCA9685(0x40) → MOSFET → 팬 4개, CH0=N·CH1=S·CH2=E·CH3=W(학생 결정 2026-12-13). 4팬은 벤치 도구에서만 동작하고 폐루프(`live_dock`)는 아직 3팬 코드이며 4팬 config를 거부함.
-**갱신 시각** 2026-12-13 12:33 +0900 (`date` 실측).
+# Handoff — 4팬 폐루프 가상 검증 완료
+**브랜치** `hw/four-fan-bench` · **갱신 시각** 2026-12-13 12:48 +0900 (실측).
+**근거** 가상 검증 사전등재 `22eef7f`, `logs/experiments/four-fan-closed-loop-virtual.md`, 이번 세션 회의록.
 
 ## 확인한 내용
-- F1 재결선 후 3팬 설정 스윕(11:26) readback 정상, 학생 구두 확인으로 회전함.
-- 4팬 스윕(12:25, n=1): N/S/E/W 모두 readback 오차 ≤ 0.01, fault·WD 없음, 종료 시 OFF, 학생 관찰 30%부터 회전.
-- 사용법: `python3 -m tools.pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel N|S|E|W|ALL` 또는 `--combo N=40,W=40`. 실출력은 `--enable-output` + 학생이 ENABLE 입력.
-- 이번 세션은 course_harness를 쓰지 않았고 런 등록이 없음(회의록에 명시).
+- `config/hardware-rpi-pca9685-4fan.yaml`을 선택하면 N/S/E/W 벡터 제어, live_dock, watchdog 경로를 사용함. CH0=N·CH1=S·CH2=E·CH3=W, 최대 85%, timeout 300 ms, readback ON임.
+- 합성 영상과 가상 PCA에서 기존 3팬과 4팬 각 n=1, 기록 45 프레임 중 비영 적용 36회씩, 두 로그 PASS, 종료 OFF 확인함. 가상 watchdog 252.9 ms, 전체 pytest 106 passed임.
+- 후보 PUSH 방향과 실제 풍향의 일치, 기동·유지 Duty, 실물 watchdog과 폐루프 성능은 미검증임. 이전 실물 HW-P0 탐색 n=1에서는 4팬 모두 30%에서 회전 관찰함.
+- 노트북의 기존 카메라 세션 JSON 편집을 보존함. 원격 push는 노트북의 별도 worktree를 사용함.
 
 ## 다음 작업 시퀀스
-1. (완료) 학생 회의록 검토 APPROVE 2026-12-13T12:36:44+09:00 기록됨.
-2. 2단계 계획 보고·승인: 폐루프 제어 4팬 전환(`core/three_fan.py` 벡터 분배→N/S/E/W, `control`/`runtime`/`live_dock`, `fan_geometry`, `actuator_watchdog_check`, 문서 AGENTS.md §0 포함)을 course_harness 사전등재로 진행함.
-3. 4팬 기동 최저 Duty를 정지 분리 격자(0 10 0 20 0 30 0)로 사전등재 후 학생이 실행함(관찰은 observation 칸에 기록).
-4. 이어서 유지 Duty, 실물 Watchdog, 조합 시험을 별도 승인 후 진행함.
-5. 카메라 camera_check 재시험(시작 구간 제외 기준 사전 지정)은 이전 handoff 항목으로 유지함.
+1. 4팬 기동 최저 Duty 계획 승인 후 정지 분리 격자 0 10 0 20 0 30 0을 course_harness로 사전등재·commit·push하고 ready를 확인함. 학생이 현장에서 실행하고 observation에 기록함.
+2. 결과 승인 후 유지 Duty 계획을 별도 승인받고 진행함.
+3. 실물 watchdog 계획을 별도 승인받고 진행함.
+4. 조합 시험 계획을 별도 승인받고 진행함.
+5. camera_check 재시험의 시작 구간 제외 기준을 사전 지정하고 기존 미결을 처리함.
 
 ## 확정 (재론 불요)
-- 학생 결정: 4팬 N/S/E/W 복귀, 채널 매핑 CH0=N, CH1=S, CH2=E, CH3=W.
-- 4팬 HW-P0 스윕 결과 승인(학생 "ㅇㅇ", 2026-12-13 12:33 이전, 정확한 시각 미확보).
+- 학생 결정(2026-12-13): 4팬 복귀 및 CH0=N·CH1=S·CH2=E·CH3=W.
+- 학생 승인(2026-12-13 12:46:15 KST, Harness): 4팬 폐루프 가상 검증 결과.
 
 ## 미결 (결정할 사람)
-- 학생: `hw/four-fan-bench`를 `codex/hw-p0-three-fan`에 병합할지, 3팬 config/코드 유지 여부.
-- 학생: AI trailer 사용 여부, Pi 저장소 로컬 git identity(k4nul noreply) 설정 확인.
-- 학생: camera_check 간격 판정 개선, 이전 세션 1512/1725 처리.
-
-## 환경과 근거
-- Pi 접속 `ssh pi@10.42.0.128`(노트북 공유 링크), 실출력은 `ssh -t`.
-- 근거: `logs/raw/four-fan-bench-20261213-*.jsonl`, 회의록 `docs/meeting-notes/2026-12-13-1122-four-fan-bench.md`.
+- 학생: 브랜치 병합, 3팬 코드·설정 유지, Assisted-by 사용 여부.
+- 학생: camera_check 간격 판정 개선 및 이전 세션 1512/1725 처리.

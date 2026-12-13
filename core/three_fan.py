@@ -1,11 +1,14 @@
-"""Three inward PUSH vectors, nonnegative allocation and empirical force curves.
+"""Inward PUSH vectors, nonnegative allocation and empirical force curves.
 
 Angles are camera-space movement directions (+x right, +y down), not mounting
 azimuths. Candidate linear response is a model, not measured physics.
 """
 from dataclasses import dataclass, field
 from math import atan2, cos, sin, radians, hypot, isfinite, degrees
-from core.protocol import ThreeFanDuty, THREE_OFF
+from itertools import combinations
+from typing import ClassVar
+
+from core.protocol import FanDuty, OFF, ThreeFanDuty, THREE_OFF
 
 FAN_NAMES = ("F1", "F2", "F3")
 FAN_FIELDS = dict(zip(FAN_NAMES, ("f1", "f2", "f3")))
@@ -71,7 +74,7 @@ def default_geometry():
 
 
 @dataclass(frozen=True)
-class ThreeFanControlConfig:
+class VectorControlConfig:
     width: int = 320
     height: int = 240
     dead_x: float = 15.0
@@ -84,13 +87,15 @@ class ThreeFanControlConfig:
     fine_limit: int = 55
     fine_norm: float = 0.20
     max_duty: int = 85
-    geometry: tuple = field(default_factory=default_geometry)
+    geometry: tuple = ()
+    off: ClassVar[FanDuty | ThreeFanDuty]
 
     def __post_init__(self):
-        if len(self.geometry) != 3 or any(not isinstance(g,FanGeometry) for g in self.geometry):
-            raise ValueError("Exactly three fan geometries required")
+        if len(self.geometry) != len(self.off.values()) or any(
+                not isinstance(g, FanGeometry) for g in self.geometry):
+            raise ValueError("Geometry must match the fan command layout")
         angles = sorted(g.direction_deg % 360 for g in self.geometry)
-        gaps = [angles[1]-angles[0],angles[2]-angles[1],angles[0]+360-angles[2]]
+        gaps = [b - a for a, b in zip(angles, angles[1:] + [angles[0] + 360])]
         if min(gaps) < 1e-6 or max(gaps) >= 180-1e-6:
             raise ValueError("Fan directions must positively span 360 degrees")
         if self.width <= 0 or self.height <= 0 or not all(isfinite(v) for v in (self.dead_x,self.dead_y,self.near_norm,self.far_norm,self.fine_norm)):
@@ -108,8 +113,19 @@ class ThreeFanControlConfig:
 
 
 @dataclass(frozen=True)
+class ThreeFanControlConfig(VectorControlConfig):
+    geometry: tuple = field(default_factory=default_geometry)
+    off: ClassVar[ThreeFanDuty] = THREE_OFF
+
+
+@dataclass(frozen=True)
+class FourFanControlConfig(VectorControlConfig):
+    off: ClassVar[FanDuty] = OFF
+
+
+@dataclass(frozen=True)
 class Allocation:
-    fans: ThreeFanDuty
+    fans: FanDuty | ThreeFanDuty
     continuous: tuple
     scale: float
     reason: str = ""
@@ -134,10 +150,10 @@ def allocate(x,y,cfg,limit=None):
     if type(cap) is not int or not 0 <= cap <= cfg.max_duty:
         raise ValueError("Invalid output cap")
     if hypot(x,y) < 1e-10 or cap == 0:
-        return Allocation(THREE_OFF,(0.,0.,0.),1.,"zero")
+        return Allocation(cfg.off, (0.,) * len(cfg.geometry), 1., "zero")
     vs = [g.vector for g in cfg.geometry]
     candidates = []
-    for i,j in ((0,1),(0,2),(1,2)):
+    for i, j in combinations(range(len(vs)), 2):
         a,b=vs[i],vs[j]
         det=a[0]*b[1]-a[1]*b[0]
         if abs(det)<1e-12:
@@ -147,7 +163,7 @@ def allocate(x,y,cfg,limit=None):
         tol=1e-9*max(1.,hypot(x,y))
         if min(u,v)<-tol:
             continue
-        weights=[0.,0.,0.]
+        weights = [0.] * len(vs)
         weights[i],weights[j]=max(0.,u),max(0.,v)
         scale=min([1.]+[g.force(cap)/w for g,w in zip(cfg.geometry,weights) if w>1e-10])
         continuous=tuple(g.inverse(w*scale) if w>1e-10 else 0. for g,w in zip(cfg.geometry,weights))
@@ -159,21 +175,21 @@ def allocate(x,y,cfg,limit=None):
     # No measured rotor state: conservatively require start AND hold minima.
     for d,g in zip(duties,cfg.geometry):
         if d and d < max(g.start_duty_percent or 0,g.hold_duty_percent or 0):
-            return Allocation(THREE_OFF,continuous,scale,"below measured minimum; inhibited")
+            return Allocation(cfg.off,continuous,scale,"below measured minimum; inhibited")
     if not any(duties):
-        return Allocation(THREE_OFF,continuous,scale,"quantized to zero")
+        return Allocation(cfg.off,continuous,scale,"quantized to zero")
     if angle_error((x,y),reconstruct(cfg.geometry,duties))>3.0:
-        return Allocation(THREE_OFF,continuous,scale,"direction not realizable within 3 degrees")
-    return Allocation(ThreeFanDuty(*duties),continuous,scale,"saturated" if scale<1 else "")
+        return Allocation(cfg.off,continuous,scale,"direction not realizable within 3 degrees")
+    return Allocation(type(cfg.off)(*duties),continuous,scale,"saturated" if scale<1 else "")
 
 
-def compute_three(px,py,tx,ty,cfg,fine=False):
+def compute_vector(px,py,tx,ty,cfg,fine=False):
     from core.control import ControlResult
     if not all(isfinite(v) for v in (px,py,tx,ty)) or not (0<=px<cfg.width and 0<=tx<cfg.width and 0<=py<cfg.height and 0<=ty<cfg.height):
         raise ValueError("Invalid coordinates")
     ex,ey=tx-px,ty-py
     if abs(ex)<=cfg.dead_x and abs(ey)<=cfg.dead_y:
-        return ControlResult("OFF",0,THREE_OFF,ex,ey)
+        return ControlResult("OFF",0,cfg.off,ex,ey)
     m=max(abs(ex)/cfg.width,abs(ey)/cfg.height)
     strength=cfg.near_duty if m<cfg.near_norm else cfg.mid_duty if m<cfg.far_norm else cfg.far_duty
     limit=min(cfg.max_duty,cfg.fine_limit) if fine or m<cfg.fine_norm else cfg.max_duty
@@ -181,3 +197,6 @@ def compute_three(px,py,tx,ty,cfg,fine=False):
     norm=hypot(ex,ey)
     a=allocate(strength*ex/norm,strength*ey/norm,cfg,limit)
     return ControlResult("VECTOR" if any(a.fans.values()) else "OFF",max(a.fans.values()),a.fans,ex,ey,a.reason)
+
+
+compute_three = compute_vector

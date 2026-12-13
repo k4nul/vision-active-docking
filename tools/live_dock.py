@@ -18,10 +18,10 @@ import time
 
 from core.actuator import ActuatorFault
 from core.camera import open_source
+from core.control import FAN_FIELDS as FOUR_FIELDS
 from core.decision import DecisionEngine, Mode
-from core.protocol import THREE_OFF as OFF
-from core.three_fan import FAN_NAMES
 from core.runtime import DockingController
+from core.three_fan import FAN_NAMES as THREE_NAMES
 from core.vision import VisionPipeline
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
                        load_config, raise_on_sigterm)
@@ -61,6 +61,7 @@ def main(argv=None):
                             verify_seconds=v.verify_s)
     controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
                                    cfg.camera.frame_stale_s, engine, args.force_target)
+    names = tuple(FOUR_FIELDS) if cfg.actuator.four_fan_bench else THREE_NAMES
     pipeline = VisionPipeline(v, use_markers=not args.no_markers)
 
     live = False
@@ -97,13 +98,13 @@ def main(argv=None):
             result = pipeline.process(frame, t)
             if result is None:
                 if actuator:
-                    actuator.command(OFF)
+                    actuator.command(controller.off)
                 if pipeline.detector.ready and not args.quiet:
                     print(f"background learned from {v.background_frames} frames")
                 continue
             now = time.monotonic()
             step = controller.step(result.observation, t, now)
-            applied = actuator.command(step.fans) if actuator else OFF
+            applied = actuator.command(step.fans) if actuator else controller.off
             mode = step.decision.mode
             modes[mode.value] += 1
             latencies.append(now - t)
@@ -119,8 +120,8 @@ def main(argv=None):
                 "evaluable": obs.marker_roi_evaluable, "ambiguous": obs.association_ambiguous,
                 "stable": obs.tracking_stable, "sharpness": round(result.sharpness, 1),
                 "mode": mode.value, "reason": step.decision.reason, "push": step.push,
-                "target": step.target, "command": dict(zip(FAN_NAMES, step.fans.values())),
-                "applied": dict(zip(FAN_NAMES, applied.values())), "note": step.note,
+                "target": step.target, "command": dict(zip(names, step.fans.values())),
+                "applied": dict(zip(names, applied.values())), "note": step.note,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

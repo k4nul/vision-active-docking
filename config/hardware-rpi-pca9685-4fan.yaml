@@ -1,13 +1,12 @@
-# Raspberry Pi 3 + PCA9685 FOUR-FAN BENCH configuration (N/S/E/W).
-# Bench tools only (pca9685_check, pca_fan_sweep): live_dock refuses it, because the
-# closed-loop controller is still three-fan. Wiring decided by student 2026-12-13:
+# Raspberry Pi 3 + PCA9685 four-fan configuration (N/S/E/W).
+# Wiring decided by student 2026-12-13:
 # CH0=N, CH1=S, CH2=E, CH3=W.
 # Loaded by core.hw_config for the HW-P0..HW-P5 tools (tools.pca9685_check,
 # tools.pca_fan_sweep, tools.actuator_watchdog_check, tools.camera_check,
 # tools.live_dock). Every value is a CANDIDATE until a hardware gate measures it.
 # Do not power fans based only on these settings. Keep the manual fan cutoff in reach.
 version: "hardware-draft-0.3"
-runtime_status: bench_tools_unverified
+runtime_status: closed_loop_unverified
 controller: raspberry_pi_3
 camera:
   module: camera_module_3_af
@@ -62,6 +61,13 @@ control:
   thresholds_normalized: [0.12, 0.25]
   candidate_duty: [50, 65, 85]
   fine_limit: 55
+# Candidate inward PUSH angles in camera coordinates (+x right, +y down).
+# Start/hold duty, force response and direction require physical measurement.
+fan_geometry:
+  N: {direction_deg: 90}
+  S: {direction_deg: 270}
+  E: {direction_deg: 180}
+  W: {direction_deg: 0}
 mechanical:
   board_length_mm: 500
   board_width_mm: 50

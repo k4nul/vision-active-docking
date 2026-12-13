@@ -91,11 +91,11 @@ def test_live_dock_synthetic_with_fake_actuator():
 FOUR = "config/hardware-rpi-pca9685-4fan.yaml"
 
 
-def test_four_fan_bench_config_loads_with_three_fan_limits():
+def test_four_fan_closed_loop_config_loads_with_three_fan_limits():
     from core import hw_config
     cfg = hw_config.load(FOUR)
     a = cfg.actuator
-    assert cfg.bench_only and a.four_fan_bench
+    assert not cfg.bench_only and a.four_fan_bench
     assert a.channel_map == {"N": 0, "S": 1, "E": 2, "W": 3}
     assert a.max_duty == 85 and a.command_timeout_s == 0.3 and a.verify_readback
     assert not hw_config.load().bench_only
@@ -123,12 +123,24 @@ def test_four_fan_sweep_preview_and_fake_live(capsys):
         pca_fan_sweep.main(["--channel", "N", "--no-log"])
 
 
-def test_four_fan_bench_refused_by_closed_loop_tools():
+def test_four_fan_without_geometry_remains_bench_only(tmp_path):
     from tools import live_dock
+    bench = tmp_path / "bench.yaml"
+    from pathlib import Path
+    source = Path(FOUR).read_text(encoding="utf-8")
+    start = source.index("fan_geometry:")
+    end = source.index("mechanical:", start)
+    bench.write_text(source[:start] + source[end:], encoding="utf-8")
     with pytest.raises(SystemExit):
-        live_dock.main(["--config", FOUR, "--seconds", "0.1"])
+        live_dock.main(["--config", str(bench), "--fake"])
     with pytest.raises(SystemExit):
-        actuator_watchdog_check.main(["--config", FOUR, "--fake"])
+        actuator_watchdog_check.main(["--config", str(bench), "--fake"])
+
+
+def test_four_fan_watchdog_check_fake():
+    assert actuator_watchdog_check.main([
+        "--config", FOUR, "--channel", "W", "--fake", "--enable-output", "--no-log",
+    ]) == 0
 
 
 def test_four_fan_bench_actuator_checks_unused_channels():

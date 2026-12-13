@@ -118,3 +118,37 @@ def test_three_fan_configuration_rejects_max_duty_above_85(max_duty):
 def test_three_fan_configuration_accepts_max_duty_85():
     cfg = ActuatorConfig(channel_map={"F1": 0, "F2": 1, "F3": 2}, max_duty=85)
     assert cfg.max_duty == 85
+
+
+def test_four_fan_vector_routes_and_stale_outputs():
+    from core.hw_config import load
+
+    cfg = load("config/hardware-rpi-pca9685-4fan.yaml")
+    bus = FakePCA9685Bus()
+    clock = [0.]
+    actuator = FanActuator(PCA9685(bus), cfg.actuator, clock=lambda: clock[0])
+    directions = {
+        (0, 1): {0}, (0, -1): {1}, (-1, 0): {2}, (1, 0): {3},
+        (-1, 1): {0, 2}, (1, 1): {0, 3},
+        (-1, -1): {1, 2}, (1, -1): {1, 3},
+    }
+    with actuator:
+        actuator.enable()
+        for (x, y), channels in directions.items():
+            target = (120 * x, 120 * y)
+            result = allocate(*target, cfg.control)
+            assert angle_error(target, reconstruct(cfg.control.geometry, result.fans.values())) <= 3
+            actuator.command(result.fans)
+            assert {ch for ch in range(16) if bus.channel_duty(ch)} == channels
+            assert max(result.fans.values()) <= 85
+
+        controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target)
+        observation = Observation(1, 1, 60, 60, True, True)
+        for i in range(3):
+            step = controller.step(observation, i * .05, i * .05)
+        assert step.decision.mode == Mode.ACCEPT
+        assert any(actuator.command(step.fans).values())
+        stale = controller.step(observation, .1, .4)
+        assert stale.decision.mode == Mode.FAIL_SAFE
+        actuator.command(stale.fans)
+        assert not any(bus.channel_duty(ch) for ch in range(16))

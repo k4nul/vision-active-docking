@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from math import isfinite
 
 from core.protocol import FanDuty, OFF, ThreeFanDuty
-from core.three_fan import ThreeFanControlConfig, compute_three
+from core.three_fan import VectorControlConfig, compute_vector
 
 FAN_FIELDS = {"N": "north", "S": "south", "E": "east", "W": "west"}
 PUSHES = ("PUSH_RIGHT", "PUSH_LEFT", "PUSH_DOWN", "PUSH_UP")
@@ -47,8 +47,8 @@ class ControlResult:
 
 def compute_fans(px, py, tx, ty, cfg=None, fine=False):
     cfg = cfg or ControlConfig()
-    if isinstance(cfg, ThreeFanControlConfig):
-        return compute_three(px, py, tx, ty, cfg, fine)
+    if isinstance(cfg, VectorControlConfig):
+        return compute_vector(px, py, tx, ty, cfg, fine)
     if cfg.width <= 0 or cfg.height <= 0 or not all(
         isfinite(v) for v in (px, py, tx, ty)
     ):

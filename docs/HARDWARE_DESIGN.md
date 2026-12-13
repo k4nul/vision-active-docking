@@ -1,6 +1,10 @@
-# Hardware design — three-fan Raspberry Pi 3 + PCA9685 target
+# Hardware design — Raspberry Pi 3 + PCA9685
 
-## Current design change — 2026-12-12 (student-directed, physical verification pending)
+## Four-fan target — 2026-12-13
+
+The student selected four DC fans on the Pi 3 → PCA9685 → MOSFET path, with CH0=N, CH1=S, CH2=E, and CH3=W. Load `config/hardware-rpi-pca9685-4fan.yaml` for this layout. Its vector allocator uses candidate PUSH directions in camera coordinates (+x right, +y down). The directions, force response, and start and hold duties require physical measurement. The virtual verification and its limits are recorded in [the experiment log](../logs/experiments/four-fan-closed-loop-virtual.md).
+
+## Previous three-fan target — 2026-12-12 (historical record)
 
 **The following target supersedes the four-fan wiring and count in the historical design below. Do not use the historical four-fan/low-side wiring to connect DFR0457 modules.** The existing runtime/configuration still implements the four-fan reference and is not approved for live closed-loop operation on the new geometry.
 

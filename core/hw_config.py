@@ -8,7 +8,8 @@ from pathlib import Path
 from math import isfinite
 
 from core.actuator import ActuatorConfig, FOUR_BENCH_MAP
-from core.three_fan import ThreeFanControlConfig, FanGeometry, FAN_NAMES, default_geometry
+from core.three_fan import (FourFanControlConfig, ThreeFanControlConfig,
+                            FanGeometry, FAN_NAMES, default_geometry)
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "hardware-rpi-pca9685.yaml"
 
@@ -45,7 +46,7 @@ class TargetConfig:
     camera: CameraConfig = field(default_factory=CameraConfig)
     actuator: ActuatorConfig = field(default_factory=lambda: ActuatorConfig(channel_map={"F1":0,"F2":1,"F3":2}))
     vision: VisionConfig = field(default_factory=VisionConfig)
-    control: ThreeFanControlConfig = field(default_factory=ThreeFanControlConfig)
+    control: ThreeFanControlConfig | FourFanControlConfig | None = field(default_factory=ThreeFanControlConfig)
     accept_target: tuple = (160, 120)
     reject_target: tuple = (290, 120)
     source: str = "built-in defaults"
@@ -60,8 +61,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     ctl = data.get("control", {})
     four = act.get("fan_count", 3) == 4
     if four:
-        if pwm.get("unused_channels", []) != [] or data.get("fan_geometry") is not None:
-            raise ValueError("Four-fan bench config: no unused fan channels and no fan_geometry")
+        if pwm.get("unused_channels", []) != []:
+            raise ValueError("Four-fan config requires CH0–CH3 mapped to fans")
     elif act.get("fan_count", 3) != 3 or pwm.get("unused_channels",[3]) != [3]:
         raise ValueError("Active configuration requires three fans and CH3 unused")
     camera = CameraConfig(
@@ -107,14 +108,17 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     if not four and actuator.channel_map != {"F1":0,"F2":1,"F3":2}:
         raise ValueError("Legacy channel mapping forbidden in active configuration")
     raw = data.get("fan_geometry")
-    if raw is not None and set(raw) != set(FAN_NAMES):
+    bench_only = four and raw is None
+    names = tuple(FOUR_BENCH_MAP) if four else FAN_NAMES
+    if raw is not None and (not isinstance(raw, dict) or set(raw) != set(names)):
         raise ValueError("Missing or unknown fan geometry")
     geometry = default_geometry() if raw is None else tuple(
         FanGeometry(float(raw[name]["direction_deg"]), float(raw[name].get("force_coefficient",1)),
                     raw[name].get("start_duty_percent"),raw[name].get("hold_duty_percent"),
                     tuple(tuple(p) for p in raw[name]["calibration_curve"]) if raw[name].get("calibration_curve") is not None else None)
-        for name in FAN_NAMES)
-    control = ThreeFanControlConfig(
+        for name in names)
+    control_type = FourFanControlConfig if four else ThreeFanControlConfig
+    control = None if bench_only else control_type(
         width=camera.width, height=camera.height,
         dead_x=float(dead[0]), dead_y=float(dead[1]),
         near_norm=float(thresholds[0]), far_norm=float(thresholds[1]),
@@ -128,7 +132,7 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
             raise ValueError("Invalid target coordinates")
     return TargetConfig(camera=camera,actuator=actuator,vision=vision,control=control,
                         accept_target=accept,reject_target=reject,source=source,
-                        bench_only=four)
+                        bench_only=bench_only)
 
 
 def load(path=None, warn=print) -> TargetConfig:

@@ -6,11 +6,11 @@ yields OFF. The caller sends the returned FanDuty to an actuator (or none).
 from dataclasses import dataclass
 from typing import Optional
 from math import isfinite
-from core.three_fan import ThreeFanControlConfig
+from core.three_fan import VectorControlConfig
 
 from core.control import ControlConfig, compute_fans
 from core.decision import Decision, DecisionEngine, Mode, Observation
-from core.protocol import FanDuty, OFF, ThreeFanDuty, THREE_OFF
+from core.protocol import FanDuty, OFF, ThreeFanDuty
 
 
 @dataclass(frozen=True)
@@ -24,12 +24,12 @@ class StepResult:
 
 
 class DockingController:
-    def __init__(self, control: ControlConfig, accept_target, reject_target,
+    def __init__(self, control: ControlConfig | VectorControlConfig, accept_target, reject_target,
                  frame_stale_s=0.2, engine: DecisionEngine = None, force_target=None):
         if force_target not in (None, "ACCEPT"):
             raise ValueError("force_target may only be ACCEPT (supervised P7 baseline)")
         self.control = control
-        self.off = THREE_OFF if isinstance(control, ThreeFanControlConfig) else OFF
+        self.off = control.off if isinstance(control, VectorControlConfig) else OFF
         self.targets = {"ACCEPT": tuple(accept_target), "REJECT": tuple(reject_target)}
         self.frame_stale_s = frame_stale_s
         self.engine = engine or DecisionEngine()
@@ -43,7 +43,7 @@ class DockingController:
              healthy=True) -> StepResult:
         age = now - frame_time
         stale = not isfinite(age) or age > self.frame_stale_s or age < -0.05
-        if isinstance(self.control, ThreeFanControlConfig) and obs.object_count > 0:
+        if isinstance(self.control, VectorControlConfig) and obs.object_count > 0:
             healthy = healthy and obs.x is not None and obs.y is not None and all(isfinite(v) for v in (obs.x, obs.y)) and 0 <= obs.x < self.control.width and 0 <= obs.y < self.control.height
         decision = self.engine.update(obs, now, healthy=healthy and not stale)
         if stale and decision.mode == Mode.FAIL_SAFE:
