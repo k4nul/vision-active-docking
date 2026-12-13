@@ -13,5 +13,79 @@
     "stage": "scout",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "hw-ne-132512",
+      "condition": "N+E 20% 단독 조합",
+      "log": "logs/raw/20261213-132512-four-fan-combo-ne.jsonl",
+      "sha256": "61679c30bbe12b400ea1c9c3dfd77c9d3b1ba541b5a7e9fa6a909ab15662b4e2",
+      "rate": 20.0,
+      "applied": "4팬 설정, N+E 대상 각각 20%, 비대상 0%, 뒤따르는 전 채널 0%. 2초/단계, 20 Hz 갱신, 실제 PWM 196.88760080645162 Hz, readback ON, --ask. 채팅 관찰 별도 기록.\n",
+      "registration": "edae130e85b52f70fb986c1828ad35f6f5b0b8ab",
+      "at": "2026-12-13T13:26:23+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 80,
+        "steps": 2,
+        "max_gap_s": 0.050201512000057846,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-sw-132548",
+      "condition": "S+W 20% 단독 조합",
+      "log": "logs/raw/20261213-132548-four-fan-combo-sw.jsonl",
+      "sha256": "f9fd6c6d9ce39dde7a515e09eaf5dafe5dde3b8f83fba81f07c1b7e1a9dd655d",
+      "rate": 20.0,
+      "applied": "4팬 설정, S+W 대상 각각 20%, 비대상 0%, 뒤따르는 전 채널 0%. 2초/단계, 20 Hz 갱신, 실제 PWM 196.88760080645162 Hz, readback ON, --ask. 채팅 관찰 별도 기록.\n",
+      "registration": "edae130e85b52f70fb986c1828ad35f6f5b0b8ab",
+      "at": "2026-12-13T13:26:24+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 80,
+        "steps": 2,
+        "max_gap_s": 0.0502043239998784,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-nw-132745",
+      "condition": "N+W 20% 단독 조합",
+      "log": "logs/raw/20261213-132745-four-fan-combo-nw.jsonl",
+      "sha256": "3886a6902cafffa525822a548b2de10be2d59d3cb1c6818044f966d3691f14be",
+      "rate": 20.0,
+      "applied": "4팬 설정, N+W 대상 각각 20%, 비대상 0%, 뒤따르는 전 채널 0%. 2초/단계, 20 Hz 갱신, 실제 PWM 196.88760080645162 Hz, readback ON, --ask. 회전과 정지 관찰은 학생 채팅에 보존함.\n",
+      "registration": "edae130e85b52f70fb986c1828ad35f6f5b0b8ab",
+      "at": "2026-12-13T13:28:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 80,
+        "steps": 2,
+        "max_gap_s": 0.05028723900022669,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-se-132804",
+      "condition": "S+E 20% 단독 조합",
+      "log": "logs/raw/20261213-132804-four-fan-combo-se.jsonl",
+      "sha256": "2d60da2ff28e20162bb8a834b1b4e3551cbd893709bc3b149843675e3a3ec58b",
+      "rate": 20.0,
+      "applied": "4팬 설정, S+E 대상 각각 20%, 비대상 0%, 뒤따르는 전 채널 0%. 2초/단계, 20 Hz 갱신, 실제 PWM 196.88760080645162 Hz, readback ON, --ask. 회전과 정지 관찰은 학생 채팅에 보존함.\n",
+      "registration": "edae130e85b52f70fb986c1828ad35f6f5b0b8ab",
+      "at": "2026-12-13T13:28:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 80,
+        "steps": 2,
+        "max_gap_s": 0.05010609599958116,
+        "tick_checked": true
+      }
+    }
+  ],
+  "conclusion": "인접 팬 조합 탐색, 조합별 n=1. 대상 두 채널 각각 20% 2초 뒤 전 채널 0% 2초, 명령 20 Hz, 실제 PWM 196.89 Hz.\n\n| 조합 | 두 대상 읽기값 | 비대상 읽기값 | 동시 회전 | OFF 뒤 물리 정지 | 로그 |\n|---|---|---:|---|---|---|\n| N+E | 20.00%씩 | 0% | 확인 | 확인 | PASS |\n| N+W | 20.00%씩 | 0% | 확인 | 확인 | PASS |\n| S+E | 20.00%씩 | 0% | 확인 | 확인 | PASS |\n| S+W | 20.00%씩 | 0% | 확인 | 확인 | PASS |\n\n조합별 2단계·80 tick, 전체 최대 단계 내 간격 50.29 ms. 읽기값 최대 오차 0.00%p(로그 정밀도 0.01%p), fault·Watchdog 만료 없음, 종료 출력 전부 OFF. 회전·정지는 학생 채팅에 근거함. observation 입력은 공란 또는 터미널 제어문자였고 원본에 보존함. 네 조합 모두 사전등재 기준 PASS. 실물 풍향과 폐루프 성능은 미측정임.\n"
 }
