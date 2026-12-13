@@ -16,6 +16,10 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| baseline-141458 | 학생 지정 기준 제외 런 보존 | logs/raw/20261213-141458-physical-push-baseline-first.jsonl | IMX708 320×240, 목표 20 FPS, 4팬 설정, actuator none, 30초. 첫 실행은 학생이 시작 안내를 놓쳤다고 보고하여 기준에서 제외함.\n | PASS |
+| baseline-141550 | 전 채널 OFF 기준 낙하 후보 | logs/raw/20261213-141550-physical-push-baseline-second.jsonl | IMX708 320×240, 목표 20 FPS, 4팬 설정, actuator none, 30초. 학생이 두 번째 실행을 기준 후보로 지정함. 추적 시작부터 복수 blob이 있으며 로그만으로 실제 낙하 구간의 동일 물체를 식별할 수 없음.\n | PASS |
+| baseline-141906 | 전 채널 OFF 기준 낙하 재시도 | logs/raw/20261213-141906-physical-push-baseline-retry.jsonl | IMX708 320×240, 목표 20 FPS, 4팬 설정, actuator none, 30초. 학생이 약 10초 시점 낙하 보고함. 구동 코드·설정이 커밋과 같음을 후속 확인함.\n | PASS |
+| baseline-142913 | 전 채널 OFF 기준 낙하 재시도 (20초 낙하) | logs/raw/20261213-142913-physical-push-baseline-retry.jsonl | IMX708 320×240, 20 Hz, 4팬 설정과 actuator none, 30초. 학생이 약 20초에 낙하했다고 보고함. 구동 코드와 설정은 커밋과 일치함을 사후 확인함.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
