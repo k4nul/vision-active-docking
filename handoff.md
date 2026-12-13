@@ -10,7 +10,7 @@
 - 이번 세션은 course_harness를 쓰지 않았고 런 등록이 없음(회의록에 명시).
 
 ## 다음 작업 시퀀스
-1. 학생이 회의록을 검토하고 review 기록 후 commit/push함.
+1. (완료) 학생 회의록 검토 APPROVE 2026-12-13T12:36:44+09:00 기록됨.
 2. 2단계 계획 보고·승인: 폐루프 제어 4팬 전환(`core/three_fan.py` 벡터 분배→N/S/E/W, `control`/`runtime`/`live_dock`, `fan_geometry`, `actuator_watchdog_check`, 문서 AGENTS.md §0 포함)을 course_harness 사전등재로 진행함.
 3. 4팬 기동 최저 Duty를 정지 분리 격자(0 10 0 20 0 30 0)로 사전등재 후 학생이 실행함(관찰은 observation 칸에 기록).
 4. 이어서 유지 Duty, 실물 Watchdog, 조합 시험을 별도 승인 후 진행함.
