@@ -21,6 +21,7 @@
 | run-3 | fan-off-no-drop-invalid | logs/raw/20261213-164051-visibility-run-3.jsonl | camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 측정 무효: 시작 시 물체가 카메라 위에 있고 약 111프레임까지 근접 물체로 가려진 뒤 빈 화면이며 낙하 장면 없음(PNG 육안).\n | PASS |
 | run-4 | fan-off-drop | logs/raw/20261213-164406-visibility-run-4.jsonl | camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 낙하 1회 포함: 손 분리 40(38~39 접촉, 육안 ±1), 마커 마지막 검출 40, 상자 화면 이탈 45(44 가장자리), 캐노피 이탈 51. 물체가 화면 좌하단 쪽으로 벗어남.\n | PASS |
 | run-5 | fan-off-no-drop-invalid | logs/raw/20261213-164439-visibility-run-5.jsonl | camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 19.0 Hz, 286프레임, 211→212 사이 0.824초 공백으로 check_log VOID. 1프레임에 물체가 카메라 위에 있고 이후 흐린 빈 화면으로 낙하 장면 없음(PNG 육안).\n | VOID |
+| run-6 | fan-off-drop | logs/raw/20261213-164733-visibility-run-6.jsonl | camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 낙하 1회 포함: 손가락이 캐노피 가장자리에 72~77 보여 손 분리 육안 판단 불확실, 상자 확대 시작 기준으로 72 채택(불확실 72~77). 마커 마지막 검출 71, 상자 화면 이탈 76(75 가장자리), 이후 캐노피가 렌즈를 덮음(착지 카메라 위).\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

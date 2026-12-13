@@ -116,6 +116,26 @@
         "max_gap_s": 0.8243099999999686,
         "tick_checked": true
       }
+    },
+    {
+      "id": "run-6",
+      "condition": "fan-off-drop",
+      "log": "logs/raw/20261213-164733-visibility-run-6.jsonl",
+      "sha256": "474ae4a125928d4af472ad2444fe83a3f619d095164e23f5d195f2339dd59d78",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 낙하 1회 포함: 손가락이 캐노피 가장자리에 72~77 보여 손 분리 육안 판단 불확실, 상자 확대 시작 기준으로 72 채택(불확실 72~77). 마커 마지막 검출 71, 상자 화면 이탈 76(75 가장자리), 이후 캐노피가 렌즈를 덮음(착지 카메라 위).\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:49:23+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 301,
+        "expected": 300.953,
+        "duration_s": 14.997660000000906,
+        "mean_rate_hz": 20.00312048679473,
+        "max_gap_s": 0.05486000000018976,
+        "tick_checked": true
+      }
     }
   ]
 }
