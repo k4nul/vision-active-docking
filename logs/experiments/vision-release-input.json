@@ -133,6 +133,66 @@
         "max_gap_s": 0.055899999999383,
         "tick_checked": true
       }
+    },
+    {
+      "id": "scout-7",
+      "condition": "live-fan-off-enter",
+      "log": "logs/raw/20261213-163200-release-scout-7.jsonl",
+      "sha256": "05e9bb7e62c5381b274a8c7d536ac545cdf197e7191c0a2e9845c319cc4449fa",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생이 놓을 때 Enter를 누르도록 안내함. Enter 입력은 수신되었으나 모두 잠금 해제(LOST) 뒤에 도착해 ignored로 기록됨.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:35:14+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.752,
+        "duration_s": 29.98761999999988,
+        "mean_rate_hz": 20.008256740615042,
+        "max_gap_s": 0.054190000000744476,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-8",
+      "condition": "live-fan-off-enter",
+      "log": "logs/raw/20261213-163244-release-scout-8.jsonl",
+      "sha256": "3dd8ce1835851cdd95c6d9923d11ad1c6abd3944628d2402812f5f243851ae1d",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생이 놓을 때 Enter를 누르도록 안내함. Enter 입력은 수신되었으나 모두 잠금 해제(LOST) 뒤에 도착해 ignored로 기록됨.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:35:14+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.845,
+        "duration_s": 29.992270000000644,
+        "mean_rate_hz": 20.005154661517356,
+        "max_gap_s": 0.054130000000441214,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-9",
+      "condition": "live-fan-off-enter",
+      "log": "logs/raw/20261213-163359-release-scout-9.jsonl",
+      "sha256": "8b792b35959041e0952a8da15949a953e69482493245499411bd12a5d9b6da31",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생이 놓을 때 Enter를 누르도록 안내함. Enter 입력은 수신되었으나 모두 잠금 해제(LOST) 뒤에 도착해 ignored로 기록됨.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:35:15+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.823,
+        "duration_s": 29.99113000000034,
+        "mean_rate_hz": 20.00591508222575,
+        "max_gap_s": 0.05684000000110245,
+        "tick_checked": true
+      }
     }
   ]
 }
