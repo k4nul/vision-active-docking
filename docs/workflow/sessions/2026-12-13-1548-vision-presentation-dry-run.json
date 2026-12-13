@@ -18,6 +18,13 @@
       "at": "2026-12-13T15:48:58+09:00",
       "original_at": null,
       "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T15:52:00+09:00",
+      "original_at": null,
+      "body": "했어"
     }
   ]
 }
