@@ -132,3 +132,9 @@ def test_dry_run_without_release_never_commands(tmp_path, monkeypatch, frame):
 def test_release_frame_requires_replay():
     with pytest.raises(SystemExit):
         presentation_dry_run.main(["--release-frame", "3"])
+
+
+def test_live_run_without_terminal_input_is_refused(monkeypatch):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    with pytest.raises(SystemExit):
+        presentation_dry_run.main(["--source", "picamera"])

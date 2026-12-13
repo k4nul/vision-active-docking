@@ -44,6 +44,10 @@ def main(argv=None):
         parser.error("--release-frame is for folder replay; press Enter live")
     release_frames = set(args.release_frame)
     terminal = not replay and sys.stdin.isatty()
+    if not replay and not terminal and not args.show:
+        parser.error("live release needs Enter from a terminal: run over 'ssh -t' or use --show")
+    if terminal and not args.quiet:
+        print("Press Enter the moment the object is let go.", flush=True)
     targets = {"ACCEPT": cfg.accept_target, "REJECT": cfg.reject_target}
     source = open_source(args.source, camera.width, camera.height, camera.fps_target,
                          realtime=not replay or args.show)
