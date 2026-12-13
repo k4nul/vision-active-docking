@@ -16,6 +16,14 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| first-sweep-151955 | N 단독 동기 촬영 | logs/raw/20261213-151955-synchronized-push-first-sweep.jsonl | 첫 실행, N 20%·비대상 0%·종료 OFF, 도구 중단 또는 오류 플래그가 있어 VOID.\n | VOID |
+| first-camera-151958 | N 단독 동기 촬영 | logs/raw/20261213-151958-synchronized-push-first-camera.jsonl | 첫 실행 연계 카메라, 정상 카메라 요약 없음으로 VOID.\n | VOID |
+| second-sweep-152200 | N 단독 동기 촬영 | logs/raw/20261213-152200-synchronized-push-second-sweep.jsonl | 두 번째 실행 N 20%, 비대상 0%, 종료 OFF. 첫 카메라 프레임 후 4.078–8.040초의 20% 명령 구간.\n | PASS |
+| second-camera-152203 | N 단독 동기 촬영 | logs/raw/20261213-152203-synchronized-push-second-camera.jsonl | 두 번째 실행 연계, 카메라 로그 PASS. 저장 영상의 초반 3–10초에서 ID 1 검출 없음.\n | PASS |
+| third-sweep-152331 | N 단독 동기 촬영 | logs/raw/20261213-152331-synchronized-push-third-sweep.jsonl | 세 번째 실행 N 20%, 비대상 0%, 종료 OFF. 첫 카메라 프레임 후 4.092–8.054초의 20% 명령 구간.\n | PASS |
+| third-camera-152334 | N 단독 동기 촬영 | logs/raw/20261213-152334-synchronized-push-third-camera.jsonl | 세 번째 실행 연계, 카메라 로그 PASS. 20% 구간에서 ID 1 검출 108–110 및 114–116, 각각 연속 3프레임. 영상에서 손·팔과 자세 변화 및 마커 흐림을 확인함. 기준 5프레임 미충족.\n | PASS |
+| posture-off-153224 | 팬 OFF 마커 자세 진단 | logs/raw/20261213-153224-synchronized-push-posture-off.jsonl | 팬 OFF 자세 진단, IMX708 320×240 20 Hz, --defer-save, 500 PNG. host 최대 간격 54.16 ms. 손이 떨어진 뒤 ID 1 연속 최대 3개(192–194). 프레임 191에서 코드 육안 확인 가능했으나 자동 ID 검출 없음. 5개 자동 마커 조건 미충족.\n | PASS |
+| posture-off-153511 | 팬 OFF 마커 자세 재시도 | logs/raw/20261213-153511-synchronized-push-posture-off-retry.jsonl | 팬 OFF 자세 재시도. IMX708 320×240 20 Hz, --defer-save, 500 PNG. host 최대 55.82 ms, 로그 PASS. ID 1 연속 20개(170–189) 중 대부분 학생이 캐노피를 잡고 있음. 손 분리 뒤에는 검출이 끊기고, 189의 자동 위치 (259.5,139.75)가 원본에서 보이는 물체의 마커와 다른 위치임. 물리적 마커의 손 분리 후 5개 연속 자동 좌표 기준 미충족.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
