@@ -73,6 +73,49 @@
         "max_gap_s": 0.055990000000747386,
         "tick_checked": true
       }
+    },
+    {
+      "id": "run-4",
+      "condition": "fan-off-drop",
+      "log": "logs/raw/20261213-164406-visibility-run-4.jsonl",
+      "sha256": "2aecf9fdafc3165f3c59f1c2689ab056885b919ce7ea29b88aa42dbed263dd36",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 낙하 1회 포함: 손 분리 40(38~39 접촉, 육안 ±1), 마커 마지막 검출 40, 상자 화면 이탈 45(44 가장자리), 캐노피 이탈 51. 물체가 화면 좌하단 쪽으로 벗어남.\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:46:49+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 301,
+        "expected": 300.955,
+        "duration_s": 14.997730000000956,
+        "mean_rate_hz": 20.003027124770274,
+        "max_gap_s": 0.053670000001147855,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "run-5",
+      "condition": "fan-off-no-drop-invalid",
+      "log": "logs/raw/20261213-164439-visibility-run-5.jsonl",
+      "sha256": "116fbb3b5c7b2c423c2e8341d984c0e0191a8c8b83e19be969b1f058802c9c26",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 19.0 Hz, 286프레임, 211→212 사이 0.824초 공백으로 check_log VOID. 1프레임에 물체가 카메라 위에 있고 이후 흐린 빈 화면으로 낙하 장면 없음(PNG 육안).\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:46:49+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "sample count differs from expected",
+        "maximum gap exceeds limit"
+      ],
+      "summary": {
+        "n": 286,
+        "expected": 300.955,
+        "duration_s": 14.997769999999946,
+        "mean_rate_hz": 19.002825086662952,
+        "max_gap_s": 0.8243099999999686,
+        "tick_checked": true
+      }
     }
   ]
 }
