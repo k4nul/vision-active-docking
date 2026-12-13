@@ -190,3 +190,49 @@ def test_watchdog_timing_log_and_missing_off_detection(tmp_path, monkeypatch):
 
     monkeypatch.setattr(actuator_watchdog_check, "build_actuator", without_watchdog)
     assert actuator_watchdog_check.main([*args, "--no-log"]) == 1
+
+
+@pytest.mark.parametrize("camera_state", ["ready", "early_exit", "timeout"])
+def test_synchronized_sweep_waits_for_first_camera_frame(tmp_path, monkeypatch, camera_state):
+    import json
+    import subprocess
+    import sys
+
+    from tools import _hw
+
+    monkeypatch.setattr(_hw, "CAPTURES", tmp_path)
+    programs = {
+        "ready": ("import json, time; time.sleep(.25); "
+                  "print('CAMERA_READY ' + json.dumps({'first_t': time.monotonic(), "
+                  "'path': 'test-camera-check.jsonl'}), flush=True); time.sleep(1.5)"),
+        "early_exit": "raise SystemExit(1)",
+        "timeout": "import time; time.sleep(10)",
+    }
+
+    def start_camera(_):
+        return subprocess.Popen([sys.executable, "-c", programs[camera_state]],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True,
+                                start_new_session=True)
+
+    if camera_state == "timeout":
+        monkeypatch.setattr(pca_fan_sweep.select, "select", lambda *_: ([], [], []))
+    monkeypatch.setattr(pca_fan_sweep, "start_camera_capture", start_camera)
+    status = pca_fan_sweep.main([
+        "--config", FOUR, "--channel", "N", "--levels", "0", "20", "0",
+        "--seconds", ".1", "--capture-camera", "--enable-output", "--fake",
+    ])
+    records = [json.loads(line) for line in next(tmp_path.glob("*.jsonl")).read_text().splitlines()]
+    assert records[-1]["type"] == "close"
+    assert not any(records[-1]["outputs"].values())
+    steps = [r for r in records if r["type"] == "step"]
+    if camera_state == "ready":
+        assert status == 0
+        ready = next(r for r in records if r["type"] == "camera_ready")
+        assert ready["first_t"] <= steps[0]["samples"][0]["t"]
+        assert [r["readback"]["N"] for r in steps] == [0, 20, 0]
+        release = next(r for r in records if r["type"] == "release_cue")
+        assert release["applied_at"] >= steps[1]["samples"][0]["t"]
+    else:
+        assert status == 2
+        assert not steps
+        assert not any(r["type"] == "release_cue" for r in records)

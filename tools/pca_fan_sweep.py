@@ -11,6 +11,11 @@ loop stalls. Ctrl+C, errors and exit write all channels OFF.
     python3 -m tools.pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel N
 """
 import argparse
+import json
+from math import isfinite
+import select
+import subprocess
+import sys
 import time
 
 from core.actuator import ActuatorFault
@@ -52,6 +57,41 @@ def build_plan(args):
     return [(n, FanDuty(**{FAN_FIELDS[n]: level})) for n in names for level in args.levels]
 
 
+def start_camera_capture(args):
+    source = "synthetic:none" if args.fake else "picamera"
+    command = [sys.executable, "-m", "tools.camera_check", "--source", source,
+               "--seconds", "25", "--save", "500", "--startup-window", "1",
+               "--defer-save", "--announce-ready"]
+    if args.config:
+        command.extend(["--config", args.config])
+    return subprocess.Popen(command, stdout=subprocess.PIPE, text=True,
+                            stdin=subprocess.DEVNULL, start_new_session=True)
+
+
+def wait_for_camera(camera):
+    readable, _, _ = select.select([camera.stdout], [], [], 15.0)
+    if not readable:
+        raise ActuatorFault("Camera did not send its first frame within 15 seconds")
+    ready = camera.stdout.readline()
+    if not ready.startswith("CAMERA_READY "):
+        raise ActuatorFault("Camera exited before sending its first valid frame")
+    return json.loads(ready.removeprefix("CAMERA_READY "))
+
+
+def finish_camera(camera, interrupted):
+    if interrupted and camera.poll() is None:
+        camera.terminate()
+    try:
+        output, _ = camera.communicate(timeout=3 if interrupted else 45)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        camera.kill()
+        camera.communicate()
+        raise ActuatorFault("Camera capture did not finish")
+    print(output, end="")
+    if camera.returncode and not interrupted:
+        raise ActuatorFault(f"Camera capture exited with code {camera.returncode}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -67,6 +107,8 @@ def main(argv=None):
                    help="After each step, turn OFF and record an operator observation")
     p.add_argument("--continuous", action="store_true",
                    help="Keep outputs enabled between steps to measure hold duty")
+    p.add_argument("--capture-camera", action="store_true",
+                   help="Start the camera after operator approval, then run a single 0/duty/0 sweep")
     p.add_argument("--enable-output", action="store_true",
                    help="Write nonzero PWM (otherwise preview only)")
     args = p.parse_args(argv)
@@ -81,10 +123,16 @@ def main(argv=None):
     except ValueError as exc:
         p.error(str(exc))
     top = max(max(d.values()) for _, d in plan)
-    if args.seconds <= 0 or not 1 <= args.rate <= 100:
+    if not isfinite(args.seconds) or args.seconds <= 0 or not 1 <= args.rate <= 100:
         p.error("seconds must be positive and rate within 1..100 Hz")
     if any(not 0 <= lv <= 100 for lv in args.levels) or top > cfg.actuator.max_duty:
         p.error(f"Duties must be within 0..{cfg.actuator.max_duty} (max_duty_percent)")
+
+    if args.capture_camera and (args.ask or args.continuous or args.combo or args.channel == "ALL"
+                                or len(args.levels) != 3 or args.levels[0] != 0
+                                or not top or args.levels[-1] != 0 or args.seconds * 3 >= 25):
+        p.error("--capture-camera requires one fan, a 0/duty/0 sweep shorter than 25 seconds, "
+                "and automatic step transitions")
 
     a = cfg.actuator
     print(f"PCA9685 0x{a.address:02X} bus {a.bus}, {a.pwm_frequency_hz:g} Hz, "
@@ -99,13 +147,20 @@ def main(argv=None):
     actuator, bus = build_actuator(args, cfg)
     log = JsonlLog("pca-fan-sweep", {"config": cfg.source, "fake": args.fake,
                                      "actuator": a.__dict__, "rate_hz": args.rate,
-                                     "steps": len(plan)}, enabled=not args.no_log)
+                                     "steps": len(plan), "capture_camera": args.capture_camera},
+                   enabled=not args.no_log)
     period = 1.0 / args.rate
+    camera = None
+    exit_code = 0
     try:
         actuator.open()
         actuator.start_watchdog_thread()
         log.write({"type": "open", "frequency_hz": actuator.actual_frequency_hz,
                    "outputs": actuator.read_outputs()})
+        if args.capture_camera:
+            print("Waiting for the camera; all fan outputs are OFF.", flush=True)
+            camera = start_camera_capture(args)
+            log.write({"type": "camera_ready", **wait_for_camera(camera)})
         for index, (label, duty) in enumerate(plan):
             if not args.continuous or index == 0:
                 actuator.enable()
@@ -114,7 +169,15 @@ def main(argv=None):
             start = time.monotonic()
             while time.monotonic() - start < args.seconds:
                 tick = time.monotonic()
-                actuator.command(duty)
+                if camera is not None and camera.poll() is not None:
+                    raise ActuatorFault("Camera stopped during the sweep")
+                applied = actuator.command(duty)
+                if camera is not None and applied != duty:
+                    raise ActuatorFault("Synchronized fan command was not applied")
+                if camera is not None and not samples and any(duty.values()):
+                    print(f"{label} fan command applied. Release the object now.", flush=True)
+                    log.write({"type": "release_cue", "label": label,
+                               "applied_at": actuator.last_command_at})
                 samples.append({"tick": len(samples), "t": tick})
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
             outputs = actuator.read_outputs()
@@ -127,24 +190,37 @@ def main(argv=None):
                 record["operator"] = input(
                     "  observation (e.g. 'started', 'no spin', 'hum'): ").strip()
             log.write(record)
-        print("SWEEP COMPLETE")
-        return 0
-    except ActuatorFault as exc:
+    except (ActuatorFault, OSError) as exc:
         print(f"FAULT: {exc}")
         log.write({"type": "fault", "error": str(exc)})
-        return 2
+        exit_code = 2
     except KeyboardInterrupt:
         print("Interrupted; outputs OFF")
         log.write({"type": "interrupted"})
-        return 130
+        exit_code = 130
     finally:
+        outputs = None
         try:
             actuator.close()
-            log.write({"type": "close", "outputs": actuator.read_outputs()})
+            outputs = actuator.read_outputs()
         except Exception as exc:
             print(f"ALL-OFF FAILED ({exc}); USE THE MANUAL FAN CUTOFF")
-        log.close()
-        bus.close()
+            exit_code = exit_code or 2
+        try:
+            if camera is not None:
+                finish_camera(camera, interrupted=bool(exit_code))
+        except ActuatorFault as exc:
+            print(f"FAULT: {exc}")
+            log.write({"type": "fault", "error": str(exc)})
+            exit_code = exit_code or 2
+        finally:
+            if outputs is not None:
+                log.write({"type": "close", "outputs": outputs})
+            log.close()
+            bus.close()
+    if not exit_code:
+        print("SWEEP COMPLETE")
+    return exit_code
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ writes the requested PNGs after the camera closes.
     python3 -m tools.camera_check --source synthetic     # no camera
 """
 import argparse
+import json
 from math import isfinite
 import statistics
 
@@ -37,6 +38,8 @@ def main(argv=None):
     p.add_argument("--startup-window", type=float, default=0.0,
                    help="Report intervals starting in this many seconds separately")
     p.add_argument("--no-log", action="store_true")
+    p.add_argument("--announce-ready", action="store_true",
+                   help="Report the first valid frame to a synchronized capture caller")
     args = p.parse_args(argv)
     if not isfinite(args.startup_window) or not 0 <= args.startup_window < args.seconds:
         p.error("--startup-window must be nonnegative and shorter than --seconds")
@@ -84,6 +87,11 @@ def main(argv=None):
                 else:
                     saved += save_frame(len(host), frame)
             log.write({"type": "frame", "i": len(host), "t": round(t, 5), **meta})
+            if len(host) == 1 and args.announce_ready:
+                if not shape_ok:
+                    raise ValueError("First camera frame has an unexpected shape")
+                print("CAMERA_READY " + json.dumps({"first_t": t, "path": log.path.name if log.path else None}),
+                      flush=True)
     finally:
         source.close()
     for index, frame in enumerate(pending, 1):

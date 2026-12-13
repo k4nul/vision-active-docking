@@ -1,0 +1,17 @@
+{
+  "id": "four-fan-synchronized-push",
+  "session": "2026-12-13-1514-four-fan-synchronized-push",
+  "plan": {
+    "hypothesis": "카메라가 첫 유효 프레임을 확보한 뒤 시작한 단일 팬 스윕에서 20% 실제 구간 안의 낙하 마커 5프레임으로 후보 PUSH 방향을 확인할 수 있음.",
+    "baseline": "팬 OFF 기준 20261213-144446 172–176프레임, ID 1 Δ=(-12.50,+31.25) px, 최초 (130.25,154.25), 카메라 로그 무결성 PASS.",
+    "comparison": "동일 현장에서 --capture-camera를 사용하는 N 1회, 통과 후 S/E/W 각 1회. 각 0–20–0%, 4초/단계, 20 Hz. 첫 유효 카메라 프레임 확인 전에 팬 스윕을 시작하지 않으며 20% 처음 출력 뒤 터미널 안내를 표시함.",
+    "matched_inputs": "동일 카메라 고정 위치와 조명, 물체·마커·캐노피, 물체를 놓는 위치·높이. 배경/추적 변동과 별개로 손 분리 직후 마커 위치를 사용함.",
+    "common_config": "4팬 설정 N0/S1/E2/W3, IMX708 320×240 20 Hz, 25초 캡처, 최대 500 PNG를 촬영 후 저장, 시작 1초 별도 집계. Fan 20 Hz, PWM 설정 200 Hz, max 85%, timeout 300 ms, readback ON.",
+    "metric": "Pi monotonic 시각으로 연결된 카메라/스윕, 실제 20% 구간에 있는 손 분리 이후 연속 5개 ID 1 중심 위치, ΔON−ΔOFF, 시작점, 판정 축, host/sensor 간격 및 스윕 tick 종료 상태.",
+    "acceptance": "5개 연속 프레임과 일치한 실제 20% 구간, 로그 무결성 PASS, 최초 위치 차이 축별 ≤10 px, N +y/S -y/E -x/W +x 성분 ≥3 px이면서 직교 절대값 이상. 대상 오차 ≤0.05%p, 비대상 0%, fault·watchdog 만료 없음 및 종료 OFF. n=1 탐색.",
+    "stop": "카메라 준비 실패 또는 영상 오류, 추적 불가, 방향 미확인·반대, 비대상 회전, 이상 소음·진동, readback 이상에서 다음 조건 전에 중단함. 학생만 ENABLE 및 낙하를 직접 실행함.",
+    "stage": "scout",
+    "replicates": 1
+  },
+  "runs": []
+}
