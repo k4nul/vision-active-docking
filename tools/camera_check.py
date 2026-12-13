@@ -2,7 +2,8 @@
 
 Captures for --seconds and reports frame size, FPS and host/sensor interval
 statistics. --save N writes the first N frames (PNG) to captures/hw/<stamp>-frames/
-for offline replay with tools.live_dock --source folder:<dir>.
+for offline replay with tools.live_dock --source folder:<dir>. --defer-save
+writes the requested PNGs after the camera closes.
     python3 -m tools.camera_check --seconds 10 --save 40
     python3 -m tools.camera_check --source synthetic     # no camera
 """
@@ -31,18 +32,23 @@ def main(argv=None):
     p.add_argument("--source", default="picamera")
     p.add_argument("--seconds", type=float, default=5.0)
     p.add_argument("--save", type=int, default=0, help="Save the first N frames as PNG")
+    p.add_argument("--defer-save", action="store_true",
+                   help="Buffer frames and write PNGs after capture; requires --save")
     p.add_argument("--startup-window", type=float, default=0.0,
                    help="Report intervals starting in this many seconds separately")
     p.add_argument("--no-log", action="store_true")
     args = p.parse_args(argv)
     if not isfinite(args.startup_window) or not 0 <= args.startup_window < args.seconds:
         p.error("--startup-window must be nonnegative and shorter than --seconds")
+    if args.save < 0 or (args.defer_save and not args.save):
+        p.error("--save must be nonnegative and positive with --defer-save")
     cfg = load_config(args)
     cam = cfg.camera
     source = open_source(args.source, cam.width, cam.height, cam.fps_target, realtime=True)
     log = JsonlLog("camera-check", {"config": cfg.source, "source": source.info,
                                     "startup_window_s": args.startup_window,
-                                    "requested_capture_s": args.seconds},
+                                    "requested_capture_s": args.seconds,
+                                    "defer_save": args.defer_save},
                    enabled=not args.no_log)
     save_dir = None
     if args.save:
@@ -50,7 +56,12 @@ def main(argv=None):
         save_dir = base.parent / f"{base.name}-frames"
         save_dir.mkdir(parents=True, exist_ok=True)
         import cv2
+    def save_frame(index, frame):
+        return cv2.imwrite(str(save_dir / f"frame-{index:05d}.png"), frame)
+
     host, sensor, shape = [], [], None
+    pending = []
+    saved = 0
     shape_ok = True
     try:
         first = None
@@ -68,14 +79,19 @@ def main(argv=None):
             shape = frame.shape
             shape_ok &= shape[:2] == (cam.height, cam.width)
             if save_dir and len(host) <= args.save:
-                cv2.imwrite(str(save_dir / f"frame-{len(host):05d}.png"), frame)
+                if args.defer_save:
+                    pending.append(frame.copy())
+                else:
+                    saved += save_frame(len(host), frame)
             log.write({"type": "frame", "i": len(host), "t": round(t, 5), **meta})
     finally:
         source.close()
+    for index, frame in enumerate(pending, 1):
+        saved += save_frame(index, frame)
     duration = host[-1] - host[0] if len(host) > 1 else 0.0
-    ok = bool(host) and shape_ok
+    ok = bool(host) and shape_ok and saved == min(args.save, len(host))
     summary = {"type": "summary", "frames": len(host), "shape": shape,
-               "exit_code": 0 if ok else 1,
+               "exit_code": 0 if ok else 1, "saved_frames": saved,
                "fps": round((len(host) - 1) / duration, 2) if duration else None,
                "host_interval": interval_stats(host),
                "sensor_interval": interval_stats(sensor),
