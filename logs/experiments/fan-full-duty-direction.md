@@ -16,6 +16,16 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| n0-sweep | N-100-fan-power-off-invalid | logs/raw/20261213-175213-full-duty-n0-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 헤더 max 100, readback N 100.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: N 팬만 회전. 학생 보고: 팬 전원(플러그) OFF 상태에서 실행한 런으로 바람 없음. 연계 카메라가 종료되지 않아 'Camera capture did not finish' fault 기록. 측정 무효.\n | VOID |
+| n0-camera | N-100-fan-power-off-invalid | logs/raw/20261213-175216-full-duty-n0-camera.jsonl | 연계 camera_check: 정상 요약·PNG 없음, 측정 무효(팬 전원 OFF 런).\n | VOID |
+| n-sweep | N-100 | logs/raw/20261213-175256-full-duty-n-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 헤더 max 100, readback N 100.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: N 팬만 회전. 학생 관찰: 정중앙으로 낙하.\n | PASS |
+| n-camera | N-100-marker-out-of-view | logs/raw/20261213-175259-full-duty-n-camera.jsonl | 연계 camera_check 3 ms·게인 8. 손 분리 약 106~108(육안), N 100% 구간 안. 마커가 들고 있는 동안 화면 아래 가장자리에 걸려 놓은 뒤 검출 없음, 정량 불가.\n | PASS |
+| s-sweep | S-100 | logs/raw/20261213-175425-full-duty-s-sweep.jsonl | pca_fan_sweep S 0/100/0 각 4 s, --allow-full-duty, 헤더 max 100, readback S 100.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: S 팬만 회전. 학생 관찰: E 방향으로 낙하.\n | PASS |
+| s-camera | S-100-marker-out-of-view | logs/raw/20261213-175428-full-duty-s-camera.jsonl | 연계 camera_check 3 ms·게인 8. 손 분리 약 105~108(육안), S 100% 구간 안. 마커가 화면 아래 가장자리에 걸려 놓은 뒤 검출 없음, 정량 불가.\n | PASS |
+| e-sweep | E-100 | logs/raw/20261213-175521-full-duty-e-sweep.jsonl | pca_fan_sweep E 0/100/0 각 4 s, --allow-full-duty, 헤더 max 100, readback E 100.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: E 팬만 회전. 학생 관찰: 물체는 그대로 낙하하다가 낙하산만 W 방향으로 이동.\n | PASS |
+| e-camera | E-100-marker-out-of-view | logs/raw/20261213-175524-full-duty-e-camera.jsonl | 연계 camera_check 3 ms·게인 8. 손 분리 약 105(육안), E 100% 구간 안. 마커 마지막 검출 105, 놓은 뒤 0프레임, 정량 불가.\n | PASS |
+| w-sweep | W-100 | logs/raw/20261213-175615-full-duty-w-sweep.jsonl | pca_fan_sweep W 0/100/0 각 4 s, --allow-full-duty, 헤더 max 100, readback W 100.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: W 팬만 회전. 학생 관찰: N 방향으로 상자(낙하 영역) 밖까지 이동.\n | PASS |
+| w-camera | W-100-marker-out-of-view | logs/raw/20261213-175618-full-duty-w-camera.jsonl | 연계 camera_check 3 ms·게인 8. 손 분리 약 112(육안), W 100% 구간 안. 마커 112 (164.2,220.0) → 113 (165.8,218.8)까지 1프레임, 정량 불가.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
