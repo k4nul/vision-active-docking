@@ -93,6 +93,26 @@
         "max_gap_s": 0.05421999999998661,
         "tick_checked": true
       }
+    },
+    {
+      "id": "baseline-143500",
+      "condition": "전 채널 OFF 기준 낙하 재시도, 14:35:00",
+      "log": "logs/raw/20261213-143500-physical-push-baseline-retry.jsonl",
+      "sha256": "efcc477545ca81e4c79ac7c20690178b2e8bea35ae7cf300558744d4e552fd72",
+      "rate": 20.0,
+      "applied": "4팬 설정 live_dock, IMX708 320×240 20 Hz, actuator none. 배경 학습 후 첫 356 기록 프레임에서 후보 0, 낙하 근처 복수 후보 및 ID 1 인식, ID 1 비모호 연속 최장 3프레임. PNG 저장 없음.\n",
+      "registration": "7445259de5297e63143c0b3f9ed33481842f5a58",
+      "at": "2026-12-13T14:36:03+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 577,
+        "expected": 576.848,
+        "duration_s": 28.792390000000523,
+        "mean_rate_hz": 20.005286119005387,
+        "max_gap_s": 0.056340000000091095,
+        "tick_checked": true
+      }
     }
   ]
 }

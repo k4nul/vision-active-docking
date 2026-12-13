@@ -20,6 +20,7 @@
 | baseline-141550 | 전 채널 OFF 기준 낙하 후보 | logs/raw/20261213-141550-physical-push-baseline-second.jsonl | IMX708 320×240, 목표 20 FPS, 4팬 설정, actuator none, 30초. 학생이 두 번째 실행을 기준 후보로 지정함. 추적 시작부터 복수 blob이 있으며 로그만으로 실제 낙하 구간의 동일 물체를 식별할 수 없음.\n | PASS |
 | baseline-141906 | 전 채널 OFF 기준 낙하 재시도 | logs/raw/20261213-141906-physical-push-baseline-retry.jsonl | IMX708 320×240, 목표 20 FPS, 4팬 설정, actuator none, 30초. 학생이 약 10초 시점 낙하 보고함. 구동 코드·설정이 커밋과 같음을 후속 확인함.\n | PASS |
 | baseline-142913 | 전 채널 OFF 기준 낙하 재시도 (20초 낙하) | logs/raw/20261213-142913-physical-push-baseline-retry.jsonl | IMX708 320×240, 20 Hz, 4팬 설정과 actuator none, 30초. 학생이 약 20초에 낙하했다고 보고함. 구동 코드와 설정은 커밋과 일치함을 사후 확인함.\n | PASS |
+| baseline-143500 | 전 채널 OFF 기준 낙하 재시도, 14:35:00 | logs/raw/20261213-143500-physical-push-baseline-retry.jsonl | 4팬 설정 live_dock, IMX708 320×240 20 Hz, actuator none. 배경 학습 후 첫 356 기록 프레임에서 후보 0, 낙하 근처 복수 후보 및 ID 1 인식, ID 1 비모호 연속 최장 3프레임. PNG 저장 없음.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

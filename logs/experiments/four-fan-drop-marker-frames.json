@@ -13,5 +13,89 @@
     "stage": "diagnostic",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "diagnostic-143732",
+      "condition": "팬 OFF 원본 저장 마커 가시성 진단",
+      "log": "logs/raw/20261213-143732-drop-marker-frames.jsonl",
+      "sha256": "2f8189cd288c5982a0439f684e2c250d9a989d31b3c7c6ce39aa1ed0c2fbab0d",
+      "rate": 20.0,
+      "applied": "팬 전원 OFF, 현장 학생이 노트북 촬영 UI에서 실행 및 낙하시킴. IMX708 320×240 20 Hz, camera_check 25초 저장 최대 500 PNG, 시작 1초 별도 집계. PNG 500장 중 ID 1 단독 검출 14개 연속, 프레임 177–190. 육안으로 184에서 손과 물체 분리 후 ID 1 검출을 확인함. host 최대 간격 90.83 ms로 VOID, sensor 최대 49.99 ms. 원본 PNG는 Pi에 보존함.\n",
+      "registration": "1026f78d069ca15c55e0111ef10b023eec704c4a",
+      "at": "2026-12-13T14:39:44+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "host: maximum gap exceeds limit"
+      ],
+      "summary": {
+        "n": 501,
+        "startup_window_s": 1.0,
+        "tick_checked": true,
+        "host": {
+          "n": 480,
+          "expected": 479.88,
+          "duration_s": 23.943999999999505,
+          "mean_rate_hz": 20.00501169395297,
+          "max_gap_s": 0.09082999999918684,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            50.59,
+            48.61,
+            49.85,
+            49.79,
+            49.88,
+            49.99,
+            50.09,
+            49.76,
+            50.01,
+            49.98,
+            49.95,
+            49.85,
+            50.22,
+            49.76,
+            50.15,
+            50.84,
+            49.18,
+            49.85,
+            49.9,
+            50.07,
+            49.89
+          ],
+          "full_duration_s": 24.99221000000034
+        },
+        "sensor": {
+          "n": 480,
+          "expected": 479.881,
+          "duration_s": 23.94406,
+          "mean_rate_hz": 20.004961564580107,
+          "max_gap_s": 0.04999100000000034,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            49.989,
+            49.988,
+            49.986,
+            49.989,
+            49.987,
+            49.988,
+            49.987,
+            49.988,
+            49.99,
+            49.986,
+            49.987,
+            49.988,
+            49.986,
+            49.989,
+            49.988,
+            49.987,
+            49.986,
+            49.988,
+            49.989,
+            49.988,
+            49.987
+          ],
+          "full_duration_s": 24.993801
+        }
+      }
+    }
+  ]
 }
