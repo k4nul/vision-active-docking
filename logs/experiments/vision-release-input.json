@@ -1,0 +1,17 @@
+{
+  "id": "vision-release-input",
+  "session": "2026-12-13-1603-vision-release-input",
+  "plan": {
+    "hypothesis": "실물 카메라에서 학생이 물체를 들고 있는 동안 ID 1 판정과 가상 OFF를 유지하고, 놓는 순간의 Enter 입력 뒤 같은 대상 위치로 가상 유도 명령을 계산함.",
+    "baseline": "같은 런의 Enter 입력 전 PRESENTED 구간.",
+    "comparison": "같은 런의 Enter 입력 후 FALLING 구간.",
+    "matched_inputs": "같은 물체·캐노피·ID 1 마커, 같은 상향 카메라 위치, 학생 손으로 같은 높이 근처에서 놓음, 런당 1회 낙하, 3런.",
+    "common_config": "config/hardware-rpi-pca9685-4fan.yaml, picamera 320×240 20 Hz 목표, DICT_4X4_50, positive_hits 3, optical flow 최대 0.35초, 놓기 후 추적 상한 3.0초, actuator none, 팬 전원 OFF.",
+    "metric": "런별 PRESENTED 프레임 수와 그중 가상 비영 프레임 수, release accepted 여부, release 후 FALLING 유지 프레임 수와 가상 비영 프레임 수, 종료 원인(LOST/DONE/AMBIGUOUS), applied 비영 프레임 수, check_log 결과.",
+    "acceptance": "3런 모두 release 전 가상 비영 0, release accepted, release 후 같은 ID 목표 유지와 가상 비영 1프레임 이상, applied 비영 0, check_log PASS. scout이므로 결론 근거로 쓰지 않음.",
+    "stop": "팬이 움직이거나 applied 비영이 보이면 Ctrl+C로 즉시 중단함. 카메라 오류·로그 미생성 시 중단 후 보고함.",
+    "stage": "scout",
+    "replicates": 3
+  },
+  "runs": []
+}
