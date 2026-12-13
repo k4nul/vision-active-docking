@@ -1,0 +1,17 @@
+{
+  "id": "four-fan-physical-push-directions",
+  "session": "2026-12-13-1410-four-fan-physical-push-directions",
+  "plan": {
+    "hypothesis": "단일 팬 20%에서 팬 OFF 기준 낙하 대비 화면 좌표의 변위 차이가 후보 PUSH 방향과 일치함.",
+    "baseline": "같은 물체, 높이, 시작 위치에서 전 채널 OFF 기준 낙하 1회, 카메라 live_dock actuator none.",
+    "comparison": "N/S/E/W 각 1회 단독 20%, 0→20→0%, 4초/단계, 20 Hz, --ask. 별도 터미널에서 live_dock --source picamera --actuator none --seconds 30으로 촬영/추적하고 학생이 20% 구간에 1회 낙하시킴.",
+    "matched_inputs": "같은 카메라 고정 위치·시야·조명·배경, 같은 물체 및 캐노피, 발사 높이와 표시한 시작 위치, 동일 영상 설정, 물체를 밀지 않고 놓음. 각 촬영 시작 15프레임은 빈 화면. 화면 +x 오른쪽·+y 아래. 팬 ON 조건의 사용 프레임은 같은 Pi monotonic 시각에서 그 팬의 20% 적용 구간에 있어야 함.",
+    "common_config": "config/hardware-rpi-pca9685-4fan.yaml, 320×240, 목표 20 Hz, N0/S1/E2/W3, 설정 PWM 200 Hz, 최대 85%, timeout 300 ms, readback ON. 비전 actuator none. 실제 PWM과 카메라 로그 보존.",
+    "metric": "같은 단일 track의 처음 5개 연속 유효 프레임(약 0.2초)에서 마지막-첫 좌표 (Δx,Δy)를 기록하고, 팬 ON 벡터에서 팬 OFF 벡터를 뺌. 최초 좌표 차이가 축별 10 px 이내인지도 확인함. 팬 듀티와 프레임 구간, 로그 무결성, 비대상 출력 및 종료 OFF 확인.",
+    "acceptance": "기준/비교 모두 동일 단일 track의 5개 연속 위치 확보 및 비모호함. 차이 벡터의 예상 방향 성분이 3 px 이상이고 직교 성분 절대값 이상이면 방향 관찰 PASS. N +y, S -y, E -x, W +x. 반대 방향이면 불일치, 작은 변위/다른 축 우세/고정 조건 미충족은 미확인으로 보고함. 단일 팬 대상 오차 ≤0.05%p, 비대상 OFF, fault·watchdog 없음, 종료 OFF. n=1 방향 탐색, 성능 확증 아님.",
+    "stop": "카메라 이동, 무효 기준·추적 불가, 예상 방향 미확인/불일치, 비대상 팬 회전, 이상 소음·진동, 읽기값 이상 또는 통제되지 않는 낙하에서 다음 런 전 중단함. 수동 차단 스위치를 현장 학생이 손 닿는 곳에 둠.",
+    "stage": "scout",
+    "replicates": 1
+  },
+  "runs": []
+}

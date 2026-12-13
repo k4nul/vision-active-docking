@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1410-four-fan-physical-push-directions",
+  "started_at": "2026-12-13T14:10:39+09:00",
+  "base": "83bf3315708e83fa0b9623d97ebe80461e694cae",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T14:10:40+09:00",
+      "original_at": null,
+      "body": "승인해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T14:10:40+09:00",
+      "original_at": null,
+      "body": "목표: 시연 위치에 고정한 카메라의 화면에서 각 단일 팬이 실제 낙하 궤적을 미는 방향을 확인함.\n조건: 같은 낙하 물체, 높이, 시작 위치, 시야·조명을 유지함. 팬 전부 OFF 기준 낙하 뒤 N/S/E/W를 한 채널씩 20%로 실행하고 촬영함. 4팬 설정, CH0=N·CH1=S·CH2=E·CH3=W 사용. 카메라 추적은 actuator none, 팬은 별도 단일 채널 벤치 스윕으로 학생이 실행함.\n판정: 기준 낙하와 같은 추적 구간의 변위를 비교하여 N은 화면 아래, S는 위, E는 왼쪽, W는 오른쪽인지 확인함. 방향이 불분명하거나 반대면 해당 팬에서 멈추고 원인 확인 전 다음으로 넘어가지 않음. n=1 탐색으로 기록함.\n중단: 비대상 팬 회전, 이상 소음·진동, 읽기값 이상, 통제되지 않는 낙하 또는 추적 불가 시 중단함. 학생이 현장에서 수동 차단 스위치를 손 닿는 곳에 둠.\n학생 실행: 사전등재 commit·push 및 ready 확인 후 현장에서 직접 실행함.\n범위 밖: 자동 폐루프, 조합, 성능 확증 및 실물 안전 한계 변경.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T14:11:01+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T14:11:45+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
