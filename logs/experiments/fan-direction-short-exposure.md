@@ -22,6 +22,12 @@
 | off-2 | fan-off | logs/raw/20261213-173250-fan-direction-off-2.jsonl | camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8, 실측 약 20 Hz, 팬 출력 없음. 마커 1~89 연속 검출. 손 분리 86(85 접촉, 육안 ±1). 마커 중심 86 (103.0,204.5) → 89 (79.0,204.2), 3프레임 Δ=(-24.0,-0.3) px. 89 이후 상자가 화면 왼쪽 아래로 이탈.\n | PASS |
 | n-sweep-2 | N-50 | logs/raw/20261213-173358-fan-direction-n-sweep-2.jsonl | pca_fan_sweep N 0/50/0 각 4 s, readback N 50.0%·S/E/W 0%, 50% 구간 host 18870.114~18874.072 s(카메라 프레임 약 82~162), release_cue 18870.137 s, watchdog·fault 없음, close 전 채널 OFF.\n | PASS |
 | n-camera-2 | N-50 | logs/raw/20261213-173401-fan-direction-n-camera-2.jsonl | pca_fan_sweep 연계 camera_check --exposure-us 3000 --gain 8, 실측 약 20 Hz. 마커 1~127 연속 검출. 손 분리 124(123 접촉, 육안 ±1), N 50% 구간 안. 마커 중심 124 (116.0,194.2) → 127 (83.2,162.5), 3프레임 Δ=(-32.8,-31.7) px.\n | PASS |
+| s-sweep-1 | S-50 | logs/raw/20261213-173707-fan-direction-s-sweep-1.jsonl | pca_fan_sweep S 0/50/0 각 4 s, readback S 50.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF, 카메라 프레임 약 82~162가 50% 구간. 학생 관찰: S 팬만 회전.\n | PASS |
+| s-camera-1 | S-50 | logs/raw/20261213-173710-fan-direction-s-camera-1.jsonl | 연계 camera_check 3 ms·게인 8, 실제 노출 2983~2992 us. 손 분리 103(102 접촉, 육안 ±1), S 50% 구간 안. 마커 103 (159.8,216.0) → 106 (157.2,197.0), 3프레임 Δ=(-2.6,-19.0) px. 110까지 검출.\n | PASS |
+| e-sweep-1 | E-50 | logs/raw/20261213-173808-fan-direction-e-sweep-1.jsonl | pca_fan_sweep E 0/50/0 각 4 s, readback E 50.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF, 카메라 프레임 약 82~162가 50% 구간. 학생 관찰: E 팬만 회전.\n | PASS |
+| e-camera-1 | E-50-marker-out-of-view | logs/raw/20261213-173811-fan-direction-e-camera-1.jsonl | 연계 camera_check 3 ms·게인 8, 실제 노출 2983~2992 us. 마커가 88 이후 화면 아래 가장자리에 걸려 놓기(약 97, 육안) 전후 검출 없음, 방향 정량 불가. 육안상 캐노피는 놓은 뒤 화면 왼쪽으로 이탈.\n | PASS |
+| w-sweep-1 | W-50 | logs/raw/20261213-173911-fan-direction-w-sweep-1.jsonl | pca_fan_sweep W 0/50/0 각 4 s, readback W 50.0%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF, 카메라 프레임 약 82~162가 50% 구간. 학생 관찰: W 팬만 회전.\n | PASS |
+| w-camera-1 | W-50 | logs/raw/20261213-173914-fan-direction-w-camera-1.jsonl | 연계 camera_check 3 ms·게인 8, 실제 노출 2983~2992 us. 손 분리 102(101 접촉, 육안 ±1), W 50% 구간 안. 마커 102 (147.0,189.5) → 105 (174.2,200.2), 3프레임 Δ=(27.2,10.7) px. 105까지 검출.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
