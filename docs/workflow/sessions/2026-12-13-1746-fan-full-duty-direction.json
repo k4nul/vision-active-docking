@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-13-1746-fan-full-duty-direction",
+  "started_at": "2026-12-13T17:46:27+09:00",
+  "base": "236d0dc21da54d473abd6efe475c8e9e63c4c388",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T17:46:27+09:00",
+      "original_at": null,
+      "body": "약 20cm 정도고 정면은 아니야 그리고 85도안돼 100%는 되야할거같은데 이건 승인할테니까 발열체크 하지 말고 진행해 어차피 10초 이내로 끝내는데 무슨 발열이야"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-13T17:46:27+09:00",
+      "original_at": null,
+      "body": "학생 결정(2026-12-13 17:46 기록, 채팅): 벤치 단일 팬 시험에 한해 100% 출력 한계 변경을 승인하고 발열 점검을 생략함(런당 팬 ON 10초 이내). 팬-낙하 경로 거리 약 20 cm, 팬이 낙하 지점을 정면으로 향하지 않음, 85%로는 부족하다고 판단함."
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T17:46:28+09:00",
+      "original_at": null,
+      "body": "목표: 벤치 시험에 한해 단일 팬 100% 출력을 허용하고, 100%에서 팬 OFF 기준과 N/S/E/W 단독 낙하 방향을 다시 탐색함. 50%에서는 학생 관찰상 바람 영향이 거의 없었음.\n근거와 학생 결정: 학생이 채팅에서 100% 출력 한계 변경을 승인하고 발열 점검 생략을 지시함(런당 팬 ON 10초 이내). 이 계획 승인으로 터미널 승인을 받음.\n단계:\n1. core/actuator.py ActuatorConfig에 bench_full_duty 플래그를 추가해, 4팬 벤치에서 이 플래그가 켜진 경우에만 max_duty 100을 허용함. 기본 YAML과 live_dock·자동 제어 경로의 85%는 변경하지 않음.\n2. tools/pca_fan_sweep.py에 --allow-full-duty 옵션을 추가함. 85% 초과 단계가 있으면 이 옵션이 필수이고, 단일 채널(--combo·ALL 불가), 단계 시간 5초 이하, 85% 초과 단계는 1개일 때만 허용함. 로그 헤더에 적용 상한 100과 옵션 사용을 기록함. timeout 300 ms·readback·Ctrl+C/오류 시 전 채널 OFF는 그대로 유지함.\n3. 테스트: 옵션 없이 86% 이상 거부, 옵션 사용 시 fake 버스에서 100% readback과 종료 OFF, combo/ALL/긴 단계 거부, 기본 설정 85% 불변, live_dock 설정 거부 유지. 전체 pytest 통과.\n4. 사전등재(scout, 조건당 n=1) 후 학생 실행: 팬을 가능하면 낙하 경로 쪽으로 조준한 뒤, 팬 OFF 기준 camera_check 1회와 N/S/E/W 각 pca_fan_sweep --levels 0 100 0 --seconds 4 --allow-full-duty --capture-camera --camera-exposure-us 3000 --camera-gain 8 --enable-output 1회. 런 사이 착지 물체 제거.\n검증: 대상 readback 100% ±0.05%p, 비대상 0%, fault·watchdog 없음, 종료 OFF, 로그 PASS. 1720과 같은 방법(놓기 후 3프레임 Δ, ΔON−ΔOFF)과 학생 현장 관찰(낙하 방향이 팬마다 달라지는지)을 함께 보고함.\n범위 밖: 발열·전압 측정(학생 지시로 생략), 다중 팬 동시 100%, live_dock·폐루프의 상한 변경, 확증 반복.\n중단 기준: 비대상 팬 회전, 이상 소음·진동·냄새·연기, readback 이상 시 Ctrl+C 후 플러그 분리.\n학생 실행: 계획 승인, 팬 조준·전원, ENABLE, 낙하, 결과 승인. 에이전트는 실물 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T17:47:09+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T17:48:32+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}

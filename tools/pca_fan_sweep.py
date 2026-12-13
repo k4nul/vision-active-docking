@@ -117,6 +117,8 @@ def main(argv=None):
                    help="With --capture-camera: fixed camera exposure in microseconds")
     p.add_argument("--camera-gain", type=float,
                    help="With --capture-camera: fixed camera analogue gain")
+    p.add_argument("--allow-full-duty", action="store_true",
+                   help="Bench only: allow one single-fan step above 85%% (up to 100%%), each step <= 5 s")
     p.add_argument("--enable-output", action="store_true",
                    help="Write nonzero PWM (otherwise preview only)")
     args = p.parse_args(argv)
@@ -133,6 +135,14 @@ def main(argv=None):
     except ValueError as exc:
         p.error(str(exc))
     top = max(max(d.values()) for _, d in plan)
+    if args.allow_full_duty:
+        over = [d for _, d in plan if max(d.values()) > 85]
+        if (not cfg.actuator.four_fan_bench or args.combo or args.channel == "ALL"
+                or args.continuous or args.seconds > 5 or len(over) > 1):
+            p.error("--allow-full-duty needs the four-fan bench config, one fan, at most one step "
+                    "above 85% and steps of 5 s or less")
+        from dataclasses import replace
+        cfg = replace(cfg, actuator=replace(cfg.actuator, max_duty=100, bench_full_duty=True))
     if not isfinite(args.seconds) or args.seconds <= 0 or not 1 <= args.rate <= 100:
         p.error("seconds must be positive and rate within 1..100 Hz")
     if any(not 0 <= lv <= 100 for lv in args.levels) or top > cfg.actuator.max_duty:
@@ -157,7 +167,8 @@ def main(argv=None):
     actuator, bus = build_actuator(args, cfg)
     log = JsonlLog("pca-fan-sweep", {"config": cfg.source, "fake": args.fake,
                                      "actuator": a.__dict__, "rate_hz": args.rate,
-                                     "steps": len(plan), "capture_camera": args.capture_camera},
+                                     "steps": len(plan), "capture_camera": args.capture_camera,
+                                     "allow_full_duty": args.allow_full_duty},
                    enabled=not args.no_log)
     period = 1.0 / args.rate
     camera = None
