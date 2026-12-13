@@ -13,5 +13,127 @@
     "stage": "scout",
     "replicates": 1
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "off-1",
+      "condition": "fan-off-invalid-no-drop",
+      "log": "logs/raw/20261213-172627-fan-direction-off-1.jsonl",
+      "sha256": "e919352d3db89640d00f03d0f9a34db9dba87dc63bd6fcc3d1c0fc79b1713625",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8, 실측 20.1 Hz, 실제 노출 2983~2992 us. 팬 출력 없음. 측정 무효: 1프레임에 캐노피가 화면 가장자리로 빠지는 중이며 이후 빈 화면, 녹화 시작 전에 낙하한 것으로 보임(PNG 육안). 마커 검출 0.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:31:03+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.839,
+        "duration_s": 24.991949999999633,
+        "mean_rate_hz": 20.086467842645625,
+        "max_gap_s": 0.053660000001400476,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "n-sweep-1",
+      "condition": "N-50",
+      "log": "logs/raw/20261213-172846-fan-direction-n-sweep-1.jsonl",
+      "sha256": "bd5d2379b991e334ff47e902fa8b7718a2d62c06cd3f576c6177bc39cabf00e7",
+      "rate": 20.0,
+      "applied": "pca_fan_sweep N 0/50/0 각 4 s, 실제 readback N 50.0%·S/E/W 0%, 50% 구간 host 18557.644~18561.604 s(카메라 프레임 약 84~164), release_cue 18557.668 s, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: N 팬 회전.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:31:04+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 240,
+        "steps": 3,
+        "max_gap_s": 0.05303393600115669,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "n-camera-1",
+      "condition": "N-50-marker-out-of-view",
+      "log": "logs/raw/20261213-172849-fan-direction-n-camera-1.jsonl",
+      "sha256": "49edbe1fe3b7e498e20da5aeef449d8413e939f17d4040b6b17ea5e4ccdb512b",
+      "rate": 20.0,
+      "applied": "pca_fan_sweep 연계 camera_check --exposure-us 3000 --gain 8, 실측 약 20 Hz, 실제 노출 2983~2992 us. 손 분리 약 101~102(육안), 팬 50% 구간 안. 마커가 놓기 전후 내내 화면 아래 가장자리에 걸려 검출 0으로 방향 정량 불가. 육안상 캐노피는 106~114에서 화면 왼쪽 위로 이동해 이탈.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:31:04+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "startup_window_s": 1.0,
+        "tick_checked": true,
+        "host": {
+          "n": 480,
+          "expected": 479.966,
+          "duration_s": 23.948280000000523,
+          "mean_rate_hz": 20.001436428837042,
+          "max_gap_s": 0.05850999999893247,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            9.38,
+            17.86,
+            22.17,
+            47.36,
+            47.74,
+            50.49,
+            49.35,
+            50.22,
+            49.66,
+            50.01,
+            50.08,
+            50.07,
+            49.87,
+            49.98,
+            50.95,
+            49.01,
+            50.1,
+            49.81,
+            50.02,
+            50.12,
+            50.18,
+            49.58,
+            50.0
+          ],
+          "full_duration_s": 24.99228999999832
+        },
+        "sensor": {
+          "n": 482,
+          "expected": 481.875,
+          "duration_s": 24.04374,
+          "mean_rate_hz": 20.005207176587337,
+          "max_gap_s": 0.04999600000000015,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            49.987,
+            49.987,
+            49.99,
+            49.987,
+            49.986,
+            49.988,
+            49.986,
+            49.986,
+            49.989,
+            49.986,
+            49.988,
+            49.987,
+            49.986,
+            49.988,
+            49.987,
+            49.987,
+            49.986,
+            49.987,
+            49.987,
+            49.986,
+            49.988
+          ],
+          "full_duration_s": 25.093469
+        }
+      }
+    }
+  ]
 }

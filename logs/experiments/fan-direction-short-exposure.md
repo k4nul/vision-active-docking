@@ -16,6 +16,9 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| off-1 | fan-off-invalid-no-drop | logs/raw/20261213-172627-fan-direction-off-1.jsonl | camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8, 실측 20.1 Hz, 실제 노출 2983~2992 us. 팬 출력 없음. 측정 무효: 1프레임에 캐노피가 화면 가장자리로 빠지는 중이며 이후 빈 화면, 녹화 시작 전에 낙하한 것으로 보임(PNG 육안). 마커 검출 0.\n | PASS |
+| n-sweep-1 | N-50 | logs/raw/20261213-172846-fan-direction-n-sweep-1.jsonl | pca_fan_sweep N 0/50/0 각 4 s, 실제 readback N 50.0%·S/E/W 0%, 50% 구간 host 18557.644~18561.604 s(카메라 프레임 약 84~164), release_cue 18557.668 s, watchdog·fault 없음, close 전 채널 OFF. 학생 관찰: N 팬 회전.\n | PASS |
+| n-camera-1 | N-50-marker-out-of-view | logs/raw/20261213-172849-fan-direction-n-camera-1.jsonl | pca_fan_sweep 연계 camera_check --exposure-us 3000 --gain 8, 실측 약 20 Hz, 실제 노출 2983~2992 us. 손 분리 약 101~102(육안), 팬 50% 구간 안. 마커가 놓기 전후 내내 화면 아래 가장자리에 걸려 검출 0으로 방향 정량 불가. 육안상 캐노피는 106~114에서 화면 왼쪽 위로 이동해 이탈.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
