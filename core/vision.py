@@ -148,15 +148,15 @@ class MarkerDetector:
             self._detect = lambda g: aruco.detectMarkers(g, dictionary, parameters=params)
         self.valid_ids = set(cfg.valid_marker_ids)
 
-    def detect(self, gray):
+    def detect_quads(self, gray):
         corners, ids, _ = self._detect(gray)
         if ids is None:
             return []
-        hits = []
-        for quad, ident in zip(corners, ids.flatten()):
-            pts = quad.reshape(-1, 2)
-            hits.append(MarkerHit(int(ident), float(pts[:, 0].mean()), float(pts[:, 1].mean())))
-        return hits
+        return [(int(ident), quad.reshape(4, 2)) for quad, ident in zip(corners, ids.flatten())]
+
+    def detect(self, gray):
+        return [MarkerHit(ident, float(pts[:, 0].mean()), float(pts[:, 1].mean()))
+                for ident, pts in self.detect_quads(gray)]
 
 
 def _inside(marker, bbox, margin):
