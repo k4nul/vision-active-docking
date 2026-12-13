@@ -16,6 +16,9 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| run-1 | exposure-3000-gain-8 | logs/raw/20261213-171412-short-exposure-run-1.jsonl | camera_check --seconds 15 --save 300 --defer-save --exposure-us 3000 --gain 8, IMX708 320x240, 실측 20.1 Hz(check_log), 실제 ExposureTime 2983~2992 us, AnalogueGain 8.0, 팬 전원 OFF(학생 보고 전제). 손에 든 구간 마커 1~62 연속 검출. 손 분리 56(55 접촉, 육안 ±1), 마커 마지막 검출 62, 상자 화면 이탈 64(63 가장자리), 캐노피 이탈 69.\n | PASS |
+| run-2 | exposure-3000-gain-8 | logs/raw/20261213-171610-short-exposure-run-2.jsonl | camera_check --seconds 15 --save 300 --defer-save --exposure-us 3000 --gain 8, IMX708 320x240, 실측 20.1 Hz(check_log), 실제 ExposureTime 2983~2992 us, AnalogueGain 8.0, 팬 전원 OFF(학생 보고 전제). 촬영 시작 직후 낙하(손에 든 구간 약 0.15 s). 손 분리 4(3 접촉, 육안 ±1), 마커 마지막 검출 13, 상자 화면 이탈 15(14 가장자리), 캐노피 이탈 20.\n | PASS |
+| run-3 | exposure-3000-gain-8 | logs/raw/20261213-171643-short-exposure-run-3.jsonl | camera_check --seconds 15 --save 300 --defer-save --exposure-us 3000 --gain 8, IMX708 320x240, 실측 20.1 Hz(check_log), 실제 ExposureTime 2983~2992 us, AnalogueGain 8.0, 팬 전원 OFF(학생 보고 전제). 촬영 시작 직후 낙하(손에 든 구간 약 0.1 s). 손 분리 3(2 접촉, 육안 ±1), 마커 마지막 검출 4(이후 상자가 화면 아래 가장자리에 걸림), 상자 화면 이탈 11, 이후 캐노피가 렌즈를 덮음.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
