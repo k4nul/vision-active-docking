@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1241-four-fan-closed-loop",
+  "started_at": "2026-12-13T12:41:15+09:00",
+  "base": "22b3e11f0f8f5a4251eaf9a6e186c474ecf08432",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T12:41:24+09:00",
+      "original_at": null,
+      "body": "목표: hw/four-fan-bench에서 4팬 N/S/E/W 폐루프 경로를 구현함.\n단계: 벡터 분배 및 fan_geometry를 구현하고 control/runtime/live_dock과 actuator_watchdog_check에 연결함. CH0=N, CH1=S, CH2=E, CH3=W를 적용함.\n검증: 가상 구동으로 방향·채널, duty 제한, stale·fault·watchdog OFF, CH4–15 OFF, 기존 3팬 회귀를 확인함. 실험은 Harness 사전등재와 ready 확인 후 진행함.\n결과 승인 후 AGENTS.md §0을 포함한 관련 문서를 갱신함.\n범위 밖: 실물 기동·유지 Duty, 실물 watchdog, 조합 시험, camera_check 재시험, 브랜치 병합, 3팬 장기 유지 결정, AI trailer 결정.\n학생 실행: 이번 단계는 가상 검증만 포함함. 학생이 Harness에서 계획과 결과를 각각 승인함.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T12:41:24+09:00",
+      "original_at": null,
+      "body": "승인해"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T12:42:30+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T12:42:43+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
