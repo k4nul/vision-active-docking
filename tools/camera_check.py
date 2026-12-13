@@ -7,6 +7,7 @@ for offline replay with tools.live_dock --source folder:<dir>.
     python3 -m tools.camera_check --source synthetic     # no camera
 """
 import argparse
+from math import isfinite
 import statistics
 
 from core.camera import open_source
@@ -30,12 +31,18 @@ def main(argv=None):
     p.add_argument("--source", default="picamera")
     p.add_argument("--seconds", type=float, default=5.0)
     p.add_argument("--save", type=int, default=0, help="Save the first N frames as PNG")
+    p.add_argument("--startup-window", type=float, default=0.0,
+                   help="Report intervals starting in this many seconds separately")
     p.add_argument("--no-log", action="store_true")
     args = p.parse_args(argv)
+    if not isfinite(args.startup_window) or not 0 <= args.startup_window < args.seconds:
+        p.error("--startup-window must be nonnegative and shorter than --seconds")
     cfg = load_config(args)
     cam = cfg.camera
     source = open_source(args.source, cam.width, cam.height, cam.fps_target, realtime=True)
-    log = JsonlLog("camera-check", {"config": cfg.source, "source": source.info},
+    log = JsonlLog("camera-check", {"config": cfg.source, "source": source.info,
+                                    "startup_window_s": args.startup_window,
+                                    "requested_capture_s": args.seconds},
                    enabled=not args.no_log)
     save_dir = None
     if args.save:
@@ -44,6 +51,7 @@ def main(argv=None):
         save_dir.mkdir(parents=True, exist_ok=True)
         import cv2
     host, sensor, shape = [], [], None
+    shape_ok = True
     try:
         first = None
         while True:
@@ -58,13 +66,16 @@ def main(argv=None):
             if meta.get("sensor_ts_ns"):
                 sensor.append(meta["sensor_ts_ns"] / 1e9)
             shape = frame.shape
+            shape_ok &= shape[:2] == (cam.height, cam.width)
             if save_dir and len(host) <= args.save:
                 cv2.imwrite(str(save_dir / f"frame-{len(host):05d}.png"), frame)
             log.write({"type": "frame", "i": len(host), "t": round(t, 5), **meta})
     finally:
         source.close()
     duration = host[-1] - host[0] if len(host) > 1 else 0.0
+    ok = bool(host) and shape_ok
     summary = {"type": "summary", "frames": len(host), "shape": shape,
+               "exit_code": 0 if ok else 1,
                "fps": round((len(host) - 1) / duration, 2) if duration else None,
                "host_interval": interval_stats(host),
                "sensor_interval": interval_stats(sensor),
@@ -76,7 +87,6 @@ def main(argv=None):
             print(f"{key}: {value}")
     if save_dir:
         print(f"frames: {save_dir}")
-    ok = bool(host) and shape is not None and shape[1] == cam.width and shape[0] == cam.height
     print("CAMERA CHECK", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

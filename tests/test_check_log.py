@@ -54,3 +54,38 @@ def test_sweep_checks_each_step_and_detects_missing_tick(tmp_path, monkeypatch):
     problems, _ = inspect(log, 20)
     assert "step 1: expected 4 samples, found 3" in problems
     assert "step 1: nonconsecutive ticks" in problems
+
+
+def test_camera_reports_startup_and_checks_both_retained_clocks(tmp_path):
+    from tools.check_log import inspect
+
+    path = tmp_path / "camera.jsonl"
+    header = {"type": "header", "tool": "camera-check", "revision": "abc1234",
+              "startup_window_s": 1.0, "requested_capture_s": 10}
+    # The 400-ms initial gap ends inside the startup window. The interval
+    # beginning at exactly 1.0 seconds is also part of startup.
+    times_ms = [0, *range(400, 1501, 50)]
+    frames = [{"type": "frame", "i": i, "t": t / 1000, "sensor_ts_ns": t * 1_000_000}
+              for i, t in enumerate(times_ms, 1)]
+    summary = {"type": "summary", "frames": len(frames), "exit_code": 0, "fps_target": 20}
+
+    def write():
+        path.write_text("".join(json.dumps(row) + "\n" for row in [header, *frames, summary]))
+
+    write()
+    problems, stats = inspect(path, 20)
+    assert not problems
+    assert stats["sensor"]["startup_intervals_ms"] == [400, *([50] * 13)]
+    assert stats["host"]["n"] == 10
+
+    for frame in frames[-3:]:
+        frame["sensor_ts_ns"] += 250_000_000
+    write()
+    problems, stats = inspect(path, 20)
+    assert "sensor: maximum gap exceeds limit" in problems
+    assert stats["host"]["max_gap_s"] < 0.075
+
+    frames.pop(2)
+    summary["frames"] -= 1
+    write()
+    assert "nonconsecutive camera ticks" in inspect(path, 20)[0]

@@ -18,6 +18,9 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
             headers = [r for r in records if r.get("type") == "header"]
             if len(headers) == 1 and headers[0].get("tool") == "pca-fan-sweep":
                 return _inspect_sweep(records, headers[0], rate, count_tol, gap_factor)
+            camera = len(headers) == 1 and headers[0].get("tool") == "camera-check"
+            if camera and headers[0].get("startup_window_s", 0) > 0:
+                return _inspect_camera(records, headers[0], rate, count_tol, gap_factor)
             watchdog = len(headers) == 1 and headers[0].get("tool") == "actuator-watchdog-check"
             summaries = [r for r in records if r.get("type") == "summary"]
             if len(headers) != 1 or records[0].get("type") != "header" or not headers[0].get("revision") or headers[0].get("revision") == "unknown":
@@ -79,6 +82,47 @@ def _inspect_samples(rows, rate, time_col, tick_col, has_tick, count_tol, gap_fa
     if has_tick and any(b-a != 1 for a,b in zip(ticks,ticks[1:])):
         problems.append("nonconsecutive ticks")
     return problems, {"n":len(times),"expected":round(expected,3),"duration_s":duration,"mean_rate_hz":(len(times)-1)/duration if duration>0 else None,"max_gap_s":max(gaps),"tick_checked":has_tick}
+
+def _inspect_camera(records, header, rate, count_tol, gap_factor):
+    problems = []
+    frames = [row for row in records if row.get("type") == "frame"]
+    window = float(header["startup_window_s"])
+    requested = float(header["requested_capture_s"])
+    if not (math.isfinite(requested) and 0 < window < requested):
+        raise ValueError("invalid camera startup window or capture duration")
+    if records[0] is not header or header.get("revision") in (None, "", "unknown"):
+        problems.append("missing or invalid revision header")
+    summaries = [row for row in records if row.get("type") == "summary"]
+    final = records[-1]
+    if (len(summaries) != 1 or final.get("type") != "summary"
+            or final.get("exit_code") != 0 or final.get("frames") != len(frames)
+            or final.get("fps_target") != rate):
+        problems.append("missing or inconsistent successful camera summary")
+    if any(row.get("type") == "fault" for row in records):
+        problems.append("fault record")
+    if [row.get("i") for row in frames] != list(range(1, len(frames) + 1)):
+        problems.append("nonconsecutive camera ticks")
+    summary = {"n": len(frames), "startup_window_s": window, "tick_checked": bool(frames)}
+    for name, field, units in (("host", "t", 1), ("sensor", "sensor_ts_ns", 1_000_000_000)):
+        if len(frames) < 2:
+            problems.append(f"{name}: fewer than two samples")
+            continue
+        times = [row[field] for row in frames]
+        if not all(type(t) in (int, float) and math.isfinite(t) for t in times):
+            raise ValueError(f"{name}: missing or invalid timestamp")
+        if any(a >= b for a, b in zip(times, times[1:])):
+            problems.append(f"{name}: timestamps not strictly increasing")
+        relative = [(t - times[0]) / units for t in times]
+        offset = next((i for i, t in enumerate(relative) if t > window), len(frames))
+        startup_gaps = [round((b - a) * 1000, 3)
+                        for a, b in zip(relative[:offset], relative[1:offset + 1])]
+        retained = [{"t": t, "i": row["i"]} for t, row in zip(relative[offset:], frames[offset:])]
+        issues, stats = _inspect_samples(retained, rate, "t", "i", True, count_tol, gap_factor)
+        problems.extend(f"{name}: {issue}" for issue in issues)
+        summary[name] = {**stats, "startup_intervals_ms": startup_gaps,
+                         "full_duration_s": relative[-1]}
+    return problems, summary
+
 
 def _inspect_sweep(records, header, rate, count_tol, gap_factor):
     problems = []

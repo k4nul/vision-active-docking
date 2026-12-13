@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1332-hwp3-camera-recheck-continuation",
+  "started_at": "2026-12-13T13:32:46+09:00",
+  "base": "5a1f274fcbe133b455901a5a78ac7092b8c49777",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:32:46+09:00",
+      "original_at": null,
+      "body": "승인"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T13:32:46+09:00",
+      "original_at": null,
+      "body": "목표: 기존 HW-P3 사전등재 69706e0의 카메라 시작 안정화 기준을 그대로 적용해 현재 브랜치에서 재시험함.\n준비: 원본 camera_check 로그를 보존함. host 및 sensor 각각 첫 프레임부터 1.0초 이내에 시작하는 간격을 별도 보고하고 이후만 판정하도록 Harness 검사 경로를 준비하고 가상 로그 검사를 수행함. 기존 사전등재와 노트북 미커밋 기록을 보존함.\n1단계: 학생이 팬 전원 OFF, 기본 320×240·목표 20 FPS, camera_check 10초, PNG 40장으로 측정함. 시작 이후 host 및 sensor 최대 간격 <200 ms, 양쪽 평균 FPS ≥18, 크기 일치, 캡처 오류 0, throttled=0x0을 확인함. 결과를 먼저 보고함.\n2단계: 1단계 통과 후 학생이 팬 전원 OFF, --source picamera --actuator none, 30초 live_dock을 실행함. 30초 완주, exit 0, 540 프레임 이상, p95 지연 <50 ms를 확인함.\n중단: 인식 실패, 오류, throttled 비영, 재부팅 또는 팬 움직임의 첫 건에서 중단함. 1단계 FAIL에서는 live_dock을 실행하지 않음.\n학생 실행: 사전등재 commit·push 및 ready 확인 후 학생이 현장에서 실행함. 카메라 설정 변경, 팬 출력, 추적 성능 주장은 범위 밖임.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T13:33:15+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:33:27+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
