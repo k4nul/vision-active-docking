@@ -32,6 +32,13 @@
       "at": "2026-12-13T17:31:03+09:00",
       "original_at": null,
       "body": "했어 N 팬 돌았어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T17:36:11+09:00",
+      "original_at": null,
+      "body": "했어"
     }
   ]
 }

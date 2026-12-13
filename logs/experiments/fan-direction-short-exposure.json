@@ -134,6 +134,127 @@
           "full_duration_s": 25.093469
         }
       }
+    },
+    {
+      "id": "off-2",
+      "condition": "fan-off",
+      "log": "logs/raw/20261213-173250-fan-direction-off-2.jsonl",
+      "sha256": "9d754915f5ba90948726685e7f7c6c2c53bb61ad5f702fa267a2b4346dbd56c4",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8, 실측 약 20 Hz, 팬 출력 없음. 마커 1~89 연속 검출. 손 분리 86(85 접촉, 육안 ±1). 마커 중심 86 (103.0,204.5) → 89 (79.0,204.2), 3프레임 Δ=(-24.0,-0.3) px. 89 이후 상자가 화면 왼쪽 아래로 이탈.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:36:12+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.881,
+        "duration_s": 24.994040000001405,
+        "mean_rate_hz": 20.084788213508972,
+        "max_gap_s": 0.05564999999842257,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "n-sweep-2",
+      "condition": "N-50",
+      "log": "logs/raw/20261213-173358-fan-direction-n-sweep-2.jsonl",
+      "sha256": "bdeb6e6e3f3dc69c2f1119718b7266093f72515b813caa930c0a2fc9bb574fde",
+      "rate": 20.0,
+      "applied": "pca_fan_sweep N 0/50/0 각 4 s, readback N 50.0%·S/E/W 0%, 50% 구간 host 18870.114~18874.072 s(카메라 프레임 약 82~162), release_cue 18870.137 s, watchdog·fault 없음, close 전 채널 OFF.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:36:12+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 240,
+        "steps": 3,
+        "max_gap_s": 0.053030384002340725,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "n-camera-2",
+      "condition": "N-50",
+      "log": "logs/raw/20261213-173401-fan-direction-n-camera-2.jsonl",
+      "sha256": "023ab1fabf216190f88aec22386713631b9ec6f4e6a51731b94244ace7c0e885",
+      "rate": 20.0,
+      "applied": "pca_fan_sweep 연계 camera_check --exposure-us 3000 --gain 8, 실측 약 20 Hz. 마커 1~127 연속 검출. 손 분리 124(123 접촉, 육안 ±1), N 50% 구간 안. 마커 중심 124 (116.0,194.2) → 127 (83.2,162.5), 3프레임 Δ=(-32.8,-31.7) px.\n",
+      "registration": "a694ebf18f2daf7c333184cb5131edf87c158ea3",
+      "at": "2026-12-13T17:36:12+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "startup_window_s": 1.0,
+        "tick_checked": true,
+        "host": {
+          "n": 480,
+          "expected": 479.914,
+          "duration_s": 23.94568000000072,
+          "mean_rate_hz": 20.003608166482874,
+          "max_gap_s": 0.05431999999927939,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            12.4,
+            13.09,
+            25.02,
+            49.5,
+            48.59,
+            49.92,
+            49.89,
+            49.89,
+            50.15,
+            49.74,
+            50.16,
+            49.86,
+            50.97,
+            48.92,
+            50.13,
+            50.14,
+            49.6,
+            50.42,
+            49.58,
+            51.1,
+            49.05,
+            49.9,
+            51.0
+          ],
+          "full_duration_s": 24.994699999999284
+        },
+        "sensor": {
+          "n": 482,
+          "expected": 481.874,
+          "duration_s": 24.043687,
+          "mean_rate_hz": 20.005251274482156,
+          "max_gap_s": 0.04999099999999945,
+          "tick_checked": true,
+          "startup_intervals_ms": [
+            49.987,
+            49.987,
+            49.992,
+            49.986,
+            49.986,
+            49.987,
+            49.985,
+            49.989,
+            49.986,
+            49.986,
+            49.988,
+            49.987,
+            49.986,
+            49.987,
+            49.988,
+            49.985,
+            49.988,
+            49.984,
+            49.988,
+            49.988,
+            49.987
+          ],
+          "full_duration_s": 25.093414
+        }
+      }
     }
   ]
 }
