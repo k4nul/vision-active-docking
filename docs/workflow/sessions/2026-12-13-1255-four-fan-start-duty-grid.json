@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1255-four-fan-start-duty-grid",
+  "started_at": "2026-12-13T12:55:07+09:00",
+  "base": "9878073ad2ad262fbd4edaa9cee6682be471098b",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T12:55:07+09:00",
+      "original_at": null,
+      "body": "승인"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T12:55:08+09:00",
+      "original_at": null,
+      "body": "목표: 4팬별 정지 상태에서 처음 회전이 관찰되는 Duty 격자를 HW-P0 탐색 n=1로 확인함.\n준비: pca_fan_sweep에 단계별 명령 tick과 시각을 기록함. 무결성 검사는 각 구동 단계 내부를 검사하고 observation 응답 대기는 제외함. 가상 PCA에서 정상과 누락 tick 양성 대조를 확인함.\n실물 조건: N/S/E/W를 단일 팬씩 0 10 0 20 0 30 0% 순으로 적용함. 단계당 2초, 명령 갱신 20 Hz, 고정 매핑 N0/S1/E2/W3, 4팬 설정 사용. 매 0% 구간에서 완전 정지를 확인하고 observation에 정지·회전·소음을 기록함.\n판정: 최초 회전 관찰 격자 또는 30%까지 미회전을 팬별 보고함. 명령과 readback 차이 ≤0.05%p, 비대상 OFF, fault·watchdog 만료 없음, 종료 전 출력 전부 OFF 및 로그 무결성을 확인함.\n중단: 정지 미확인, 비대상 팬 움직임, 이상 소음·진동, readback 이상, fault, watchdog 만료 시 즉시 중단함. 차단 스위치를 손 닿는 곳에 둠.\n학생 실행: 사전등재 commit·push, ready 확인 이후 학생이 현장에서 대화형 터미널로 실행하고 ENABLE 및 관찰을 직접 입력함.\n범위 밖: 유지 Duty, 실물 watchdog, 조합 시험, 카메라 재시험, 폐루프 실물 구동.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T12:55:24+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T12:55:36+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}

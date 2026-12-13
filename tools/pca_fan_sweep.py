@@ -98,7 +98,8 @@ def main(argv=None):
     raise_on_sigterm()
     actuator, bus = build_actuator(args, cfg)
     log = JsonlLog("pca-fan-sweep", {"config": cfg.source, "fake": args.fake,
-                                     "actuator": a.__dict__}, enabled=not args.no_log)
+                                     "actuator": a.__dict__, "rate_hz": args.rate,
+                                     "steps": len(plan)}, enabled=not args.no_log)
     period = 1.0 / args.rate
     try:
         actuator.open()
@@ -109,15 +110,17 @@ def main(argv=None):
             if not args.continuous or index == 0:
                 actuator.enable()
             print(f"step {index} starting: {label} {duty.values()}", flush=True)
+            samples = []
             start = time.monotonic()
             while time.monotonic() - start < args.seconds:
                 tick = time.monotonic()
                 actuator.command(duty)
+                samples.append({"tick": len(samples), "t": tick})
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
             outputs = actuator.read_outputs()
             record = {"type": "step", "index": index, "label": label,
                       "duty": dict(zip(FAN_FIELDS, duty.values())), "readback": outputs,
-                      "seconds": args.seconds, "status": actuator.status()}
+                      "seconds": args.seconds, "status": actuator.status(), "samples": samples}
             print(f"step {index}: {label} {duty.values()} readback {outputs}")
             if args.ask:
                 actuator.disable("step complete")

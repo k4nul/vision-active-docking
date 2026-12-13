@@ -1,4 +1,4 @@
-"""Check sampled CSV or live_dock JSONL before analysis. PASS is not a hardware pass."""
+"""Check sampled CSV or hardware JSONL before analysis. PASS is not a hardware pass."""
 import argparse
 import csv
 import json
@@ -16,6 +16,8 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
             if not records or any(not isinstance(r, dict) for r in records):
                 raise ValueError("missing or malformed records")
             headers = [r for r in records if r.get("type") == "header"]
+            if len(headers) == 1 and headers[0].get("tool") == "pca-fan-sweep":
+                return _inspect_sweep(records, headers[0], rate, count_tol, gap_factor)
             summaries = [r for r in records if r.get("type") == "summary"]
             if len(headers) != 1 or records[0].get("type") != "header" or not headers[0].get("revision") or headers[0].get("revision") == "unknown":
                 problems.append("missing or invalid revision header")
@@ -32,6 +34,13 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
             reader = csv.DictReader(f)
             rows = list(reader)
             has_tick = tick_col in (reader.fieldnames or [])
+    row_problems, summary = _inspect_samples(rows, rate, time_col, tick_col,
+                                             has_tick, count_tol, gap_factor)
+    return problems + row_problems, summary
+
+
+def _inspect_samples(rows, rate, time_col, tick_col, has_tick, count_tol, gap_factor):
+    problems = []
     times, ticks = [], []
     for row in rows:
         t = float(row[time_col])
@@ -58,6 +67,43 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
     if has_tick and any(b-a != 1 for a,b in zip(ticks,ticks[1:])):
         problems.append("nonconsecutive ticks")
     return problems, {"n":len(times),"expected":round(expected,3),"duration_s":duration,"mean_rate_hz":(len(times)-1)/duration if duration>0 else None,"max_gap_s":max(gaps),"tick_checked":has_tick}
+
+def _inspect_sweep(records, header, rate, count_tol, gap_factor):
+    problems = []
+    if records[0] is not header or header.get("revision") in (None, "", "unknown"):
+        problems.append("missing or invalid revision header")
+    if header.get("rate_hz") != rate:
+        problems.append("sweep rate differs from requested rate")
+    steps = [record for record in records if record.get("type") == "step"]
+    if not steps or header.get("steps") != len(steps):
+        problems.append("missing sweep steps")
+    if any(record.get("type") in ("fault", "interrupted") for record in records):
+        problems.append("fault or interrupted sweep")
+    close = records[-1]
+    outputs = close.get("outputs")
+    if close.get("type") != "close" or not isinstance(outputs, dict) or not outputs or any(outputs.values()):
+        problems.append("missing successful all-OFF close")
+    total, gaps = 0, []
+    tick_checked = bool(steps)
+    for index, step in enumerate(steps):
+        samples = step.get("samples", [])
+        if step.get("index") != index:
+            problems.append(f"step {index}: invalid step index")
+        expected = math.ceil(step["seconds"] * rate)
+        if len(samples) != expected:
+            problems.append(f"step {index}: expected {expected} samples, found {len(samples)}")
+        if samples and samples[0].get("tick") != 0:
+            problems.append(f"step {index}: invalid first tick")
+        issues, summary = _inspect_samples(samples, rate, "t", "tick", True,
+                                            count_tol, gap_factor)
+        problems.extend(f"step {index}: {issue}" for issue in issues)
+        total += summary["n"]
+        tick_checked &= summary.get("tick_checked", False)
+        if "max_gap_s" in summary:
+            gaps.append(summary["max_gap_s"])
+    return problems, {"n": total, "steps": len(steps),
+                      "max_gap_s": max(gaps, default=None), "tick_checked": tick_checked}
+
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
