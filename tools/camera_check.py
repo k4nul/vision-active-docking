@@ -38,6 +38,8 @@ def main(argv=None):
     p.add_argument("--startup-window", type=float, default=0.0,
                    help="Report intervals starting in this many seconds separately")
     p.add_argument("--no-log", action="store_true")
+    p.add_argument("--exposure-us", type=int, help="Fixed exposure time in microseconds (picamera only)")
+    p.add_argument("--gain", type=float, help="Fixed analogue gain (picamera only)")
     p.add_argument("--announce-ready", action="store_true",
                    help="Report the first valid frame to a synchronized capture caller")
     args = p.parse_args(argv)
@@ -47,11 +49,17 @@ def main(argv=None):
         p.error("--save must be nonnegative and positive with --defer-save")
     cfg = load_config(args)
     cam = cfg.camera
-    source = open_source(args.source, cam.width, cam.height, cam.fps_target, realtime=True)
+    try:
+        source = open_source(args.source, cam.width, cam.height, cam.fps_target, realtime=True,
+                             exposure_us=args.exposure_us, gain=args.gain)
+    except ValueError as exc:
+        p.error(str(exc))
     log = JsonlLog("camera-check", {"config": cfg.source, "source": source.info,
                                     "startup_window_s": args.startup_window,
                                     "requested_capture_s": args.seconds,
-                                    "defer_save": args.defer_save},
+                                    "defer_save": args.defer_save,
+                                    "exposure_request_us": args.exposure_us,
+                                    "gain_request": args.gain},
                    enabled=not args.no_log)
     save_dir = None
     if args.save:

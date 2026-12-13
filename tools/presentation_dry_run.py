@@ -24,6 +24,8 @@ def main(argv=None):
     parser.add_argument("--show", action="store_true", help="Show an annotated preview on this computer")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--no-log", action="store_true")
+    parser.add_argument("--exposure-us", type=int, help="Fixed exposure time in microseconds (picamera only)")
+    parser.add_argument("--gain", type=float, help="Fixed analogue gain (picamera only)")
     parser.add_argument("--release-frame", type=int, action="append", default=[],
                         help="Replay only: frame index (1-based) at which release is confirmed")
     args = parser.parse_args(argv)
@@ -49,10 +51,16 @@ def main(argv=None):
     if terminal and not args.quiet:
         print("Press Enter the moment the object is let go.", flush=True)
     targets = {"ACCEPT": cfg.accept_target, "REJECT": cfg.reject_target}
-    source = open_source(args.source, camera.width, camera.height, camera.fps_target,
-                         realtime=not replay or args.show)
+    try:
+        source = open_source(args.source, camera.width, camera.height, camera.fps_target,
+                             realtime=not replay or args.show,
+                             exposure_us=args.exposure_us, gain=args.gain)
+    except ValueError as exc:
+        parser.error(str(exc))
     log = JsonlLog("presentation-dry-run", {"config": cfg.source, "source": source.info,
-                                             "actuator": "none"}, enabled=not args.no_log)
+                                             "actuator": "none",
+                                             "exposure_request_us": args.exposure_us,
+                                             "gain_request": args.gain}, enabled=not args.no_log)
     phases = Counter()
     frames = guided = 0
     pending_release = None

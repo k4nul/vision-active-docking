@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-13-1655-short-exposure-release",
+  "started_at": "2026-12-13T16:55:23+09:00",
+  "base": "1dfc1c50edc06e7466266d67126b8c9486405a0b",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:55:24+09:00",
+      "original_at": null,
+      "body": "그냥 진행하자"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T16:55:24+09:00",
+      "original_at": null,
+      "body": "목표: 카메라 노출 시간을 짧게 고정해 놓기 직후 움직임 흐림을 줄이고, 놓기 후 마커 검출 시간이 1637 기준(자동 노출, 0.02 ± 0.08 s)보다 늘어나는지 확인함. 장치 구성 변경 전에도 적용 가능한 소프트웨어 조치임.\n근거: 1637 로그의 실제 노출 ExposureTime이 런 중앙값 약 10~13 ms, 최대 약 30~37 ms였고, 놓기 직후 상자 PNG가 흐려 마커 해독이 0~2프레임에서 끊김.\n단계:\n1. core/camera.py PicameraSource에 선택적 노출 시간(us)과 아날로그 게인 고정 인자를 추가함. 미지정 시 기존 자동 노출 동작을 그대로 유지함.\n2. tools/camera_check.py와 tools/presentation_dry_run.py에 --exposure-us, --gain 옵션을 추가하고 요청값을 헤더에, 프레임별 실제 ExposureTime·AnalogueGain을 로그에 기록함.\n3. 단위 테스트: 미지정 시 controls 불변, 지정 시 ExposureTime/AnalogueGain 전달 및 범위 검사(양수·프레임 시간 이하). 전체 pytest 통과.\n4. 사전등재 후 학생이 팬 전원 OFF에서 camera_check --seconds 15 --save 300 --defer-save --exposure-us 3000 --gain 8 을 3회 실행(런 사이 착지 물체 제거). 먼저 1회는 손에 든 정지 마커 검출이 되는지 scout로 확인하고, 안 되면 확증 런을 돌리지 않고 보고함.\n검증: 로그의 실제 노출이 요청값과 일치하는지(양성 대조), check_log 20 Hz PASS. 1637과 같은 방법으로 놓기 프레임·마커 마지막 검출·상자 이탈 프레임과 --release-frame 재생 추적 유지 프레임을 구해 1637 n=3과 mean ± sd로 비교함.\n범위 밖: 팬 출력, 장치 구성 변경, 기본 설정값 변경(옵션만 추가), 놓기 판정 방식 변경.\n학생 실행: 계획 승인, 팬 전원 OFF 확인 후 촬영, 결과 승인. 에이전트는 카메라·팬 실물 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T17:04:45+09:00",
+      "original_at": null,
+      "body": "깔떄기 제작 안할거고 그거 제외해봐"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-13T17:04:46+09:00",
+      "original_at": null,
+      "body": "학생 결정(2026-12-13, 채팅): HW-P6 깔때기·기계식 도킹 구조는 제작하지 않으며 남은 작업 범위에서 제외함."
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T17:11:08+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    }
+  ]
+}
