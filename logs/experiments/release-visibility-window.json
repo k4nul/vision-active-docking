@@ -13,5 +13,66 @@
     "stage": "diagnostic",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "run-1",
+      "condition": "fan-off-drop",
+      "log": "logs/raw/20261213-163938-visibility-run-1.jsonl",
+      "sha256": "46b4c23cf660dcb7f9b5690e3521210a3654f6b5909b69681074cfd10356a995",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 낙하 1회 포함: 손 분리 156(155 접촉, 육안 ±1), 마커 마지막 검출 158, 상자 화면 이탈 164(163 가장자리), 캐노피 이탈 173.\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:43:17+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 301,
+        "expected": 300.958,
+        "duration_s": 14.997910000000047,
+        "mean_rate_hz": 20.002787054996265,
+        "max_gap_s": 0.053909999998722924,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "run-2",
+      "condition": "fan-off-no-drop-invalid",
+      "log": "logs/raw/20261213-164015-visibility-run-2.jsonl",
+      "sha256": "27ac652b1ac9d35ba139515b9203722761e4923492be5f6bfe45b29ac8d3d1ee",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 측정 무효: 1프레임에 직전 런의 물체가 카메라 위에 있고 이후 전 구간 렌즈가 가려져 낙하 장면 없음(PNG 육안).\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:43:18+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 301,
+        "expected": 300.95,
+        "duration_s": 14.997520000000804,
+        "mean_rate_hz": 20.003307213458218,
+        "max_gap_s": 0.05544999999983702,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "run-3",
+      "condition": "fan-off-no-drop-invalid",
+      "log": "logs/raw/20261213-164051-visibility-run-3.jsonl",
+      "sha256": "c1fb800c5479127a1bb95287ac5b2adbfa146b2e797ba3bde9cff4fc046b8ea6",
+      "rate": 20.0,
+      "applied": "camera_check --seconds 15 --save 300 --defer-save, IMX708 320x240, 실측 20.0 Hz(check_log), 팬 전원 OFF(학생 보고 전제). 측정 무효: 시작 시 물체가 카메라 위에 있고 약 111프레임까지 근접 물체로 가려진 뒤 빈 화면이며 낙하 장면 없음(PNG 육안).\n",
+      "registration": "8bf67bcd977574845d08bb05c4bc93b9b4a52417",
+      "at": "2026-12-13T16:43:18+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 301,
+        "expected": 300.956,
+        "duration_s": 14.997779999999693,
+        "mean_rate_hz": 20.002960438145255,
+        "max_gap_s": 0.055990000000747386,
+        "tick_checked": true
+      }
+    }
+  ]
 }
