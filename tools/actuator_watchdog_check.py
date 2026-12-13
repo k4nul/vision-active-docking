@@ -31,6 +31,8 @@ def main(argv=None):
     p.add_argument("--enable-output", action="store_true")
     args = p.parse_args(argv)
     cfg = load_config(args)
+    if cfg.bench_only:
+        p.error("four-fan bench config is for pca9685_check/pca_fan_sweep only")
     a = cfg.actuator
     if not 1 <= args.duty <= a.max_duty:
         p.error(f"--duty must be within 1..{a.max_duty}")

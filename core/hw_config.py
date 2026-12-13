@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from math import isfinite
 
-from core.actuator import ActuatorConfig
+from core.actuator import ActuatorConfig, FOUR_BENCH_MAP
 from core.three_fan import ThreeFanControlConfig, FanGeometry, FAN_NAMES, default_geometry
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "hardware-rpi-pca9685.yaml"
@@ -49,6 +49,7 @@ class TargetConfig:
     accept_target: tuple = (160, 120)
     reject_target: tuple = (290, 120)
     source: str = "built-in defaults"
+    bench_only: bool = False  # four-fan bench config: HW tools only, no closed loop
 
 
 def from_dict(data: dict, source="dict") -> TargetConfig:
@@ -57,7 +58,11 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     act = data.get("actuators", {})
     vis = data.get("vision", {})
     ctl = data.get("control", {})
-    if act.get("fan_count", 3) != 3 or pwm.get("unused_channels",[3]) != [3]:
+    four = act.get("fan_count", 3) == 4
+    if four:
+        if pwm.get("unused_channels", []) != [] or data.get("fan_geometry") is not None:
+            raise ValueError("Four-fan bench config: no unused fan channels and no fan_geometry")
+    elif act.get("fan_count", 3) != 3 or pwm.get("unused_channels",[3]) != [3]:
         raise ValueError("Active configuration requires three fans and CH3 unused")
     camera = CameraConfig(
         width=int(cam.get("width", 320)), height=int(cam.get("height", 240)),
@@ -76,7 +81,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         max_duty=int(act.get("max_duty_percent", 85)),
         command_timeout_s=float(act.get("command_timeout_ms", 300)) / 1000,
         verify_readback=bool(act.get("verify_readback", True)),
-        oe_gpio=pwm.get("oe_gpio"))
+        oe_gpio=pwm.get("oe_gpio"),
+        four_fan_bench=four)
     vision = VisionConfig(
         roi=tuple(vis.get("roi", (0, 0, camera.width, camera.height))),
         background_frames=int(vis.get("background_frames", 15)),
@@ -96,7 +102,9 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     dead = ctl.get("deadzone_xy", (15, 15))
     thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))
     duties = ctl.get("candidate_duty", (50, 65, 85))
-    if actuator.channel_map != {"F1":0,"F2":1,"F3":2}:
+    if four and actuator.channel_map != FOUR_BENCH_MAP:
+        raise ValueError("Four-fan bench config requires N=0,S=1,E=2,W=3")
+    if not four and actuator.channel_map != {"F1":0,"F2":1,"F3":2}:
         raise ValueError("Legacy channel mapping forbidden in active configuration")
     raw = data.get("fan_geometry")
     if raw is not None and set(raw) != set(FAN_NAMES):
@@ -119,7 +127,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         if len(target)!=2 or not all(isfinite(v) for v in target) or not (0<=target[0]<camera.width and 0<=target[1]<camera.height):
             raise ValueError("Invalid target coordinates")
     return TargetConfig(camera=camera,actuator=actuator,vision=vision,control=control,
-                        accept_target=accept,reject_target=reject,source=source)
+                        accept_target=accept,reject_target=reject,source=source,
+                        bench_only=four)
 
 
 def load(path=None, warn=print) -> TargetConfig:

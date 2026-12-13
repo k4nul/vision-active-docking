@@ -8,13 +8,24 @@ loop stalls. Ctrl+C, errors and exit write all channels OFF.
     python3 -m tools.pca_fan_sweep --channel F1 --enable-output --ask   # HW-P0
     python3 -m tools.pca_fan_sweep --channel ALL --levels 0 60 0 --enable-output
     python3 -m tools.pca_fan_sweep --combo F1=60,F2=60 --seconds 2 --enable-output
+    python3 -m tools.pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel N
 """
 import argparse
 import time
 
 from core.actuator import ActuatorFault
-from core.three_fan import FAN_FIELDS, FAN_NAMES
-from core.protocol import ThreeFanDuty as FanDuty, THREE_OFF as OFF
+from core.three_fan import FAN_FIELDS as THREE_FIELDS
+from core.protocol import ThreeFanDuty, THREE_OFF, FanDuty as FourFanDuty, OFF as FOUR_OFF
+
+FOUR_FIELDS = {"N": "north", "S": "south", "E": "east", "W": "west"}
+# Selected from the loaded config in main(): three-fan (F1..F3) or four-fan bench (N/S/E/W).
+FAN_FIELDS, FanDuty, OFF = THREE_FIELDS, ThreeFanDuty, THREE_OFF
+
+
+def select_contract(four):
+    global FAN_FIELDS, FanDuty, OFF
+    FAN_FIELDS, FanDuty, OFF = ((FOUR_FIELDS, FourFanDuty, FOUR_OFF) if four
+                                else (THREE_FIELDS, ThreeFanDuty, THREE_OFF))
 from tools._hw import (JsonlLog, add_common_args, build_actuator, confirm_live,
                        load_config, raise_on_sigterm)
 
@@ -25,7 +36,8 @@ def parse_combo(text):
         name, _, value = item.partition("=")
         name = name.strip().upper()
         if name not in FAN_FIELDS or not value.strip().isdigit():
-            raise ValueError(f"Bad combo item {item!r}; use e.g. F1=60,F2=60")
+            raise ValueError(f"Bad combo item {item!r}; use names {'/'.join(FAN_FIELDS)}, e.g. "
+                             f"{list(FAN_FIELDS)[0]}=60")
         duty[FAN_FIELDS[name]] = int(value)
     return FanDuty(**duty)
 
@@ -34,6 +46,8 @@ def build_plan(args):
     if args.combo:
         combo = parse_combo(args.combo)
         return [("combo", combo), ("combo", OFF)]
+    if args.channel != "ALL" and args.channel not in FAN_FIELDS:
+        raise ValueError(f"--channel must be one of {', '.join(FAN_FIELDS)} or ALL for this config")
     names = list(FAN_FIELDS) if args.channel == "ALL" else [args.channel]
     return [(n, FanDuty(**{FAN_FIELDS[n]: level})) for n in names for level in args.levels]
 
@@ -42,7 +56,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(p)
-    p.add_argument("--channel", choices=[*FAN_FIELDS, "ALL"], default="F1")
+    p.add_argument("--channel", type=str.upper, choices=[*THREE_FIELDS, *FOUR_FIELDS, "ALL"],
+                   help="F1..F3 (three-fan config) or N/S/E/W (four-fan bench config); "
+                        "default: first fan")
     p.add_argument("--levels", type=int, nargs="+", default=[0, 50, 65, 85, 0])
     p.add_argument("--combo", help="Simultaneous duties, e.g. F1=60,F2=60")
     p.add_argument("--seconds", type=float, default=2.0, help="Hold time per step")
@@ -57,6 +73,9 @@ def main(argv=None):
     if args.continuous and args.ask:
         p.error("--continuous cannot be combined with --ask, which stops each step")
     cfg = load_config(args)
+    select_contract(cfg.actuator.four_fan_bench)
+    if args.channel is None:
+        args.channel = list(FAN_FIELDS)[0]
     try:
         plan = build_plan(args)
     except ValueError as exc:
@@ -71,7 +90,7 @@ def main(argv=None):
     print(f"PCA9685 0x{a.address:02X} bus {a.bus}, {a.pwm_frequency_hz:g} Hz, "
           f"channels {a.channel_map}, timeout {a.command_timeout_s * 1000:.0f} ms")
     for label, duty in plan:
-        print(f"  {label:>5}: F1,F2,F3={duty.values()} for {args.seconds:g}s")
+        print(f"  {label:>5}: {','.join(FAN_FIELDS)}={duty.values()} for {args.seconds:g}s")
     live = confirm_live(args, f"drive {len(plan)} sweep steps up to {top}% duty")
     if not live:
         return 0
@@ -97,7 +116,7 @@ def main(argv=None):
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
             outputs = actuator.read_outputs()
             record = {"type": "step", "index": index, "label": label,
-                      "duty": dict(zip(FAN_NAMES, duty.values())), "readback": outputs,
+                      "duty": dict(zip(FAN_FIELDS, duty.values())), "readback": outputs,
                       "seconds": args.seconds, "status": actuator.status()}
             print(f"step {index}: {label} {duty.values()} readback {outputs}")
             if args.ask:

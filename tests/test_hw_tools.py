@@ -86,3 +86,66 @@ def test_live_dock_synthetic_with_fake_actuator():
     from tools import live_dock
     assert live_dock.main(["--source", "synthetic", "--actuator", "pca9685", "--fake",
                            "--enable-output", "--no-log", "--quiet"]) == 0
+
+
+FOUR = "config/hardware-rpi-pca9685-4fan.yaml"
+
+
+def test_four_fan_bench_config_loads_with_three_fan_limits():
+    from core import hw_config
+    cfg = hw_config.load(FOUR)
+    a = cfg.actuator
+    assert cfg.bench_only and a.four_fan_bench
+    assert a.channel_map == {"N": 0, "S": 1, "E": 2, "W": 3}
+    assert a.max_duty == 85 and a.command_timeout_s == 0.3 and a.verify_readback
+    assert not hw_config.load().bench_only
+
+
+def test_four_fan_bench_rejects_other_maps():
+    from core.actuator import ActuatorConfig
+    with pytest.raises(ValueError):
+        ActuatorConfig(channel_map={"N": 1, "S": 0, "E": 2, "W": 3}, four_fan_bench=True)
+    with pytest.raises(ValueError):
+        ActuatorConfig(four_fan_bench=True, max_duty=90)
+
+
+def test_four_fan_sweep_preview_and_fake_live(capsys):
+    assert pca_fan_sweep.main(["--config", FOUR, "--channel", "W", "--no-log"]) == 0
+    out = capsys.readouterr().out
+    assert "N,S,E,W=(0, 0, 0, 0)" in out and "PREVIEW ONLY" in out
+    assert pca_fan_sweep.main(["--config", FOUR, "--channel", "ALL", "--levels", "0", "30", "0",
+                               "--seconds", "0.1", "--fake", "--enable-output", "--no-log"]) == 0
+    assert pca_fan_sweep.main(["--config", FOUR, "--combo", "N=40,W=40", "--seconds", "0.1",
+                               "--fake", "--enable-output", "--no-log"]) == 0
+    with pytest.raises(SystemExit):
+        pca_fan_sweep.main(["--config", FOUR, "--channel", "F1", "--no-log"])
+    with pytest.raises(SystemExit):
+        pca_fan_sweep.main(["--channel", "N", "--no-log"])
+
+
+def test_four_fan_bench_refused_by_closed_loop_tools():
+    from tools import live_dock
+    with pytest.raises(SystemExit):
+        live_dock.main(["--config", FOUR, "--seconds", "0.1"])
+    with pytest.raises(SystemExit):
+        actuator_watchdog_check.main(["--config", FOUR, "--fake"])
+
+
+def test_four_fan_bench_actuator_checks_unused_channels():
+    from core import hw_config
+    from core.actuator import ActuatorFault, FanActuator
+    from core.pca9685 import PCA9685
+    from core.protocol import FanDuty
+    from tools._hw import open_bus
+    import argparse
+    cfg = hw_config.load(FOUR)
+    bus = open_bus(argparse.Namespace(fake=True, bus=None), cfg)
+    act = FanActuator(PCA9685(bus, cfg.actuator.address), cfg.actuator)
+    act.open(); act.enable()
+    assert act.command(FanDuty(west=30)) == FanDuty(west=30)
+    assert act.read_outputs() == {"N": 0.0, "S": 0.0, "E": 0.0, "W": 30.0}
+    act.pca.set_duty(5, 20)  # stray output on an unused channel must latch a fault
+    with pytest.raises(ActuatorFault):
+        act.command(FanDuty(west=30))
+    act.close()
+    assert act.read_outputs() == {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}

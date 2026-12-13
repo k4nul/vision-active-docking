@@ -53,6 +53,8 @@ def main(argv=None):
     if args.force_target and not args.enable_output:
         print("note: --force-target only changes logged commands without --enable-output")
     cfg = load_config(args)
+    if cfg.bench_only:
+        p.error("four-fan bench config is for pca9685_check/pca_fan_sweep only")
     v = cfg.vision
     engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
                             negative_frames=v.negative_evaluable_frames,

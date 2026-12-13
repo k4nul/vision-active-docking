@@ -18,6 +18,7 @@ from core.protocol import FanDuty, OFF, ThreeFanDuty, THREE_OFF
 from core.pca9685 import LinuxI2CBus
 
 FAN_NAMES = ("N", "S", "E", "W")
+FOUR_BENCH_MAP = {"N": 0, "S": 1, "E": 2, "W": 3}
 
 
 @dataclass(frozen=True)
@@ -30,12 +31,15 @@ class ActuatorConfig:
     command_timeout_s: float = 0.3
     verify_readback: bool = True
     oe_gpio: object = None
+    four_fan_bench: bool = False  # HW bench tools only; same limits as three-fan
 
     def __post_init__(self):
         if set(self.channel_map) not in (set(FAN_NAMES), {"F1", "F2", "F3"}):
             raise ValueError("Invalid channel map")
         if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
             raise ValueError("Invalid active three-fan safety configuration")
+        if self.four_fan_bench and (self.channel_map != FOUR_BENCH_MAP or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
+            raise ValueError("Invalid four-fan bench safety configuration")
         channels = list(self.channel_map.values())
         if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):
             raise ValueError("channel_map needs four distinct PCA9685 channels 0..15")
@@ -80,7 +84,9 @@ class FanActuator:
         self.output_enable = output_enable
         self.names = ("F1", "F2", "F3") if "F1" in self.cfg.channel_map else FAN_NAMES
         self.three = self.names[0] == "F1"
-        if not self.three and isinstance(self.pca.bus, LinuxI2CBus):
+        # strict: all-off writes every channel and unused channels are verified OFF
+        self.strict = self.three or self.cfg.four_fan_bench
+        if not self.strict and isinstance(self.pca.bus, LinuxI2CBus):
             raise ValueError("Legacy four-fan actuator cannot access real PCA9685")
         self.off = THREE_OFF if self.three else OFF
         self.unused = tuple(c for c in range(16) if c not in self.cfg.channel_map.values())
@@ -167,7 +173,7 @@ class FanActuator:
             if not self.enabled or self.faulted:
                 if any(duty.values()):
                     self.last_error = "Nonzero command while not enabled; held OFF"
-                if self.applied != self.off or self.three:
+                if self.applied != self.off or self.strict:
                     self._write_off()
                 return self.off
             try:
@@ -243,7 +249,7 @@ class FanActuator:
 
     # -- internals ---------------------------------------------------------
     def _verify(self, duty):
-        if self.three and any(self.pca.get_duty(c) != 0 for c in self.unused):
+        if self.strict and any(self.pca.get_duty(c) != 0 for c in self.unused):
             self._fault("Unused channel not OFF")
         for name, value in dict(zip(self.names, duty.values())).items():
             got = self.pca.get_duty(self.cfg.channel_map[name])
@@ -251,11 +257,11 @@ class FanActuator:
                 self._fault(f"Read-back mismatch on {name}: wrote {value}, read {got:.2f}")
 
     def _write_off(self):
-        self.pca.all_off() if self.three else self.pca.all_off(self.cfg.channel_map.values())
+        self.pca.all_off() if self.strict else self.pca.all_off(self.cfg.channel_map.values())
         self.applied = self.off
         if self.cfg.verify_readback:
             outputs = {name: self.pca.get_duty(ch) for name, ch in self.cfg.channel_map.items()}
-            if any(outputs.values()) or (self.three and any(self.pca.get_duty(c) != 0 for c in self.unused)):
+            if any(outputs.values()) or (self.strict and any(self.pca.get_duty(c) != 0 for c in self.unused)):
                 self.faulted = True
                 self.enabled = False
                 self.last_error = f"Outputs not OFF after all-off: {outputs}"
