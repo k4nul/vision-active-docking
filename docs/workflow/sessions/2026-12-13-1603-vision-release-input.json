@@ -53,6 +53,20 @@
       "at": "2026-12-13T16:22:25+09:00",
       "original_at": null,
       "body": "log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161740-presentation-dry-run.jsonl log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161845-presentation-dry-run.jsonl log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161930-presentation-dry-run.jsonl"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:29:54+09:00",
+      "original_at": null,
+      "body": "했어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:29:54+09:00",
+      "original_at": null,
+      "body": "[질문 응답] Enter는 안 눌렀음"
     }
   ]
 }

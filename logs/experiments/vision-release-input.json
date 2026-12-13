@@ -73,6 +73,66 @@
         "max_gap_s": 0.0546200000007957,
         "tick_checked": true
       }
+    },
+    {
+      "id": "scout-4",
+      "condition": "live-fan-off-no-enter",
+      "log": "logs/raw/20261213-162510-release-scout-4.jsonl",
+      "sha256": "6df8cd918e22a0793b7686be6dcaa4588a970502fc5fa27b444d0c1ea4e56509",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:29:54+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.838,
+        "duration_s": 29.991899999999077,
+        "mean_rate_hz": 20.00540145839438,
+        "max_gap_s": 0.05400999999983469,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-5",
+      "condition": "live-fan-off-no-enter",
+      "log": "logs/raw/20261213-162555-release-scout-5.jsonl",
+      "sha256": "461117ff61a6010c7d0f8ad6e76527bdcb6bb8362963fd786d4add8673fc19fb",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:29:55+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.841,
+        "duration_s": 29.992050000000745,
+        "mean_rate_hz": 20.005301404871794,
+        "max_gap_s": 0.055489999998826534,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-6",
+      "condition": "live-fan-off-no-enter",
+      "log": "logs/raw/20261213-162638-release-scout-6.jsonl",
+      "sha256": "89a658210ba612ed2d397e182bb7a5074df1cf9c44445a5c586e05a090427e70",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:29:55+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.831,
+        "duration_s": 29.991540000000896,
+        "mean_rate_hz": 20.005641590928043,
+        "max_gap_s": 0.055899999999383,
+        "tick_checked": true
+      }
     }
   ]
 }

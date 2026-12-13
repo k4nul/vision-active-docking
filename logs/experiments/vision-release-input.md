@@ -19,6 +19,9 @@
 | scout-1 | live-fan-off | logs/raw/20261213-161740-release-scout-1.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n | PASS |
 | scout-2 | live-fan-off | logs/raw/20261213-161845-release-scout-2.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n | PASS |
 | scout-3 | live-fan-off | logs/raw/20261213-161930-release-scout-3.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n | PASS |
+| scout-4 | live-fan-off-no-enter | logs/raw/20261213-162510-release-scout-4.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n | PASS |
+| scout-5 | live-fan-off-no-enter | logs/raw/20261213-162555-release-scout-5.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n | PASS |
+| scout-6 | live-fan-off-no-enter | logs/raw/20261213-162638-release-scout-6.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생 확인: Enter를 누르지 않음(질문 응답, 기록 시각 2026-12-13 16:29). release 입력 기록 0건이 정상 동작이며 놓기 후 추적은 미시험.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
