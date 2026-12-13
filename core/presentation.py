@@ -1,4 +1,4 @@
-"""Experimental presentation-and-release tracker for video-only verification."""
+"""Experimental presentation tracker with an explicit release input (video only)."""
 from collections import deque
 from dataclasses import dataclass
 from math import hypot, isfinite
@@ -21,9 +21,7 @@ class PresentationTracker:
     # Candidate limits for the fixed upward-looking camera. Live output is disabled.
     max_flow_age_s = .35
     max_flow_error_px = 1.5
-    release_area_ratio = 1.30
-    release_step_area_ratio = 1.04
-    release_motion_px = 2
+    max_follow_s = 3.0
 
     def __init__(self, vision, frame_stale_s):
         self.detector = MarkerDetector(vision)
@@ -41,11 +39,19 @@ class PresentationTracker:
         self.quad = None
         self.last_time = None
         self.last_decode = None
-        self.held_area = None
-        self.previous_area = None
-        self.release_hits = 0
-        self.released = False
+        self.release_time = None
         self.clear_frames = None
+
+    @property
+    def released(self):
+        return self.release_time is not None
+
+    def release(self, timestamp):
+        """Operator confirms the hand let go; accepted only for a locked, held tag."""
+        if self.ident is None or self.released or not isfinite(timestamp):
+            return False
+        self.release_time = timestamp
+        return True
 
     def _discard(self, phase):
         was_locked = self.ident is not None or self.clear_frames is not None
@@ -88,6 +94,8 @@ class PresentationTracker:
         if (not healthy or not isfinite(timestamp) or
                 (self.last_time is not None and not 0 < timestamp - self.last_time <= self.frame_stale_s)):
             return self._discard("LOST")
+        if self.released and timestamp - self.release_time > self.max_follow_s:
+            return self._discard("DONE")
 
         gray = _gray(frame)
         tags = self.detector.detect_quads(gray)
@@ -109,7 +117,7 @@ class PresentationTracker:
         current = self._measure(quad, gray) if quad is not None else None
         if current is None:
             return self._discard("LOST")
-        center, area = current
+        center, _area = current
         displacement = 0.0
         if self.quad is not None:
             x, y = self.quad.mean(axis=0)
@@ -126,15 +134,7 @@ class PresentationTracker:
                 return Presentation("READING", ident, center=center, position_source=source)
             self.ident = ident
             self.target = "ACCEPT" if ident in self.detector.valid_ids else "REJECT"
-            self.held_area = self.previous_area = area
             return Presentation("PRESENTED", ident, self.target, center, source)
 
-        if not self.released:
-            growing = (area >= self.held_area * self.release_area_ratio
-                       and area >= self.previous_area * self.release_step_area_ratio
-                       and displacement >= self.release_motion_px)
-            self.release_hits = self.release_hits + 1 if growing else 0
-            self.released = self.release_hits >= 2
-        self.previous_area = area
         phase = "FALLING" if self.released else "PRESENTED"
         return Presentation(phase, ident, self.target, center, source)

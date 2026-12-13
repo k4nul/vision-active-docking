@@ -28,13 +28,21 @@ def frame():
     return make
 
 
+def _lock(tracker, frame, **kw):
+    for i in range(6):
+        result = tracker.step(frame(**kw), i * .05)
+    return result
+
+
 def test_hold_lock_release_and_short_marker_loss(frame, monkeypatch):
     tracker = PresentationTracker(VisionConfig(), .2)
     for i in range(6):
         result = tracker.step(frame(hand_x=120 + 10 * i), i * .05)
     assert (result.phase, result.target) == ("PRESENTED", "ACCEPT")
 
-    assert tracker.step(frame(x=104, size=42), .30).phase == "PRESENTED"
+    assert tracker.release(.30)
+    assert not tracker.release(.31)
+    assert tracker.step(frame(x=104, size=42), .30).phase == "FALLING"
     assert tracker.step(frame(x=109, size=48), .35).phase == "FALLING"
 
     monkeypatch.setattr(tracker.detector, "detect_quads", lambda gray: [])
@@ -42,6 +50,35 @@ def test_hold_lock_release_and_short_marker_loss(frame, monkeypatch):
     assert (result.phase, result.target, result.position_source) == ("FALLING", "ACCEPT", "flow")
     assert tracker.step(frame(x=111, size=48), .80).phase == "LOST"
     assert tracker.step(frame(x=111, size=48), .85).phase == "WAITING_CLEAR"
+
+
+def test_growth_and_motion_without_release_stay_presented(frame):
+    tracker = PresentationTracker(VisionConfig(), .2)
+    assert _lock(tracker, frame).phase == "PRESENTED"
+    for i, (x, size) in enumerate([(102, 40), (105, 44), (108, 48), (111, 52), (114, 56)]):
+        result = tracker.step(frame(x=x, size=size), .30 + i * .05)
+        assert (result.phase, result.target) == ("PRESENTED", "ACCEPT")
+
+
+def test_release_before_lock_is_ignored(frame):
+    tracker = PresentationTracker(VisionConfig(), .2)
+    assert not tracker.release(0.0)
+    tracker.step(frame(), 0.0)
+    assert not tracker.release(.04)
+    result = _lock(tracker, frame)
+    assert result.phase == "PRESENTED" and not tracker.released
+
+
+def test_follow_window_ends_off(frame):
+    tracker = PresentationTracker(VisionConfig(), .2)
+    _lock(tracker, frame)
+    assert tracker.release(.30)
+    t = .30
+    while t - .30 <= tracker.max_follow_s:
+        assert tracker.step(frame(), t).phase == "FALLING"
+        t += .05
+    assert tracker.step(frame(), t).phase == "DONE"
+    assert tracker.step(frame(), t + .05).phase == "WAITING_CLEAR"
 
 
 def test_different_id_cannot_inherit_latched_target(frame):
@@ -53,19 +90,45 @@ def test_different_id_cannot_inherit_latched_target(frame):
     assert result.phase == "AMBIGUOUS" and result.target is None
 
 
-def test_dry_run_only_logs_simulated_commands(tmp_path, monkeypatch, frame):
+def _clip(tmp_path, frame, monkeypatch):
     cv2 = pytest.importorskip("cv2")
     path = tmp_path / "clip"
     path.mkdir()
-    for i, image in enumerate([frame()] * 4 + [frame(x=105, size=42), frame(x=110, size=48)]):
-        assert cv2.imwrite(str(path / f"{i:02d}.png"), image)
+    images = [frame()] * 4 + [frame(x=105, size=42), frame(x=110, size=48), frame(x=115, size=54)]
+    for i, image in enumerate(images, 1):
+        assert cv2.imwrite(str(path / f"frame-{i:05d}.png"), image)
     monkeypatch.setattr(_hw, "CAPTURES", tmp_path)
-    assert presentation_dry_run.main(["--source", f"folder:{path}", "--quiet"]) == 0
-    entries = [json.loads(line) for line in next(tmp_path.glob("*.jsonl")).read_text().splitlines()]
+    return path
+
+
+def _entries(tmp_path):
+    return [json.loads(line) for line in next(tmp_path.glob("*.jsonl")).read_text().splitlines()]
+
+
+def test_dry_run_only_logs_simulated_commands(tmp_path, monkeypatch, frame):
+    path = _clip(tmp_path, frame, monkeypatch)
+    assert presentation_dry_run.main(["--source", f"folder:{path}", "--quiet",
+                                      "--release-frame", "6"]) == 0
+    entries = _entries(tmp_path)
     assert entries[0]["actuator"] == "none"
-    presented = [row for row in entries if row.get("phase") == "PRESENTED"]
-    falling = [row for row in entries if row.get("phase") == "FALLING"]
-    assert presented and falling
-    assert not any(any(row["command"].values()) for row in presented)
-    assert any(any(row["command"].values()) for row in falling)
-    assert not any(any(row["applied"].values()) for row in presented + falling)
+    releases = [row for row in entries if row.get("type") == "release"]
+    assert [(r["i"], r["input"], r["accepted"]) for r in releases] == [(6, "replay", True)]
+    frames = [row for row in entries if row.get("type") == "frame"]
+    assert [row["phase"] for row in frames] == ["READING", "READING", "PRESENTED", "PRESENTED",
+                                                 "PRESENTED", "FALLING", "FALLING"]
+    assert not any(any(row["command"].values()) for row in frames[:5])
+    assert any(any(row["command"].values()) for row in frames[5:])
+    assert not any(any(row["applied"].values()) for row in frames)
+
+
+def test_dry_run_without_release_never_commands(tmp_path, monkeypatch, frame):
+    path = _clip(tmp_path, frame, monkeypatch)
+    assert presentation_dry_run.main(["--source", f"folder:{path}", "--quiet"]) == 0
+    frames = [row for row in _entries(tmp_path) if row.get("type") == "frame"]
+    assert "FALLING" not in {row["phase"] for row in frames}
+    assert not any(any(row["command"].values()) for row in frames)
+
+
+def test_release_frame_requires_replay():
+    with pytest.raises(SystemExit):
+        presentation_dry_run.main(["--release-frame", "3"])

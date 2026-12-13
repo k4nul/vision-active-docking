@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-13-1603-vision-release-input",
+  "started_at": "2026-12-13T16:03:54+09:00",
+  "base": "68784db1bc77d4dd3cf1211a38c1a785ca887f2d",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:03:58+09:00",
+      "original_at": null,
+      "body": "지금 codex 가 작업하다 토큰량이 바닥이 났어 codex가 작업을 하던걸 이어서 마무리해놔"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:03:58+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T16:03:59+09:00",
+      "original_at": null,
+      "body": "목표: 시연용 비전 전용 경로에서 자동 놓기 감지를 명시적 놓기 확인 입력으로 대체함. 손에 든 동안 마커로 목적지를 판정하고, 놓기 입력 뒤 같은 대상의 위치만 추적해 가상 유도 명령을 계산함. 실물 팬 출력은 없음.\n단계:\n1. core/presentation.py에서 영상 크기/중심 변화 기반 자동 FALLING 판정을 결정 경로에서 제거함. 놓기 입력 전에는 어떤 영상 변화에도 PRESENTED와 가상 OFF를 유지함.\n2. tracker에 release(timestamp) 입력을 추가함. PRESENTED로 잠금되기 전 입력은 무시하고 로그에 남김. 잠금 뒤 입력부터 FALLING으로 전환함.\n3. 놓기 뒤 위치는 같은 ID 마커 검출, 없으면 마지막 검출 후 0.35초 이내 optical flow로 얻음. 다른 ID·복수 마커·위치 불명·stale 프레임은 즉시 OFF 후 WAITING_CLEAR로 복귀함. 놓기 뒤 추적 시간 상한을 두어 초과 시 OFF로 마침.\n4. tools/presentation_dry_run.py에 입력 경로를 추가함. 실시간은 터미널 Enter 또는 --show 창의 Space, 재생은 --release-frame N. 로그에 release 입력 시각/프레임과 무시 여부를 기록함. actuator none 고정, applied는 항상 0.\n검증:\n- 단위 테스트: 잠금 전 입력 무시, 입력 전 크기 증가·중심 이동이 있어도 OFF(153511 오판정 재현 조건), 입력 뒤 같은 ID 위치로 가상 명령 계산, 다른 ID·분실·stale에서 OFF, 전 구간 applied 0. 기존 pytest 전체 통과.\n- 저장 영상 재생: 144446은 handoff의 손 분리 프레임 172, 153511은 PNG 육안 확인한 손 분리 프레임에 --release-frame을 줌(153511 프레임 번호는 가정으로 기록). 입력 전 가상 비영 0, 입력 뒤 추적 유지 프레임 수와 가상 비영 프레임 수, 분실 시점을 보고함. check_log PASS 확인.\n- 학생 실물 카메라 확인(scout, n=3): 팬 전원 OFF, actuator none 상태에서 학생이 물체를 들고 판정 표시 확인 후 놓는 순간 Enter. 결과는 탐색 근거로만 사용함.\n범위 밖: 실물 팬 출력, 실물 폐루프, 유도 성능 주장, 마커 없는 blob 추적 추가, 기존 live_dock 경로 및 방향 시험 증거 변경.\n학생 실행: 계획 승인, 실물 카메라 dry run 실행(팬 전원 OFF), 결과 승인. 에이전트는 카메라·팬 실물 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T16:08:37+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:08:50+09:00",
+      "original_at": null,
+      "body": "했어"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-13T16:12:14+09:00",
+      "original_at": null,
+      "body": "저장 영상 재생 2건(144446 release-frame 172, 153511 release-frame 184)을 사전등재 커밋 전에 실행함. 1548과 달리 이번 세션에는 재생 사전등재가 없으므로 이 재생은 진단 참고 자료로만 남기며 실험 결론 근거로 쓰지 않음. 로그는 logs/raw/20261213-161051-release-replay-144446.jsonl, logs/raw/20261213-161103-release-replay-153511.jsonl로 보존함(check_log 20 Hz PASS 2건). 153511의 손 분리 프레임 184는 PNG 육안 판단에 의한 가정임.\n"
+    }
+  ]
+}

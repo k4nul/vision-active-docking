@@ -1,5 +1,11 @@
-"""Show presentation and release decisions with vision and simulated commands."""
+"""Show presentation decisions and an operator-confirmed release with simulated commands.
+
+Live: press Enter in this terminal (or Space in the --show window) the moment the
+object is let go. Replay: pass --release-frame N (1-based frame index).
+"""
 import argparse
+import select
+import sys
 from collections import Counter
 from math import isfinite
 import time
@@ -18,6 +24,8 @@ def main(argv=None):
     parser.add_argument("--show", action="store_true", help="Show an annotated preview on this computer")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--no-log", action="store_true")
+    parser.add_argument("--release-frame", type=int, action="append", default=[],
+                        help="Replay only: frame index (1-based) at which release is confirmed")
     args = parser.parse_args(argv)
     if not isfinite(args.seconds) or args.seconds <= 0:
         parser.error("--seconds must be positive and finite")
@@ -32,6 +40,10 @@ def main(argv=None):
     replay = args.source.startswith("folder:")
     if not replay and args.source != "picamera":
         parser.error("--source must be picamera or folder:<frames>")
+    if args.release_frame and not replay:
+        parser.error("--release-frame is for folder replay; press Enter live")
+    release_frames = set(args.release_frame)
+    terminal = not replay and sys.stdin.isatty()
     targets = {"ACCEPT": cfg.accept_target, "REJECT": cfg.reject_target}
     source = open_source(args.source, camera.width, camera.height, camera.fps_target,
                          realtime=not replay or args.show)
@@ -39,6 +51,7 @@ def main(argv=None):
                                              "actuator": "none"}, enabled=not args.no_log)
     phases = Counter()
     frames = guided = 0
+    pending_release = None
     last_state = first_t = None
     exit_code = 0
     try:
@@ -52,6 +65,19 @@ def main(argv=None):
             if t - first_t >= args.seconds:
                 break
             healthy = frame.shape[:2] == (camera.height, camera.width)
+            if frames + 1 in release_frames:
+                pending_release = "replay"
+            if terminal and select.select([sys.stdin], [], [], 0)[0]:
+                sys.stdin.readline()
+                pending_release = "enter"
+            if pending_release:
+                accepted = tracker.release(t)
+                log.write({"type": "release", "i": frames + 1, "t": round(t, 5),
+                           "input": pending_release, "accepted": accepted})
+                if not args.quiet:
+                    print(f"{t - first_t:6.2f}s  release ({pending_release}) "
+                          f"{'accepted' if accepted else 'ignored: no locked tag'}", flush=True)
+                pending_release = None
             result = tracker.step(frame, t, healthy=healthy)
             current = replay or 0 <= time.monotonic() - t <= camera.frame_stale_s
             command = cfg.control.off
@@ -79,8 +105,11 @@ def main(argv=None):
                     cv2.circle(frame, tuple(round(v) for v in result.center), 4, (0, 230, 255), 2)
                 cv2.putText(frame, message, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, .40, (0, 255, 255), 1)
                 cv2.imshow("Vision dry run", frame)
-                if cv2.waitKey(1) & 0xFF in (27, ord("q")):
+                key = cv2.waitKey(1) & 0xFF
+                if key in (27, ord("q")):
                     break
+                if key == ord(" "):
+                    pending_release = "space"
     except KeyboardInterrupt:
         exit_code = 130
     except (OSError, RuntimeError, ValueError, cv2.error) as exc:
