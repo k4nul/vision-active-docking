@@ -62,6 +62,10 @@ def start_camera_capture(args):
     command = [sys.executable, "-m", "tools.camera_check", "--source", source,
                "--seconds", "25", "--save", "500", "--startup-window", "1",
                "--defer-save", "--announce-ready"]
+    if args.camera_exposure_us is not None:
+        command.extend(["--exposure-us", str(args.camera_exposure_us)])
+    if args.camera_gain is not None:
+        command.extend(["--gain", str(args.camera_gain)])
     if args.config:
         command.extend(["--config", args.config])
     return subprocess.Popen(command, stdout=subprocess.PIPE, text=True,
@@ -109,9 +113,15 @@ def main(argv=None):
                    help="Keep outputs enabled between steps to measure hold duty")
     p.add_argument("--capture-camera", action="store_true",
                    help="Start the camera after operator approval, then run a single 0/duty/0 sweep")
+    p.add_argument("--camera-exposure-us", type=int,
+                   help="With --capture-camera: fixed camera exposure in microseconds")
+    p.add_argument("--camera-gain", type=float,
+                   help="With --capture-camera: fixed camera analogue gain")
     p.add_argument("--enable-output", action="store_true",
                    help="Write nonzero PWM (otherwise preview only)")
     args = p.parse_args(argv)
+    if (args.camera_exposure_us is not None or args.camera_gain is not None) and not args.capture_camera:
+        p.error("--camera-exposure-us/--camera-gain require --capture-camera")
     if args.continuous and args.ask:
         p.error("--continuous cannot be combined with --ask, which stops each step")
     cfg = load_config(args)

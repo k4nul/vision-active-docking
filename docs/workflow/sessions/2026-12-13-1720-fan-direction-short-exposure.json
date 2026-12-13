@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-13-1720-fan-direction-short-exposure",
+  "started_at": "2026-12-13T17:20:46+09:00",
+  "base": "f07968a35a37a0c18d7566c6fbe8a5d0d1df63a8",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T17:20:46+09:00",
+      "original_at": null,
+      "body": "목표: 짧은 노출(3 ms·게인 8)로 놓기 후 마커 추적이 약 0.3 s 확보된 조건에서, N/S/E/W 팬을 하나씩 켜고 놓은 물체가 화면에서 어느 방향으로 밀리는지 탐색(scout)함. HW-P2 방향 매핑의 첫 근거임.\n단계:\n1. tools/pca_fan_sweep.py의 --capture-camera 경로에 --camera-exposure-us, --camera-gain 옵션을 추가해 camera_check로 그대로 전달함. --capture-camera 없이 쓰면 거부함. 기존 동작은 옵션 미지정 시 불변.\n2. 단위 테스트: 옵션 전달 명령 구성, 미지정 시 기존 명령과 동일, --capture-camera 없는 사용 거부. 전체 pytest 통과.\n3. 사전등재(scout, 조건당 n=1) 커밋·푸시 후 ready.\n4. 학생 실행(팬 전원 ON, 플러그 손 닿는 위치): 팬 OFF 기준 1회는 camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8. 이어 N, S, E, W 순서로 pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel <X> --levels 0 50 0 --seconds 4 --capture-camera --camera-exposure-us 3000 --camera-gain 8 --enable-output 를 각 1회. 'Release the object now.' 안내 뒤 놓음. 런 사이 착지 물체 제거.\n5. 에이전트 분석: PNG 육안 놓기 프레임, 놓기 후 마커 중심 위치 열(최소 3프레임), 놓기 프레임 대비 변위 Δ와 OFF 기준 Δ의 차이, 팬 로그의 실제 50% 구간과 놓기 시점 일치 여부.\n검증: 대상 채널 readback 50% ±0.05%p, 비대상 0%, fault·watchdog 만료 없음, 종료 전 채널 OFF, 카메라·스윕 로그 check_log PASS, 실제 노출 요청값 ±10%. 방향 판정 후보: 놓기 후 3프레임 이상 마커가 실제 50% 구간에 있고, ΔON−ΔOFF가 기대 축 성분 3 px 이상이며 직교 성분 절대값 이상이면 방향 후보로 기록함. n=1이므로 결론이 아닌 다음 확증 조건 선택 근거로만 씀.\n듀티 근거: 기존 실측에서 4팬 모두 20~30%에서 기동했고 상한 85%·timeout 300 ms는 변경하지 않음. 20% 단독 시도(1440·1514)는 방향 미판정이어서 0.3 s 안에 변위가 보이도록 50%를 제안함(가정).\n범위 밖: 확증 반복(n≥3), 폐루프, 다중 팬 조합, 듀티 상한·timeout 변경, 장치 구성 변경.\n중단 기준: 비대상 팬 회전, 이상 소음·진동·발열 냄새, readback 이상, 카메라 오류 시 즉시 Ctrl+C 및 플러그 분리 후 보고함.\n학생 실행: 계획 승인, 팬 전원 연결과 ENABLE 입력, 낙하, 중단 판단, 결과 승인. 에이전트는 카메라·팬 실물 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T17:21:17+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T17:24:56+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
