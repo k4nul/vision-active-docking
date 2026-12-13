@@ -27,7 +27,19 @@
 | scout-9 | live-fan-off-enter | logs/raw/20261213-163359-release-scout-9.jsonl | picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. 학생이 놓을 때 Enter를 누르도록 안내함. Enter 입력은 수신되었으나 모두 잠금 해제(LOST) 뒤에 도착해 ignored로 기록됨.\n | PASS |
 
 ## 3. 결과
-미판정 — 결과 승인 전
+코드: 자동 놓기 판정을 제거하고 명시적 release 입력(실시간 Enter/--show Space, 재생 --release-frame)으로 대체함. 놓기 후 추적 상한 3.0초, 입력 불가 실시간 실행 거부. pytest 123 passed.
+
+저장 영상 재생(사전등재 전 실행, 진단 참고만): 153511 release-frame 184(가정)에서 놓기 전 PRESENTED 12프레임 가상 0, 놓기 후 FALLING 7프레임 가상 비영 7, 191 LOST(마커 흐림 후 193부터 화면 이탈). 144446은 170 잠금 직후 171 LOST로 release-frame 172 무시됨. check_log PASS 2건.
+
+실물 카메라 scout(팬 전원 OFF, actuator none, 20 Hz, applied 비영 0, check_log PASS 9건):
+| 런 | 조건 | PRESENTED 프레임(가상 비영) | release 입력 | FALLING |
+|---|---|---|---|---|
+| scout-1~3 | live-fan-off | 98(0)/91(0)/73(0) | 0건(실행 방식 미확인) | 0 |
+| scout-4~6 | live-fan-off-no-enter | 6(0)/68(0)/39(0) | 0건(학생 확인: Enter 안 누름) | 0 |
+| scout-7~9 | live-fan-off-enter | 47(0)/37(0)/50(0) | 수신 4건, 모두 LOST 뒤 도착해 ignored | 0 |
+
+판정: 사전등재 acceptance 미충족(FAIL). 놓기 전 가상 OFF와 applied 0은 전 런에서 유지됨. scout-9의 LOST 직전 마커 이동량은 프레임당 1→6→14→29→51 px로 가속하여 실제 낙하로 보이며, 놓기 후 추적 가능 구간이 약 4~6프레임(0.2~0.3초)으로 사람의 Enter 입력보다 짧음. 놓을 때 Enter 방식은 현 구성에서 사용 불가로 판단함. 다음은 놓기 후 가시 시간 실측을 별도 세션으로 계획함.
+
 
 ## 4. 다음
 실패/VOID를 삭제하지 않음.
