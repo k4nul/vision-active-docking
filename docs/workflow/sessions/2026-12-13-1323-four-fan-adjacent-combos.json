@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1323-four-fan-adjacent-combos",
+  "started_at": "2026-12-13T13:23:59+09:00",
+  "base": "f15447fd9ad7fe269346ea3165706d50f791bfbf",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:24:00+09:00",
+      "original_at": null,
+      "body": "승인"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T13:24:00+09:00",
+      "original_at": null,
+      "body": "목표: 인접 팬 두 개의 동시 회전, 비대상 두 채널의 OFF 및 종료 정지를 확인함.\n조건: 4팬 고정 배선 N0/S1/E2/W3. N+E, N+W, S+E, S+W 각 1회, 두 대상 팬 각각 20%, 명령 갱신 20 Hz, 단계당 2초. --combo와 --ask를 사용해 회전/정지 관찰을 남김. 각 조합 다음 단계는 전 채널 0%임.\n판정: 대상 읽기값 오차 ≤0.05%p, 비대상 채널 OFF, 두 대상 팬 동시에 회전, OFF 후 정지, fault·Watchdog 만료 없음, 종료 시 전 채널 OFF, 로그 무결성 PASS.\n중단: 한 팬만 회전, 비대상 팬 움직임, 이상 소음·진동, 읽기값 이상, fault 또는 Watchdog 만료 시 즉시 중단함.\n학생 실행: 사전등재 commit·push와 ready 확인 후 학생이 현장에서 실행하고 ENABLE과 관찰을 직접 입력함. 수동 차단 스위치를 손 닿는 곳에 둠.\n범위 밖: 대향 팬·3팬·4팬 동시 구동, 실물 풍향, 실물 폐루프, 카메라.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T13:24:19+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:24:38+09:00",
+      "original_at": null,
+      "body": "했어"
+    }
+  ]
+}
