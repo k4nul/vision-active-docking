@@ -18,6 +18,7 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
             headers = [r for r in records if r.get("type") == "header"]
             if len(headers) == 1 and headers[0].get("tool") == "pca-fan-sweep":
                 return _inspect_sweep(records, headers[0], rate, count_tol, gap_factor)
+            watchdog = len(headers) == 1 and headers[0].get("tool") == "actuator-watchdog-check"
             summaries = [r for r in records if r.get("type") == "summary"]
             if len(headers) != 1 or records[0].get("type") != "header" or not headers[0].get("revision") or headers[0].get("revision") == "unknown":
                 problems.append("missing or invalid revision header")
@@ -25,11 +26,22 @@ def inspect(path, rate, time_col="t", tick_col="tick", count_tol=0.01, gap_facto
                 problems.append("missing or unsuccessful final summary")
             if any(r.get("type") == "fault" for r in records):
                 problems.append("fault record")
-            rows = [r for r in records if r.get("type") == "frame"]
-            tick_col = "i" if tick_col == "tick" else tick_col
             has_tick = True
-            if rows and len(summaries) == 1 and summaries[0].get("frames") != rows[-1].get(tick_col):
-                problems.append("last frame does not match summary")
+            if watchdog:
+                rows = [r for r in records if r.get("type") == "refresh"]
+                if headers[0].get("rate_hz") != rate:
+                    problems.append("watchdog refresh rate differs from requested rate")
+                if len(rows) != 10 or rows[0].get("tick") != 0:
+                    problems.append("missing watchdog refresh ticks")
+                if len(summaries) == 1:
+                    outputs = summaries[0].get("outputs")
+                    if not isinstance(outputs, dict) or not outputs or any(outputs.values()):
+                        problems.append("watchdog summary does not report all outputs OFF")
+            else:
+                rows = [r for r in records if r.get("type") == "frame"]
+                tick_col = "i" if tick_col == "tick" else tick_col
+                if rows and len(summaries) == 1 and summaries[0].get("frames") != rows[-1].get(tick_col):
+                    problems.append("last frame does not match summary")
         else:
             reader = csv.DictReader(f)
             rows = list(reader)

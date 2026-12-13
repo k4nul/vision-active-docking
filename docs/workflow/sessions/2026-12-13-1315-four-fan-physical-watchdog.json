@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-13-1315-four-fan-physical-watchdog",
+  "started_at": "2026-12-13T13:15:55+09:00",
+  "base": "75032d9dc124a96781a6545ebf2dbcef9d8e86b3",
+  "tool": "Codex",
+  "model": "GPT-6",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:15:55+09:00",
+      "original_at": null,
+      "body": "승인해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T13:15:56+09:00",
+      "original_at": null,
+      "body": "목표: 명령 갱신이 끊겼을 때 프로그램이 계속 실행되는 조건에서 소프트웨어 watchdog의 OFF 동작을 실물 PCA9685에서 확인함.\n준비: 마지막 유효 명령부터 전 채널 OFF를 처음 읽은 시각까지 측정하도록 도구를 수정함. 실제 구동 전 가상 PCA의 정상 만료와 OFF 지연 검출 및 로그 무결성을 확인함.\n실물 단계: 4팬 설정에서 W(CH3) 단독 20%, 팬 전원 차단 상태에서 먼저 시험하고 통과하면 팬 전원을 연결해 탐색 1회 진행함. 각 단계는 현장의 학생이 직접 실행함. 사전등재 commit·push와 ready 확인 후 수동 차단 스위치를 손 닿는 곳에 둠.\n판정: 갱신 중 W 20%와 비대상 0%, 설정 timeout 300 ms, 마지막 유효 명령부터 전 채널 OFF 첫 읽기까지 400 ms 이내. 재활성화 전 후속 명령에도 OFF를 유지하고 종료 시 전 채널 OFF임. 시간 초과, 비대상 출력, 이상 동작 또는 fault에서 즉시 중단함.\n범위 밖: Pi 전원 손실, 프로세스 강제 종료, 독립 차단 검증, 조합 시험, 카메라, 실물 폐루프.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T13:16:23+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T13:16:37+09:00",
+      "original_at": null,
+      "body": "햤어"
+    }
+  ]
+}

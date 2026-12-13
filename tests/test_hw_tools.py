@@ -161,3 +161,32 @@ def test_four_fan_bench_actuator_checks_unused_channels():
         act.command(FanDuty(west=30))
     act.close()
     assert act.read_outputs() == {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}
+
+
+def test_watchdog_timing_log_and_missing_off_detection(tmp_path, monkeypatch):
+    import json
+
+    from tools import _hw
+    from tools.check_log import inspect
+
+    monkeypatch.setattr(_hw, "CAPTURES", tmp_path)
+    args = ["--config", FOUR, "--channel", "W", "--duty", "20",
+            "--fake", "--enable-output", "--expiry-only"]
+    assert actuator_watchdog_check.main(args) == 0
+    log = next(tmp_path.glob("*.jsonl"))
+    assert inspect(log, 20)[0] == []
+    records = [json.loads(line) for line in log.read_text().splitlines()]
+    last_refresh = [r for r in records if r["type"] == "refresh"][-1]
+    expiry = next(r for r in records if r.get("name") == "watchdog turns outputs OFF")
+    assert expiry["last_command_at"] == last_refresh["t"]
+    assert .3 <= expiry["read_at"] - last_refresh["t"] <= .4
+
+    original_build = actuator_watchdog_check.build_actuator
+
+    def without_watchdog(args, cfg):
+        actuator, bus = original_build(args, cfg)
+        actuator.start_watchdog_thread = lambda **_: None
+        return actuator, bus
+
+    monkeypatch.setattr(actuator_watchdog_check, "build_actuator", without_watchdog)
+    assert actuator_watchdog_check.main([*args, "--no-log"]) == 1

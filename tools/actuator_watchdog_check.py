@@ -29,6 +29,8 @@ def main(argv=None):
     p.add_argument("--channel", choices=(*THREE_FIELDS, *FOUR_FIELDS))
     p.add_argument("--duty", type=int, default=50)
     p.add_argument("--enable-output", action="store_true")
+    p.add_argument("--expiry-only", action="store_true",
+                   help="Run the expiry and OFF checks without the over-limit fault test")
     args = p.parse_args(argv)
     cfg = load_config(args)
     if cfg.bench_only:
@@ -43,6 +45,8 @@ def main(argv=None):
     if not 1 <= args.duty <= a.max_duty:
         p.error(f"--duty must be within 1..{a.max_duty}")
     timeout = a.command_timeout_s
+    limit = timeout + 0.1
+    rate = 20
     print(f"Channel {channel} (CH{a.channel_map[channel]}) at {args.duty}%, "
           f"watchdog timeout {timeout * 1000:.0f} ms")
     if not confirm_live(args, f"pulse {channel} at {args.duty}% and test the watchdog"):
@@ -50,7 +54,10 @@ def main(argv=None):
 
     raise_on_sigterm()
     actuator, bus = build_actuator(args, cfg)
-    log = JsonlLog("actuator-watchdog-check", {"config": cfg.source, "fake": args.fake},
+    log = JsonlLog("actuator-watchdog-check", {"config": cfg.source, "fake": args.fake,
+                                                          "channel": channel, "duty": args.duty,
+                                                          "timeout_s": timeout, "rate_hz": rate,
+                                                          "actuator": a.__dict__},
                    enabled=not args.no_log)
     duty = duty_type(**{fields[channel]: args.duty})
     results = []
@@ -67,43 +74,58 @@ def main(argv=None):
 
     try:
         actuator.open()
-        record("open leaves outputs OFF", all_off(), outputs=actuator.read_outputs())
+        record("open leaves outputs OFF", all_off(), outputs=actuator.read_outputs(),
+               frequency_hz=actuator.actual_frequency_hz)
 
         actuator.command(duty)
         record("command before enable held OFF", all_off(), outputs=actuator.read_outputs())
 
         actuator.enable()
         actuator.start_watchdog_thread(period_s=0.01)
-        for _ in range(10):
-            actuator.command(duty)
-            time.sleep(0.05)
+        refresh_start = time.monotonic()
+        for tick in range(10):
+            delay = refresh_start + tick / rate - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            if actuator.command(duty) != duty:
+                raise ActuatorFault("Refresh command was not applied")
+            log.write({"type": "refresh", "tick": tick, "t": actuator.last_command_at})
+        last_command = actuator.last_command_at
         out = actuator.read_outputs()
         record("enabled command reaches channel",
                abs(out[channel] - args.duty) < 0.05
                and all(v == 0 for k, v in out.items() if k != channel), outputs=out)
 
-        stopped = time.monotonic()
-        while not all_off() and time.monotonic() - stopped < timeout + 1.0:
-            time.sleep(0.002)
-        latency = time.monotonic() - stopped
-        record("watchdog turns outputs OFF", all_off() and latency <= timeout + 0.1,
-               latency_ms=round(latency * 1000, 1), limit_ms=round((timeout + 0.1) * 1000))
+        while True:
+            outputs = actuator.read_outputs()
+            read_at = time.monotonic()
+            latency = read_at - last_command
+            if not any(outputs.values()) or latency >= limit:
+                break
+            time.sleep(min(0.002, limit - latency))
+        expired = actuator.status()["watchdog_expired"]
+        record("watchdog turns outputs OFF",
+               not any(outputs.values()) and expired and timeout <= latency <= limit,
+               last_command_at=last_command, read_at=read_at, outputs=outputs,
+               watchdog_expired=expired, latency_ms=round(latency * 1000, 1),
+               limit_ms=round(limit * 1000, 1))
         actuator.command(duty)
         record("no output after expiry without enable", all_off(),
                status=actuator.status()["last_error"])
 
-        actuator.enable()
-        try:
-            actuator.command(duty_type(**{fields[channel]: a.max_duty + 1}))
-            record("over-limit command faults", False)
-        except (ActuatorFault, ValueError) as exc:
-            record("over-limit command faults", all_off(), error=str(exc))
-        try:
+        if not args.expiry_only:
             actuator.enable()
-            record("enable refused while fault latched", False)
-        except ActuatorFault:
-            record("enable refused while fault latched", all_off())
-        actuator.clear_fault()
+            try:
+                actuator.command(duty_type(**{fields[channel]: a.max_duty + 1}))
+                record("over-limit command faults", False)
+            except (ActuatorFault, ValueError) as exc:
+                record("over-limit command faults", all_off(), error=str(exc))
+            try:
+                actuator.enable()
+                record("enable refused while fault latched", False)
+            except ActuatorFault:
+                record("enable refused while fault latched", all_off())
+            actuator.clear_fault()
         actuator.command(off)
     except ActuatorFault as exc:
         results.append(False)
@@ -112,15 +134,20 @@ def main(argv=None):
     except KeyboardInterrupt:
         record("interrupted", False)
     finally:
+        final_outputs = None
         try:
             actuator.close()
-            record("close leaves outputs OFF", all_off())
+            final_outputs = actuator.read_outputs()
+            record("close leaves outputs OFF", not any(final_outputs.values()))
         except Exception as exc:
             print(f"ALL-OFF FAILED ({exc}); USE THE MANUAL FAN CUTOFF")
             results.append(False)
+        exit_code = 0 if results and all(results) else 1
+        log.write({"type": "summary", "exit_code": exit_code,
+                   "outputs": final_outputs})
         log.close()
         bus.close()
-    ok = all(results)
+    ok = exit_code == 0
     print("WATCHDOG CHECK", "PASS" if ok else "FAIL",
           "(simulation)" if args.fake else "(confirm physical OFF separately)")
     return 0 if ok else 1
