@@ -1,0 +1,17 @@
+{
+  "id": "release-visibility-window",
+  "session": "2026-12-13-1637-release-visibility-window",
+  "plan": {
+    "hypothesis": "현재 상향 카메라 구성에서 손을 놓은 뒤 물체가 화면에 보이는 시간은 약 0.2~0.45초로 짧음(9회 scout와 153511 재생에서 관찰한 값의 실측 확인).",
+    "baseline": "없음(측정). 참고값: 153511 재생에서 놓기 후 마커 추적 7프레임, scout-9 LOST 직전 가속 4~6프레임.",
+    "comparison": "런 3회의 놓기 프레임 대비 마커 마지막 검출·화면 이탈·추적 유지 프레임.",
+    "matched_inputs": "같은 물체·캐노피·ID 1 마커, 같은 카메라 위치, 학생 손으로 같은 높이 근처에서 놓음, 런당 1회 낙하, 3런.",
+    "common_config": "tools.camera_check --seconds 15 --save 300 --defer-save, config/hardware-rpi-pca9685.yaml 카메라 320×240 20 Hz 목표, 팬 전원 OFF, 재생은 presentation_dry_run 기본 4팬 설정과 --release-frame.",
+    "metric": "런별 놓기 프레임(육안, 불확실성 ±프레임), 놓기 후 마커 마지막 검출 프레임, 화면 이탈 프레임(육안), 재생 FALLING 유지 프레임과 가상 비영 프레임, 로그 실측 Hz 기준 초 환산 mean ± sd.",
+    "acceptance": "측정 실험으로 PASS 기준 없음. 3런 모두 check_log PASS와 PNG 300장 확보 시 유효. 선택 규칙(가정): 가시 시간 평균 0.5초 미만이면 장치 구성 변경을 먼저 제안함. 팬 응답 시간은 미측정.",
+    "stop": "팬이 움직이면 Ctrl+C로 중단함. 카메라 오류·PNG 미생성 시 중단 후 보고함.",
+    "stage": "diagnostic",
+    "replicates": 3
+  },
+  "runs": []
+}
