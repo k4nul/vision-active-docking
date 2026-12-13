@@ -1,33 +1,30 @@
-# Handoff — HW-P3 camera_check 1단계 FAIL(시작 직후 간격 1회), live_dock 미실행
-**브랜치** `codex/hw-p0-three-fan` · **근거** `ce01d0f`(사전등재) 및 이번 종료 기록 커밋임.
-**상태** 카메라 캡처는 320x240·19.3 FPS로 동작하나 프레임 1→2 간격 426.8 ms(센서 399.9 ms)로 사전 기준(최대 < 200 ms) FAIL. F1은 납땜 이탈로 복구 대기, 외부 팬 전원 OFF 유지.
-**갱신 시각** 2026-12-13 01:39 +0900 (`date` 실측).
+# Handoff — 4팬(N/S/E/W) 벤치 모드 구현, HW-P0 스윕 4팬 모두 30%부터 회전
+**브랜치** `hw/four-fan-bench` (← `codex/hw-p0-three-fan`) · **근거** `4976008`(4팬 벤치 모드·사전등재) 및 이번 종료 커밋임.
+**상태** 배선 Pi → PCA9685(0x40) → MOSFET → 팬 4개, CH0=N·CH1=S·CH2=E·CH3=W(학생 결정 2026-12-13). 4팬은 벤치 도구에서만 동작하고 폐루프(`live_dock`)는 아직 3팬 코드이며 4팬 config를 거부함.
+**갱신 시각** 2026-12-13 12:33 +0900 (`date` 실측).
 
 ## 확인한 내용
-- camera_check(01:36:11): 194프레임, 오류 0, throttled 0x0. 첫 간격 외 host 최대 53.1 ms·sensor 최대 50.0 ms(사후 참고값).
-- 도구의 `CAMERA CHECK PASS`는 프레임 크기만 검사함. 사전등재 판정과 구분해야 함.
-- 카메라는 위(천장)를 향하는 것이 설계 의도임(학생 확인). 초점·노출 판독 가능.
-- F1 이탈 시 즉시 전원 차단, 탄 흔적 없음, 원인은 약한 납땜부(학생 보고).
-- PNG는 3장과 40장 sha256 목록만 커밋함(에이전트 가정, 학생 확인 대상).
+- F1 재결선 후 3팬 설정 스윕(11:26) readback 정상, 학생 구두 확인으로 회전함.
+- 4팬 스윕(12:25, n=1): N/S/E/W 모두 readback 오차 ≤ 0.01, fault·WD 없음, 종료 시 OFF, 학생 관찰 30%부터 회전.
+- 사용법: `python3 -m tools.pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel N|S|E|W|ALL` 또는 `--combo N=40,W=40`. 실출력은 `--enable-output` + 학생이 ENABLE 입력.
+- 이번 세션은 course_harness를 쓰지 않았고 런 등록이 없음(회의록에 명시).
 
 ## 다음 작업 시퀀스
-1. 학생이 이번 회의록을 검토하고 `review`로 기록 후 commit/push함.
-2. 새 세션에서 시작 구간 제외 기준(예: 첫 1 s 또는 첫 N프레임)을 사전 지정하고 camera_check를 재실행함.
-3. 통과 시 `tools.live_dock --source picamera --seconds 30`(구동기 none, 첫 15프레임 영역 비움)을 실행함.
-4. F1 납땜 복구·전선 고정 후 F1–F3 기동 재측정을 다시 사전등재함.
-5. 이어서 유지 Duty, 실물 Watchdog, 별도 승인 후 조합 시험을 진행함.
+1. 학생이 회의록을 검토하고 review 기록 후 commit/push함.
+2. 2단계 계획 보고·승인: 폐루프 제어 4팬 전환(`core/three_fan.py` 벡터 분배→N/S/E/W, `control`/`runtime`/`live_dock`, `fan_geometry`, `actuator_watchdog_check`, 문서 AGENTS.md §0 포함)을 course_harness 사전등재로 진행함.
+3. 4팬 기동 최저 Duty를 정지 분리 격자(0 10 0 20 0 30 0)로 사전등재 후 학생이 실행함(관찰은 observation 칸에 기록).
+4. 이어서 유지 Duty, 실물 Watchdog, 조합 시험을 별도 승인 후 진행함.
+5. 카메라 camera_check 재시험(시작 구간 제외 기준 사전 지정)은 이전 handoff 항목으로 유지함.
 
 ## 확정 (재론 불요)
-- 계획 승인 2026-12-13T01:33:18+09:00, 결과 승인 2026-12-13T01:39:33+09:00 기록됨.
-- 학생 결정: 1단계 FAIL로 마무리하고 기준 재지정 후 재시험(선택 1), 카메라 상향 배치.
-- F3 정지 상태 85% 기동, F2 70%/85% 회전·0% 정지는 n=1로 확인됨.
+- 학생 결정: 4팬 N/S/E/W 복귀, 채널 매핑 CH0=N, CH1=S, CH2=E, CH3=W.
+- 4팬 HW-P0 스윕 결과 승인(학생 "ㅇㅇ", 2026-12-13 12:33 이전, 정확한 시각 미확보).
 
 ## 미결 (결정할 사람)
-- 학생: 프레임 PNG 전체 커밋 여부, F1 납땜 복구 일정.
-- 학생: camera_check 도구가 간격 기준도 판정하도록 개선할지, pca_fan_sweep 표시 개선 여부.
-- 학생: AI trailer 사용 여부, 열린 이전 세션 1512/1725 처리, 4팬 문서와 3팬 하드웨어 차이 반영.
+- 학생: `hw/four-fan-bench`를 `codex/hw-p0-three-fan`에 병합할지, 3팬 config/코드 유지 여부.
+- 학생: AI trailer 사용 여부, Pi 저장소 로컬 git identity(k4nul noreply) 설정 확인.
+- 학생: camera_check 간격 판정 개선, 이전 세션 1512/1725 처리.
 
 ## 환경과 근거
-- Pi 접속은 노트북 공유 링크 `ssh pi@10.42.0.128`임.
-- 근거: `logs/experiments/hwp3-camera-check-20261213.*`, `logs/raw/hwp3-camera-check-20261213-*`.
-- 세션 기록: `docs/workflow/sessions/2026-12-13-0132-hwp3-camera-check.json`.
+- Pi 접속 `ssh pi@10.42.0.128`(노트북 공유 링크), 실출력은 `ssh -t`.
+- 근거: `logs/raw/four-fan-bench-20261213-*.jsonl`, 회의록 `docs/meeting-notes/2026-12-13-1122-four-fan-bench.md`.
