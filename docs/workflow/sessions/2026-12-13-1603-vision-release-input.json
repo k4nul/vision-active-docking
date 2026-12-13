@@ -46,6 +46,13 @@
       "at": "2026-12-13T16:12:14+09:00",
       "original_at": null,
       "body": "저장 영상 재생 2건(144446 release-frame 172, 153511 release-frame 184)을 사전등재 커밋 전에 실행함. 1548과 달리 이번 세션에는 재생 사전등재가 없으므로 이 재생은 진단 참고 자료로만 남기며 실험 결론 근거로 쓰지 않음. 로그는 logs/raw/20261213-161051-release-replay-144446.jsonl, logs/raw/20261213-161103-release-replay-153511.jsonl로 보존함(check_log 20 Hz PASS 2건). 153511의 손 분리 프레임 184는 PNG 육안 판단에 의한 가정임.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T16:22:25+09:00",
+      "original_at": null,
+      "body": "log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161740-presentation-dry-run.jsonl log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161845-presentation-dry-run.jsonl log: /home/pi/vision-active-docking-hwp0/captures/hw/20261213-161930-presentation-dry-run.jsonl"
     }
   ]
 }

@@ -13,5 +13,66 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "scout-1",
+      "condition": "live-fan-off",
+      "log": "logs/raw/20261213-161740-release-scout-1.jsonl",
+      "sha256": "c203ec540c5011579570131ebc51b5a510b118b5d57e4980deca8496a13a90c2",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:22:26+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.792,
+        "duration_s": 29.989579999999478,
+        "mean_rate_hz": 20.006949080314243,
+        "max_gap_s": 0.05453999999917869,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-2",
+      "condition": "live-fan-off",
+      "log": "logs/raw/20261213-161845-release-scout-2.jsonl",
+      "sha256": "64fceeb937868e21a5ce1e4db1d304bbadc8256a29f270283c5417df32ed0392",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:22:26+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.91,
+        "duration_s": 29.995499999999083,
+        "mean_rate_hz": 20.00300045006812,
+        "max_gap_s": 0.05376000000069325,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "scout-3",
+      "condition": "live-fan-off",
+      "log": "logs/raw/20261213-161930-release-scout-3.jsonl",
+      "sha256": "7c79b3ab894263f385d0c5ec3350c081fac7f430bf72377facd76422146f7702",
+      "rate": 20.0,
+      "applied": "picamera 320x240, 실측 20.0 Hz(check_log), config/hardware-rpi-pca9685-4fan.yaml, actuator none, applied 전 프레임 0, 학생 보고 팬 전원 OFF 전제. release 입력 기록 0건(Enter 미수신), 런마다 PRESENTED 후 LOST 반복으로 여러 번 제시/낙하가 있었던 것으로 보임.\n",
+      "registration": "805e728ff1c7f3f85bc519657923475992b65ba6",
+      "at": "2026-12-13T16:22:26+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 601,
+        "expected": 600.826,
+        "duration_s": 29.991289999999935,
+        "mean_rate_hz": 20.005808353025206,
+        "max_gap_s": 0.0546200000007957,
+        "tick_checked": true
+      }
+    }
+  ]
 }
