@@ -23,7 +23,31 @@
 | h5 | M-high | logs/raw/final-high-m-h5.jsonl | {"modes": {"IDLE": 340, "SAFE_ACCEPT": 34, "VERIFY_MARK": 3, "ACCEPT_GUIDE": 3}, "pushes": 0, "close": [], "problems": [], "source": {"camera": "imx708", "size": [320, 240], "fps_request": 20.0, "exposure_request_us": 3000, "gain_request": 8.0}, "actuator": "none", "revision": "27821bd+dirty", "first_s": {"IDLE": 1.058, "SAFE_ACCEPT": 10.405, "VERIFY_MARK": 10.705, "ACCEPT_GUIDE": 10.806}, "targets": [], "multi": 15, "filling": 0, "markers": 14, "observation": "밖 NW (채팅 확인, 팬 전원 분리)", "supplement": {"at": "2026-12-14T23:42:23+09:00", "original": {"modes": {"IDLE": 340, "SAFE_ACCEPT": 34, "VERIFY_MARK": 3, "ACCEPT_GUIDE": 3}, "pushes": 0, "close": [], "problems": ["학생 관찰 확인 필요"], "source": {"camera": "imx708", "size": [320, 240], "fps_request": 20.0, "exposure_request_us": 3000, "gain_request": 8.0}, "actuator": "none", "revision": "27821bd+dirty", "first_s": {"IDLE": 1.058, "SAFE_ACCEPT": 10.405, "VERIFY_MARK": 10.705, "ACCEPT_GUIDE": 10.806}, "targets": [], "multi": 15, "filling": 0, "markers": 14, "observation": "밖 NW"}, "input": "ㅇㅇ", "source": "학생 채팅. H1~H5 팬 전원 분리 및 H5 북서쪽 바깥 정상 낙하 확인"}} | PASS |
 
 ## 3. 결과
-미판정 — 결과 승인 전
+# HW-P5 실물 시험 결과 · 학생 승인 완료
+
+1 m 마커 노출 3회 모두 ACCEPT 유도, REJECT 0회. 마커를 덮은 3회 모두 목표 [290, 120]으로 REJECT 출력 적용. 높은 낙하 5회 모두 REJECT 0회. 자동 로그 검사 11회 PASS, U2 원본 1회 VOID 보존. H1~H5 팬 전원 분리와 H5 북서쪽 바깥 정상 낙하를 학생이 채팅으로 확인함.
+
+|시험|마커 인식|ACCEPT|REJECT|SAFE_ACCEPT|목표 REJECT 출력|프레임 검사|관찰 원문|
+|---|---:|---:|---:|---:|---:|---|---|
+|M1|18|14|0|29|0|PASS|OK 안 팬 정상|
+|U1|0|0|15|44|15|PASS|OK 안 팬 정상|
+|M2|41|6|0|95|0|PASS|OK 안 팬 정상|
+|U2|0|0|15|25|15|VOID|안 W|
+|U2R|0|0|2|348|2|PASS|OK 안 팬 정상|
+|M3|91|22|0|152|0|PASS|OK 안 팬 정상|
+|U3|0|0|24|73|24|PASS|OK 안 팬상|
+|H1|0|0|0|294|0|PASS|OK 팬 정상|
+|H2|20|14|0|28|0|PASS|OK 안 팬 정상|
+|H3|12|4|0|34|0|PASS|OK 밖 팬 정상|
+|H4|4|0|0|33|0|PASS|OK 밖 팬 정상|
+|H5|14|3|0|34|0|PASS|밖 NW|
+
+각 수치는 프레임 수. 1 m 마커 노출 M과 덮음 U는 각 3회, 팬 ON. M의 ACCEPT 평균 14.00 ± 8.00, REJECT 0.00 ± 0.00. U의 ACCEPT 0.00 ± 0.00, REJECT 13.67 ± 11.06 (표본 표준편차). U2는 첫 물체 검출 전 98.75 ms 간격으로 무효, U2R 대체. 유효 여섯 회 모두 네 채널 종료 OFF. 유효 U 세 번 모두 착지 관찰은 안. 밀어내기 명령과 실제 외곽 착지 성과는 구분해야 함.
+
+높은 낙하 H 5회는 actuator none, 적용값 모두 0. REJECT 0.00 ± 0.00, ACCEPT 4.20 ± 5.76, 마커 인식 10.00 ± 8.00. H1은 마커 미인식, H4는 4프레임 인식했지만 ACCEPT 유도 없음. H1·H4는 SAFE_ACCEPT, H2·H3·H5는 ACCEPT 유도. H1 착지 위치 미기록. 높이와 출력 조건이 달라 M과 직접 효과 비교 불가.
+
+IMX708 320×240, 노출 요청 3000 μs, 게인 요청 8, 목표 20 Hz. PASS 로그별 처리 380~381프레임, 실제 평균 20.005~20.007 Hz(소수 셋째 자리 반올림). HW-P1·P4 기류 한계 유지. 본 시험으로 착지 개선이나 일반적 안전성은 입증되지 않음.
+
 
 ## 4. 다음
 실패/VOID를 삭제하지 않음.
