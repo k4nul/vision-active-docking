@@ -117,10 +117,11 @@ MESSAGES = {
 
 
 REASONS = {
+    "multiple edges": "화면 두 면 이상에 걸림 · 물체만 중앙에 놓으세요",
     "off-center marker": "마커와 물체 중심 불일치",
     "multiple markers": "복수 마커", "marker location ambiguous": "마커 위치 불명확",
     "marker outside contour": "마커 경계 불일치", "target size or edge": "크기·가장자리",
-    "irregular contour": "윤곽 겹침 의심", "additional large foreground": "다른 큰 영역",
+    "irregular contour": "윤곽 겹침 의심", "additional large foreground": "다른 큰 영역 · 손과 지지대를 시야 밖으로",
     "nearby foreground": "인접 영역", "isolated marker": "분리된 작은 영역 제외",
     "target clipped": "목표 잘림", "unlisted marker": "미허용 ID와 복수 영역",
     "valid marker seen": "허용 마커 관측 이력", "reconfirm marker": "동일 마커 재확인",

@@ -204,7 +204,7 @@ class VisionPipeline:
             self.markers = MarkerDetector(self.cfg)
 
     def _marked_target(self, blobs, markers):
-        """Return one marked target or an explanation of ambiguity, before edge filtering."""
+        """Return one marked target or an explanation of ambiguity, after edge filtering."""
         import cv2
         if len(markers) != 1:
             return None, "multiple markers"
@@ -212,14 +212,28 @@ class VisionPipeline:
         if marker.marker_id not in self.markers.valid_ids:
             return None, "unlisted marker" if len(blobs) > 1 else ""
         rx, ry, rw, rh = self.cfg.roi
-        candidates = [b for b in blobs if _inside(marker, b.bbox, 0)]
+        # Contours are ROI-local. Bounding boxes of disjoint objects may overlap.
+        import numpy as np
+        center = (marker.cx - rx, marker.cy - ry)
+        candidates = [b for b in blobs if b.contour is not None
+                      and cv2.pointPolygonTest(b.contour, center, False) > 0]
         if len(candidates) != 1:
             return None, "marker location ambiguous"
         target = candidates[0]
-        if target.contour is None or len(marker.corners) != 4 or any(
-            cv2.pointPolygonTest(target.contour, (x - rx, y - ry), False) <= 0
-            for x, y in ((marker.cx, marker.cy), *marker.corners)
+        # A decoded corner may lie on a foreground pixel at the boundary.
+        # Require the entire tag footprint, including all edges, inside the mask.
+        if len(marker.corners) != 4 or any(
+            cv2.pointPolygonTest(target.contour, (x - rx, y - ry), False) < 0
+            for x, y in marker.corners
         ):
+            return None, "marker outside contour"
+        corners = np.rint(np.asarray(marker.corners) - (rx, ry)).astype(np.int32)
+        if not cv2.isContourConvex(corners):
+            return None, "marker outside contour"
+        outside = np.zeros((rh, rw), np.uint8)
+        cv2.fillConvexPoly(outside, corners, 1)
+        cv2.fillPoly(outside, [target.contour], 0)
+        if cv2.countNonZero(outside):
             return None, "marker outside contour"
         if (target.area < self.cfg.min_evaluable_area or target.area >= rw * rh / 2
                 or edge_count(target.bbox, self.cfg.roi) >= 2):
@@ -239,9 +253,27 @@ class VisionPipeline:
         others = [b for b in blobs if b is not target]
         if sum(b.area for b in others) > target.area / 4:
             return None, "additional large foreground"
-        if any(not self._separated(target, b) for b in others):
+        if any(not self._marker_gap(target, b) for b in others):
             return None, "nearby foreground"
         return target, "isolated marker"
+
+    def _marker_gap(self, target, other):
+        """Check empty pixel clearance for small clutter near a verified tag."""
+        if self._separated(target, other):
+            return True
+        if other.contour is None:
+            return False
+        import cv2
+        import numpy as np
+        _, _, w, h = self.cfg.roi
+        mask = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(mask, [target.contour], 1)
+        # Include one pixel for the occupied boundary, as in the bbox gap.
+        radius = self.cfg.marker_bbox_margin_px + 1
+        expanded = cv2.dilate(mask, np.ones((2 * radius + 1,) * 2, np.uint8))
+        mask.fill(0)
+        cv2.fillPoly(mask, [other.contour], 1)
+        return not cv2.countNonZero(cv2.bitwise_and(expanded, mask))
 
     def _separated(self, target, other):
         x, y, w, h = target.bbox
@@ -296,6 +328,8 @@ class VisionPipeline:
             association_ambiguous=blocked or len(blobs) > 1 or foreign,
             tracking_stable=stable,
             frame_filling=edges_touched >= 3 or blob.area >= 0.5 * rw * rh)
+        if self.demo_association and not note and len(blobs) == 1 and edges_touched >= 2:
+            note = "multiple edges"
         marker_id = inside[0].marker_id if inside else -1
         return FrameResult(t, observation, tuple(raw_blobs if self.demo_association else blobs),
                            tuple(markers), vx, vy,

@@ -131,3 +131,42 @@ def test_near_or_large_edge_object_still_blocks(x, radius):
     s = Scene()
     assert set(s.feed(extra(tagged(1, x), radius, 0), 12)) == {"HOLD"}
     assert not s.result.edge_ignored
+
+
+def polygon(points):
+    from core.vision import Blob
+    c = np.int32(points).reshape(-1, 1, 2)
+    m = cv2.moments(c)
+    return Blob(m["m10"]/m["m00"], m["m01"]/m["m00"], m["m00"],
+                cv2.boundingRect(c), c)
+
+
+def test_tag_boundary_and_diagonal_clutter():
+    from core.vision import MarkerHit
+    pipeline = Scene().pipeline
+    target = polygon([(100, 50), (150, 100), (100, 150), (50, 100)])
+    tag = MarkerHit(1, 100, 100, ((100, 50), (145, 100), (100, 145), (55, 100)))
+    far = polygon([(40, 40), (60, 40), (60, 60), (40, 60)])
+    near = polygon([(50, 50), (70, 50), (70, 70), (50, 70)])
+    assert not pipeline._separated(target, far)
+    assert pipeline._marked_target([target, far], [tag]) == (target, "isolated marker")
+    assert pipeline._marked_target([target, near], [tag]) == (None, "nearby foreground")
+    outside = MarkerHit(1, 100, 100, ((100, 49), *tag.corners[1:]))
+    assert pipeline._marked_target([target], [outside]) == (None, "marker outside contour")
+
+
+def test_notch_crossing_tag_edge_blocks_even_with_all_corners_inside():
+    from core.vision import MarkerHit
+    pipeline = Scene().pipeline
+    target = polygon([(50, 50), (90, 50), (100, 75), (110, 50), (150, 50),
+                      (150, 150), (50, 150)])
+    tag = MarkerHit(1, 100, 100, ((60, 60), (140, 60), (140, 140), (60, 140)))
+    assert pipeline._marked_target([target], [tag]) == (None, "marker outside contour")
+
+
+def test_two_edge_foreground_not_negative_evidence():
+    s = Scene()
+    image = cv2.rectangle(s.empty.copy(), (210, 0), (319, 110), (235,)*3, -1)
+    assert not {"ACCEPT", "REJECT"}.intersection(s.feed(image, 20))
+    assert s.result.note == "multiple edges"
+    assert s.demo.control.engine.evaluable_count == 0
