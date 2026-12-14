@@ -13,5 +13,26 @@
     "stage": "confirm",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "m1",
+      "condition": "M",
+      "log": "logs/raw/20261214-205946-crc-m1-live-dock.jsonl",
+      "sha256": "946c7bd2135480bdceb81ed620d65c0c94ff39e178753494ace59fb62bc3580b",
+      "rate": 20.0,
+      "applied": "학생: 안 중앙, 팬 돎. 로그: ACCEPT_GUIDE 29(첫 5.2 s, 팬 명령 29), REJECT_GUIDE 0, 든 구간 중앙값 (145, 111).\n",
+      "registration": "41fe01d47e69317decc69b9dc8625389d075dbd8",
+      "at": "2026-12-14T21:00:51+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.857,
+        "duration_s": 28.99286000000029,
+        "mean_rate_hz": 20.004925350586117,
+        "max_gap_s": 0.07078999999976077,
+        "tick_checked": true
+      }
+    }
+  ]
 }
