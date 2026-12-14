@@ -16,6 +16,11 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| a1 | ACCEPT | logs/raw/20261214-130344-edgefix-a1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, 상자를 화면 가운데(190,129)에서 들고 ACCEPT_GUIDE 48프레임(2.4 s) E 43–80%·W 14–73%. 2물체 1프레임, edge_ignored 0, 화면 오른쪽 이탈로 종료. 학생: 상자 W.\n | PASS |
+| a2 | ACCEPT | logs/raw/20261214-130703-edgefix-a2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, ACCEPT_GUIDE 47프레임(2.35 s) E 43–51%·W 40–49%, 마커 44프레임. 2물체 1프레임, edge_ignored 0. 학생 A2 첫 보고(13:05)는 Pi에 로그 없음, 재실행분. 학생: 방위 미보고.\n | PASS |
+| a3 | ACCEPT | logs/raw/20261214-130845-edgefix-a3-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, ACCEPT_GUIDE 42프레임(2.1 s) E 51–58%·W 62–68%. 2물체 2프레임, edge_ignored 0. 학생: 상자 W.\n | PASS |
+| r1 | REJECT-no-fan | logs/raw/20261214-131312-edgefix-r1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 밀어내기, 팬 출력 0. 배경 학습 직후부터 (303,105) 근처 정지 물체로 2물체 635프레임, evaluable 0.\n | PASS |
+| r2 | REJECT-no-fan | logs/raw/20261214-131701-edgefix-r2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 밀어내기, 팬 출력 0. 1물체지만 evaluable 0으로 Insufficient negative evidence 314프레임, 2물체 5프레임 뒤 Identity continuity uncertain 267프레임.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

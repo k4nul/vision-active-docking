@@ -13,5 +13,106 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "a1",
+      "condition": "ACCEPT",
+      "log": "logs/raw/20261214-130344-edgefix-a1-live-dock.jsonl",
+      "sha256": "03e73f914315e1ce79e8daa43c21275c76cbcf1757c09445cd4e9277d0512d36",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, 상자를 화면 가운데(190,129)에서 들고 ACCEPT_GUIDE 48프레임(2.4 s) E 43–80%·W 14–73%. 2물체 1프레임, edge_ignored 0, 화면 오른쪽 이탈로 종료. 학생: 상자 W.\n",
+      "registration": "3fe246ac5994e7c34819948dcda66783452ce229",
+      "at": "2026-12-14T13:18:22+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.794,
+        "duration_s": 38.98971000000165,
+        "mean_rate_hz": 20.005278315739382,
+        "max_gap_s": 0.07087000000137778,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a2",
+      "condition": "ACCEPT",
+      "log": "logs/raw/20261214-130703-edgefix-a2-live-dock.jsonl",
+      "sha256": "43fbdb2d29faa327101fd987a9c6813f9e1e1131c0c8dd34fb67de48c21601a1",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, ACCEPT_GUIDE 47프레임(2.35 s) E 43–51%·W 40–49%, 마커 44프레임. 2물체 1프레임, edge_ignored 0. 학생 A2 첫 보고(13:05)는 Pi에 로그 없음, 재실행분. 학생: 방위 미보고.\n",
+      "registration": "3fe246ac5994e7c34819948dcda66783452ce229",
+      "at": "2026-12-14T13:18:22+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.794,
+        "duration_s": 38.98971999999958,
+        "mean_rate_hz": 20.00527318482945,
+        "max_gap_s": 0.07135999999991327,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3",
+      "condition": "ACCEPT",
+      "log": "logs/raw/20261214-130845-edgefix-a3-live-dock.jsonl",
+      "sha256": "9cbd15e1b1dfe25554b7ee99dda31455b59f2777c895ac1f1902dc6ad3792eef",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 받기, ACCEPT_GUIDE 42프레임(2.1 s) E 51–58%·W 62–68%. 2물체 2프레임, edge_ignored 0. 학생: 상자 W.\n",
+      "registration": "3fe246ac5994e7c34819948dcda66783452ce229",
+      "at": "2026-12-14T13:18:23+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.816,
+        "duration_s": 38.99081000000115,
+        "mean_rate_hz": 20.00471393130784,
+        "max_gap_s": 0.06915000000117288,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r1",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-131312-edgefix-r1-live-dock.jsonl",
+      "sha256": "62aa1495471eff3167b349bb04658987a7900f0d13bf5c1b0ef732b391963921",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 밀어내기, 팬 출력 0. 배경 학습 직후부터 (303,105) 근처 정지 물체로 2물체 635프레임, evaluable 0.\n",
+      "registration": "3fe246ac5994e7c34819948dcda66783452ce229",
+      "at": "2026-12-14T13:18:23+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.786,
+        "duration_s": 38.989299999999275,
+        "mean_rate_hz": 20.005488685357637,
+        "max_gap_s": 0.07205999999860069,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r2",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-131701-edgefix-r2-live-dock.jsonl",
+      "sha256": "4cbbadcf13b5b8aaca59f9fc8fb3dc11bdb3114e329e39b400b1421287600b69",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, 코드 cc9fc3e. 밀어내기, 팬 출력 0. 1물체지만 evaluable 0으로 Insufficient negative evidence 314프레임, 2물체 5프레임 뒤 Identity continuity uncertain 267프레임.\n",
+      "registration": "3fe246ac5994e7c34819948dcda66783452ce229",
+      "at": "2026-12-14T13:18:24+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.817,
+        "duration_s": 38.99086999999963,
+        "mean_rate_hz": 20.004683147619104,
+        "max_gap_s": 0.07078999999976077,
+        "tick_checked": true
+      }
+    }
+  ]
 }
