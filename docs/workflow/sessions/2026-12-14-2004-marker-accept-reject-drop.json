@@ -67,6 +67,13 @@
       "at": "2026-12-14T20:18:55+09:00",
       "original_at": null,
       "body": "결과(사전 등록 없는 scout, 절차 이탈은 incident 기록 참조). 로그 logs/raw/20261214-*-mard-*.\n무효 1: 200623(시작 경고 object_present_at_start, 90프레임).\nM1 200649: ACCEPT_GUIDE 70프레임(팬 명령 50), REJECT 0, 학생 착지 밖 W.\nU1 200807: ACCEPT 0·REJECT 0, SAFE_ACCEPT(Insufficient negative evidence 등) 136, evaluable 2, 팬 0, 학생 안 중앙(팬 안 돎).\nM2 200914: ACCEPT_GUIDE 77(팬 명령 35), REJECT 0, 밖 N.\nU2 201039: ACCEPT 0·REJECT 0, evaluable 0, 팬 0, 밖 NW(팬 안 돎).\nM3 201305: ACCEPT_GUIDE 50(팬 명령 40), REJECT 0, 안 N.\nU3 201507: ACCEPT 0·REJECT 0, evaluable 13(연속 아님, 트랙 ID 1→6 여러 번 바뀜), 팬 0, 안 중앙(팬 안 돎).\n모든 런 fault 없음, 종료 출력 0.\n분석: REJECT는 evaluable 8프레임 필요. vision.py에서 evaluable = 마커 검출기 있음·물체 bbox가 ROI 안에 완전히 들어옴·면적 600 이상·sharpness 0 이상(꺼짐). U 런의 트랙 대부분은 막대로 들고 있는 구간(cx≈190, cy≈90 근처 정지)이며, 막대·손과 한 blob으로 화면 가장자리에 닿아 fully_visible이 거짓인 것으로 추정(bbox 미기록, 미확인). 놓은 뒤에는 몇 프레임 만에 화면을 벗어남. M은 들고 있는 동안 마커가 보여 ACCEPT가 먼저 래치됨.\n판정: M 3/3 ACCEPT 팬 명령, U 0/3 REJECT(첫 어긋남 U1). 판정 분리는 관찰되지 않음. 원인 확인은 bbox·fully_visible 로그 추가 후 별도 세션(학생 결정 \"로그 추가로 가자\").\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-14T20:19:50+09:00",
+      "original_at": null,
+      "body": "APPROVE"
     }
   ]
 }
