@@ -67,6 +67,13 @@
       "at": "2026-12-14T21:22:07+09:00",
       "original_at": null,
       "body": "M3 높이 약 1m, 착지 안\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T21:23:44+09:00",
+      "original_at": null,
+      "body": "M4 높이 약 1m, 착지 안\n"
     }
   ]
 }

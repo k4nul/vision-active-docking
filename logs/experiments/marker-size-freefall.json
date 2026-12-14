@@ -73,6 +73,26 @@
         "max_gap_s": 0.05414000000018859,
         "tick_checked": true
       }
+    },
+    {
+      "id": "m4",
+      "condition": "M",
+      "log": "logs/raw/20261214-212306-msf-m4-live-dock.jsonl",
+      "sha256": "9e2a1a74d6b406aced684d98e5db7dab173171679dae0e04dfe4154e96dab323",
+      "rate": 20.0,
+      "applied": "학생: 높이 약 1 m, 착지 안. 로그: 물체 43프레임(2.1 s), 판정 SAFE_ACCEPT 43. 화면 안 단일 물체 프레임 8개뿐: 600–1,500 0/2, 1,500–3,000 0/1, 5,000 이상 5/5. 나머지 프레임은 두 변 이상 접촉 또는 다물체. 면적 600 이상·화면 안·미인식 3프레임.\n",
+      "registration": "9e6cb0e30453b824acb245aea04b4cddd2c2d273",
+      "at": "2026-12-14T21:23:43+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 380,
+        "expected": 379.912,
+        "duration_s": 18.94560999999976,
+        "mean_rate_hz": 20.00463431897969,
+        "max_gap_s": 0.05376999999953114,
+        "tick_checked": true
+      }
     }
   ]
 }
