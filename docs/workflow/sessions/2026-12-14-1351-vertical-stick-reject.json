@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-14-1351-vertical-stick-reject",
+  "started_at": "2026-12-14T13:51:47+09:00",
+  "base": "09ffda08d4b595f4655fdf43739f09c494489ff6",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T13:51:47+09:00",
+      "original_at": null,
+      "body": "막대 세로로 들기 (추천)"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T13:51:47+09:00",
+      "original_at": null,
+      "body": "목표: 마커 없는 상자로 밀어내기(REJECT) 판정과 팬 구동을 실물로 확인함.\n근거: 1212·1251에서 막대를 옆으로 들면 막대와 상자가 한 blob으로 화면 가장자리에 닿아 evaluable 0, 밀어내기 판정 불가. 학생 결정(2026-12-14 질문 답): 막대를 상자 바로 위에서 세로로 들어, 위를 보는 카메라에서 막대가 상자 뒤에 가려지게 함. 코드·안전 규칙 변경 없음.\n단계:\n1. 학생 실행(팬 구동 없음): live_dock --actuator none 30 s, 3 ms·게인 8. background learned 뒤 마커를 가린 상자를 막대 끝에 걸어 세로로 들고, 카메라 위 약 1 m에서 5 s 정지 후 뺌. 에이전트가 로그로 blob 수 1, evaluable 프레임 8개 이상, REJECT 판정 여부를 확인함. 안 되면 원인(팔·손 blob, 가장자리 접촉)을 보고하고 중단함.\n2. 단계 1이 되면 학생 실행: live_dock --actuator pca9685 --enable-output 40 s, 같은 방법으로 들고 팬이 돌면 1–2 s 뒤 놓음. 밀어내기 3회, 런마다 에이전트 로그 확인 후 다음 런 안내. 실행 전 실험 등록.\n검증: 단계 1 REJECT 모드 1프레임 이상(팬 없음). 단계 2 fault·watchdog 없음, 종료 OFF, REJECT_GUIDE 1프레임 이상, 팬 ON 구간 목표(290,120)까지 거리 변화와 학생 낙하 방위 보고(scout n=3, 결론 근거 아님).\n범위 밖: 판정 규칙·출력 상한·제어 이득 변경.\n중단 기준: 상자 없이 팬 지속 회전, 이상 소음·진동·냄새·연기, ACTUATOR FAULT·ALL-OFF FAILED 시 Ctrl+C 후 플러그 분리. 팬 미동작 2회 연속이면 중단 후 보고.\n학생 실행: 계획 승인, 단계 1·2 실행과 보고, 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않음.\n"
+    }
+  ]
+}
