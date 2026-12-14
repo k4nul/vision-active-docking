@@ -17,7 +17,7 @@ import collections
 import time
 
 from core.actuator import ActuatorFault
-from core.camera import open_source
+from core.camera import manual_exposure_controls, open_source
 from core.control import FAN_FIELDS as FOUR_FIELDS
 from core.decision import DecisionEngine, Mode
 from core.runtime import DockingController
@@ -47,12 +47,21 @@ def main(argv=None):
     p.add_argument("--seconds", type=float, default=30.0)
     p.add_argument("--no-markers", action="store_true", help="Skip ArUco detection")
     p.add_argument("--quiet", action="store_true")
+    p.add_argument("--exposure-us", type=int, help="Fixed exposure time in microseconds (picamera only)")
+    p.add_argument("--gain", type=float, help="Fixed analogue gain (picamera only)")
     args = p.parse_args(argv)
     if args.enable_output and args.actuator == "none":
         p.error("--enable-output requires --actuator pca9685")
     if args.force_target and not args.enable_output:
         print("note: --force-target only changes logged commands without --enable-output")
     cfg = load_config(args)
+    if args.exposure_us is not None or args.gain is not None:
+        if args.source != "picamera":
+            p.error("--exposure-us/--gain apply only to the picamera source")
+        try:  # validate before any live confirmation or output
+            manual_exposure_controls(cfg.camera.fps_target, args.exposure_us, args.gain)
+        except ValueError as exc:
+            p.error(str(exc))
     if cfg.bench_only:
         p.error("four-fan bench config is for pca9685_check/pca_fan_sweep only")
     v = cfg.vision
@@ -75,7 +84,8 @@ def main(argv=None):
     if args.actuator == "pca9685":
         actuator, bus = build_actuator(args, cfg)
     source = open_source(args.source, cfg.camera.width, cfg.camera.height,
-                         cfg.camera.fps_target, realtime=True)
+                         cfg.camera.fps_target, realtime=True,
+                         exposure_us=args.exposure_us, gain=args.gain)
     log = JsonlLog("live-dock", {"config": cfg.source, "source": source.info,
                                  "actuator": args.actuator, "live": live, "fake": args.fake,
                                  "force_target": args.force_target}, enabled=not args.no_log)

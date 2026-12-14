@@ -59,3 +59,20 @@ def test_exposure_rejected_for_non_camera_sources():
         camera.open_source("synthetic", 320, 240, 20.0, exposure_us=3000)
     with pytest.raises(SystemExit):
         camera_check.main(["--source", "synthetic", "--exposure-us", "3000", "--no-log"])
+
+
+def test_live_dock_exposure_options(fake_picamera, monkeypatch):
+    from tools import live_dock
+    with pytest.raises(SystemExit):
+        live_dock.main(["--source", "synthetic", "--exposure-us", "3000", "--no-log"])
+    with pytest.raises(SystemExit):
+        live_dock.main(["--exposure-us", "60000", "--no-log"])
+    seen = {}
+
+    def fake_open(spec, width, height, fps, realtime=False, exposure_us=None, gain=None):
+        seen.update(spec=spec, exposure_us=exposure_us, gain=gain)
+        raise RuntimeError("stop after open_source")
+    monkeypatch.setattr(live_dock, "open_source", fake_open)
+    with pytest.raises(RuntimeError):
+        live_dock.main(["--exposure-us", "3000", "--gain", "8", "--no-log"])
+    assert seen == {"spec": "picamera", "exposure_us": 3000, "gain": 8.0}
