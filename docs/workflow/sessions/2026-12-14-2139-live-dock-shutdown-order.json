@@ -25,6 +25,13 @@
       "at": "2026-12-14T21:39:36+09:00",
       "original_at": null,
       "body": "APPROVE"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T21:43:09+09:00",
+      "original_at": null,
+      "body": "결과. 코드 커밋(hw: turn live_dock fan outputs off before closing the camera).\n변경: tools/live_dock.py finally에서 actuator.close()·close 기록을 먼저, 그다음 bus.close()와 source.close()를 각자 try로 감싸 실패를 error 기록으로 남김, summary·log.close는 항상 실행. 메인 루프의 예상 밖 예외는 traceback 출력·error(stage loop) 기록·종료 코드 4.\n다른 도구: pca_fan_sweep·actuator_watchdog_check는 이미 actuator.close()를 먼저 부름(코드 확인), 변경 없음.\n테스트 tests/test_live_dock_shutdown.py 3건(카메라 읽기 실패, 닫기 실패, 둘 다): 팬이 돌던 상태(force-target ACCEPT, 가짜 PCA9685)에서 종료 후 네 채널 0, close 기록 0, summary exit_code 4, error 단계 기록 확인. 새 코드 3/3 통과, 옛 코드 3/3 실패(음성 대조). 옛 코드 닫기 실패 재현에서 종료 후 듀티 N 0·S 51·E 0·W 86으로 남음(가짜 보드, 결함 실재 확인). 읽기 실패만인 경우 옛 코드도 OFF였음(닫기가 성공해서).\npytest 176 passed. 합성 영상 fake 실행 45프레임 판정·명령 순서 수정 전후 동일.\n실물 팬 시험 없음(계획대로).\n"
     }
   ]
 }
