@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-14-2052-center-release-confirm",
+  "started_at": "2026-12-14T20:52:18+09:00",
+  "base": "93b6b67562b0288e12f0be01688a79a05e58a604",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T20:52:18+09:00",
+      "original_at": null,
+      "body": "가운데 놓기 M U 3회 재확인 계획 올려 그리고 회의록 검토는 명령어로 줘\n"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T20:52:19+09:00",
+      "original_at": null,
+      "body": "목표: 시연 운용(체감 카메라 바로 위 가운데에서 놓기)에서 마커 판정이 분리되는지 확인함. 마커 있는 낙하산(M)은 ACCEPT_GUIDE만, 마커 없는 낙하산(U)은 REJECT_GUIDE만 받는지 조건당 3회.\n근거·결정: 2032 scout에서 M 3/3 ACCEPT·REJECT 0, U 2/3 REJECT(U2는 오른쪽 가장자리 쪽에서 들어 두 변 접촉). 학생 결정 \"지금 상태로 두고 가운데에서 놓기\", \"가운데 놓기 M U 3회 재확인\". 코드·설정 변경 없음(c3ecb2e 이후 설정 그대로).\n실험(계획 승인 뒤 에이전트가 사전 등록, id center-release-confirm, stage confirm, replicates 3): 순서 M, U, M, U, M, U. 절차는 2032와 같음(30 s live_dock ON, 배경 학습 뒤 진입, 막대로 약 1 m에서 1–2 s 들고 놓기, 착지 뒤 그대로 둠). 차이: 놓는 위치를 체감 카메라 바로 위 가운데로 고정하고, 막대는 한쪽(위 가장자리 방향)에서만 들어오게 함.\n진행 방식(2004·2032 이탈 방지): 학생은 런 1회마다 착지·팬 결과를 보고하고 멈춤. 에이전트가 로그를 확인하고 다음 런 진행을 알림. 명령은 사전 등록 뒤 따로 줌.\n지표: 런별 ACCEPT_GUIDE·REJECT_GUIDE 프레임과 첫 시각, 판정 모드 팬 명령 프레임, REJECT push 목표, 든 구간 위치(cx, cy)와 edges_touched 분포, 화면 전체 전경 발생 여부, fault·종료 OFF, 학생 보고.\n수용 기준: 런 유효는 20 Hz 기준 충족·fault 없음·종료 OFF·시작 경고 없음. M 3/3 ACCEPT_GUIDE 팬 명령 있고 REJECT_GUIDE 0, U 3/3 REJECT_GUIDE 팬 명령 있고 ACCEPT_GUIDE 0이면 가운데 놓기 운용에서 판정 분리 확인(confirm). 무효 런은 조건당 최대 2회 재시도.\n중단 기준: M에서 REJECT_GUIDE 1프레임이라도 나오면 즉시 중단. 다른 어긋남도 그 런에서 중단하고 원인 보고. 상자 없이 팬 지속 회전, 이상 소음·냄새·연기, FAULT 시 Ctrl+C 후 플러그 분리.\n범위 밖: 판정 조건 변경, 팬, 낙하 높이.\n학생 실행: 계획 승인, 런 6회(런마다 보고), 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않음.\n"
+    }
+  ]
+}
