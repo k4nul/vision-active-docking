@@ -18,6 +18,13 @@
       "at": "2026-12-14T10:22:49+09:00",
       "original_at": null,
       "body": "목표: 단일 팬 100%에서 N/S/E/W 각 팬이 낙하산(상자)을 실제로 어느 쪽으로 미는지 학생 육안 관찰로 정하고 4팬 설정에 반영함.\n근거와 학생 결정: 2026-12-14-0912 세션에서 영상 3프레임 정량이 출발 위치 문제로 진행되지 않음. 학생이 \"단계 좀 줄여\"로 출발 위치 맞추기와 영상 정량을 빼고 육안 방향 확인 후 낙하 테스트로 가기로 결정함.\n단계:\n1. 사전등재(diagnostic, 팬당 n=3) commit·push 후 ready 확인.\n2. 학생 실행(N→S→E→W, 각 3회): pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel <N|S|E|W> --levels 0 100 0 --seconds 4 --allow-full-duty --capture-camera --camera-exposure-us 3000 --camera-gain 8 --enable-output. 팬이 100%로 도는 4 s 동안 카메라 위 근처에서 놓음(출발 위치는 맞추지 않음). 학생이 런마다 낙하 방향을 8방위(N, NE, E, SE, S, SW, W, NW, 중앙)로 보고함. 카메라 영상은 기록용으로 보존함. 런 사이 착지 물체 제거.\n3. 에이전트: 로그 확인 후 팬별 관찰 표와 판정 보고. 결과 승인 후 config/hardware-rpi-pca9685-4fan.yaml의 direction_deg를 관찰 방향으로 갱신(현 파일 규약 +x 오른쪽, +y 아래, 화면 위쪽 = N 가정; 이 가정은 다음 낙하 테스트에서 확인)하고 pytest를 돌림.\n검증: 런 유효 = 스윕 로그 PASS, 대상 readback 100% ±0.05%p, 비대상 0%, watchdog·fault 없음, 종료 전 채널 OFF, 학생이 100% 구간 중 놓았다고 보고. 방향 결정 = 유효 3회 중 2회 이상 같은 방위. 2회 미만이거나 대부분 중앙이면 그 팬은 방향 미정으로 보고함. 팬 OFF 비교는 2026-12-14 오전 학생 관찰(W, N, 중앙, 중앙, 중앙, E–S 사이)로 대신함.\n범위 밖: 출발 위치 고정, 영상 정량, 다중 팬 동시 구동, 출력 상한 변경, 폐루프 실행. live_dock은 현재 4팬 설정을 거부하므로(bench_only) 4팬 폐루프 낙하 테스트는 별도 개발 계획으로 다음에 제출함.\n중단 기준: 비대상 팬 회전, 이상 소음·진동·냄새·연기, readback 이상 시 Ctrl+C 후 플러그 분리.\n학생 실행: 계획 승인, 팬 전원, ENABLE 입력, 낙하, 방향 보고, 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-14T10:24:57+09:00",
+      "original_at": null,
+      "body": "APPROVE"
     }
   ]
 }
