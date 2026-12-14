@@ -47,6 +47,9 @@ def main(argv=None):
                    help="Supervised P7 baseline: guide any single stable track to ACCEPT")
     p.add_argument("--seconds", type=float, default=30.0)
     p.add_argument("--no-markers", action="store_true", help="Skip ArUco detection")
+    p.add_argument("--stop-on-reject", action="store_true",
+                   help="Stop before applying a REJECT command during marked trials")
+    p.add_argument("--stop-on-warning", action="store_true")
     p.add_argument("--quiet", action="store_true")
     p.add_argument("--exposure-us", type=int, help="Fixed exposure time in microseconds (picamera only)")
     p.add_argument("--gain", type=float, help="Fixed analogue gain (picamera only)")
@@ -124,10 +127,15 @@ def main(argv=None):
                     print("WARNING object present at start: keep the area empty during "
                           "background learning", flush=True)
                     log.write({"type": "warning", "reason": "object_present_at_start"})
+                    if args.stop_on_warning:
+                        exit_code = 5
+                        break
             now = time.monotonic()
             step = controller.step(result.observation, t, now)
-            applied = actuator.command(step.fans) if actuator else controller.off
             mode = step.decision.mode
+            blocked = args.stop_on_reject and mode == Mode.REJECT
+            requested = controller.off if blocked else step.fans
+            applied = actuator.command(requested) if actuator else controller.off
             modes[mode.value] += 1
             latencies.append(now - t)
             obs = result.observation
@@ -156,6 +164,10 @@ def main(argv=None):
                       f"marker={result.marker_id:>2} push={step.push:<10} "
                       f"fans={applied.values()} {step.decision.reason}")
             last_mode = mode
+            if blocked:
+                print("STOP: marked trial REJECT, outputs OFF")
+                exit_code = 5
+                break
             if mode == Mode.FAIL_SAFE:
                 print(f"FAIL_SAFE latched ({step.note or step.decision.reason}); stopping")
                 exit_code = 3
