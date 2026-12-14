@@ -140,3 +140,39 @@ def test_repeated_overlap_resets_the_clean_count():
         for _ in range(15):
             decision = engine.update(obs(evaluable=True), t); t += 0.05
             assert decision.mode != Mode.REJECT
+
+
+def _accept_then_new_track(engine, frames, valid_new=False, track_new=2):
+    for idx in range(3):
+        engine.update(obs(track=1, valid=True), idx * 0.05)
+    assert engine.update(obs(track=1), 0.15).mode == Mode.ACCEPT
+    return [engine.update(obs(track=track_new, valid=valid_new, evaluable=True),
+                          0.2 + idx * 0.05) for idx in range(frames)]
+
+
+def test_new_track_without_markers_does_not_inherit_accept():
+    # A leftover object (ghost, stick, static edge blob) replacing an accepted
+    # box must not drive fans: session 1738 logs l-off1, l-off3.
+    decisions = _accept_then_new_track(DecisionEngine(), 600)
+    assert not any(d.permit_fans for d in decisions)
+    assert Mode.ACCEPT not in [d.mode for d in decisions]
+
+
+def test_new_track_without_markers_still_never_rejects():
+    # Marker evidence seen before keeps blocking REJECT (session 1408 decision).
+    decisions = _accept_then_new_track(DecisionEngine(), 600)
+    assert Mode.REJECT not in [d.mode for d in decisions]
+
+
+def test_new_track_showing_markers_regains_accept():
+    decisions = _accept_then_new_track(DecisionEngine(), 30, valid_new=True)
+    assert decisions[-1].mode == Mode.ACCEPT and decisions[-1].permit_fans
+
+
+def test_same_track_keeps_accept_after_overlap():
+    engine = DecisionEngine()
+    for idx in range(3):
+        engine.update(obs(valid=True), idx * 0.05)
+    engine.update(obs(count=2, ambiguous=True), 0.15)
+    decision = engine.update(obs(), 0.2)
+    assert decision.mode == Mode.ACCEPT and decision.permit_fans

@@ -119,6 +119,12 @@ class DecisionEngine:
             if not self._clean_frame_clears(now):
                 return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track identity changed")
             self.track_id = obs.track_id
+            # The new ID may be a different object (ghost, stick, static edge
+            # blob), so it must show its own marker hits before fans run.
+            # any_valid is kept: an ID change never opens the REJECT path.
+            # Session 2026-12-14-1817.
+            self.accepted = False
+            self.history.clear()
         elif self.ambiguity and not self.accepted:
             self._clean_frame_clears(now)
         self.last_seen = now
