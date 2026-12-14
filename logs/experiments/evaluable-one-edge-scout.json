@@ -134,5 +134,6 @@
         "tick_checked": true
       }
     }
-  ]
+  ],
+  "conclusion": "scout 결론(확정 아님): M 3/3 ACCEPT_GUIDE·REJECT_GUIDE 0, U 2/3 REJECT_GUIDE(U2는 두 변 접촉과 화면 전체 전경으로 판정 보류). U 3/3 기준 미충족. 첫 어긋남 뒤 M3·U3 실행은 중단 기준 이탈. 학생 결정: 조건 유지, 가운데에서 놓기로 운용.\n"
 }

@@ -24,7 +24,8 @@
 | u3 | U | logs/raw/20261214-204806-eoe-u3-live-dock.jsonl | 학생: 안 N, 팬 돎. 첫 어긋남(U2) 뒤 실행. 로그: REJECT_GUIDE 35(첫 6.0 s, 팬 명령 35, target [290, 120]), ACCEPT_GUIDE 0.\n | PASS |
 
 ## 3. 결과
-미판정 — 결과 승인 전
+scout 결론(확정 아님): M 3/3 ACCEPT_GUIDE·REJECT_GUIDE 0, U 2/3 REJECT_GUIDE(U2는 두 변 접촉과 화면 전체 전경으로 판정 보류). U 3/3 기준 미충족. 첫 어긋남 뒤 M3·U3 실행은 중단 기준 이탈. 학생 결정: 조건 유지, 가운데에서 놓기로 운용.
+
 
 ## 4. 다음
 실패/VOID를 삭제하지 않음.
