@@ -16,6 +16,9 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| a1 | ACCEPT | logs/raw/20261214-134031-mirror-a1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, fan_geometry 6a04c82. ACCEPT_GUIDE 41프레임, 팬 ON 41(2.05 s) S 15–85%·W 0–84%. 목표 거리 74→122 px(최소 중앙 근처 경유 후 화면 오른쪽 이탈). 학생: 상자·캐노피 NW.\n | PASS |
+| a2 | ACCEPT | logs/raw/20261214-134332-mirror-a2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, fan_geometry 6a04c82. ACCEPT_GUIDE 39프레임(1.95 s) S 50–64%·N 11–29%. 목표 거리 72→67 px(최소 63). SAFE_ACCEPT 741·2물체 40프레임, 18번째 프레임부터 물체(배경 학습 중 화면 진입 추정). 학생: 상자 W, 캐노피 NW.\n | PASS |
+| a3 | ACCEPT | logs/raw/20261214-134617-mirror-a3-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m, fan_geometry 6a04c82. ACCEPT_GUIDE 46프레임, 팬 ON 43(2.15 s) W 22–76%·S 0–58%·E 0–45%. 목표 거리 73→21 px. 학생: 상자·캐노피 N.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
