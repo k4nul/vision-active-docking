@@ -25,6 +25,34 @@
       "at": "2026-12-14T22:21:29+09:00",
       "original_at": null,
       "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T22:29:09+09:00",
+      "original_at": null,
+      "body": "이거 언제 까지 해야하지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T22:29:10+09:00",
+      "original_at": null,
+      "body": "아니 오늘끝내지 말고 끝까지 얼마나 남았냐고\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T22:29:10+09:00",
+      "original_at": null,
+      "body": "팬 문제는 한계로 마감하고 M1부터 진행해\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-14T22:29:10+09:00",
+      "original_at": null,
+      "body": "학생 결정: 팬 기류 부족(낙하산을 밀지 못함)은 하드웨어 한계로 마감함. HW-P1(팬 OFF·ON 착지 비교)·HW-P4(팬 제어 착지 오차)는 통과 시도 없이 한계로 문서화하고, 팬은 판정에 따라 맞는 방향 명령을 내는 것까지 검증함. 남은 순서: keep-evidence-confirm, 높은 낙하 M 안전 측정, HW-P5 판정 표, 문서 갱신.\n"
     }
   ]
 }
