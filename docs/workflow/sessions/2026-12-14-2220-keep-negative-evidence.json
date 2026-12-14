@@ -53,6 +53,27 @@
       "at": "2026-12-14T22:29:10+09:00",
       "original_at": null,
       "body": "학생 결정: 팬 기류 부족(낙하산을 밀지 못함)은 하드웨어 한계로 마감함. HW-P1(팬 OFF·ON 착지 비교)·HW-P4(팬 제어 착지 오차)는 통과 시도 없이 한계로 문서화하고, 팬은 판정에 따라 맞는 방향 명령을 내는 것까지 검증함. 남은 순서: keep-evidence-confirm, 높은 낙하 M 안전 측정, HW-P5 판정 표, 문서 갱신.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T22:34:23+09:00",
+      "original_at": null,
+      "body": "일단 여기까지 한 내용 저장해놔\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T22:34:23+09:00",
+      "original_at": null,
+      "body": "아니 세션 종료해도 될정도로\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T22:34:23+09:00",
+      "original_at": null,
+      "body": "결과(실물 런 전 일시 중단, 학생 지시 \"세션 종료해도 될정도로\").\n코드 4397912: DecisionEngine keep_negative_evidence(같은 트랙 모호성 해제 때 마커 없음 증거·검증 시각 유지, 트랙 ID 변경 시 초기화, 마커 1회 인식 시 REJECT 금지 유지), Observation.frame_filling(세 변 이상 접촉 또는 면적 50% 이상) 프레임은 REJECT 보류·증거 미집계, 4팬 설정 ambiguity_clear_frames 20→3과 두 옵션 켬. 기본값 동작 불변.\n테스트: 신규 7건, pytest 183 passed.\n재생(사전 기준 통과): U 5/8 REJECT(rel u1 0.60 s/85, eoe u1 0.86 s/57, eoe u3 1.10 s/37, crc u1 0.80 s/2, msf u2 1.20 s/8), M 9런 REJECT 0, 마커 인식 로그 63개 REJECT 0, eoe u2 화면 전체 구간 REJECT 0. crc u1·msf u2는 REJECT 0.1·0.4 s로 짧음.\n실물: keep-evidence-confirm(fd80f85 사전 등록) 런 0/6, 실행하지 않음. 이 세션을 닫으면 이 등록에는 런을 기록할 수 없으므로(하네스: 활성 세션 필요) 다음 세션에서 같은 계획으로 새 id 사전 등록 후 실행.\n학생 결정(892cb45): 팬 기류 부족은 하드웨어 한계로 마감, HW-P1·HW-P4는 한계로 문서화.\n"
     }
   ]
 }
