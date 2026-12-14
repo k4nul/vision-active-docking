@@ -25,6 +25,41 @@
       "at": "2026-12-14T14:12:12+09:00",
       "original_at": null,
       "body": "승인했어 진행해"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T14:20:46+09:00",
+      "original_at": null,
+      "body": "했어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T14:20:46+09:00",
+      "original_at": null,
+      "body": "잠깐 명확하게 지시사항을 줘봐 배경 학습하면 상자를 가운데 5초 E쪽 5초 이거 맞아?"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T14:20:46+09:00",
+      "original_at": null,
+      "body": "했어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T14:20:47+09:00",
+      "original_at": null,
+      "body": "실물 여기서 중단 (추천)"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T14:20:47+09:00",
+      "original_at": null,
+      "body": "구현 02ac58b: decision.py 모호성 해제 규칙(ambiguity_clear_frames 20, 설정 노출), 마커를 본 물체는 계속 REJECT 금지. 테스트 5개 추가(변경 전 코드에서 2개 실패), pytest 154 passed.\n실물(팬 없음, actuator none) 1회 20261214-141442: 해제 규칙 동작 확인(2물체 뒤 VERIFY 복귀 3회, 프레임 176·200·372). evaluable 0으로 REJECT 0, 단계 3 기준 미충족이라 단계 4(팬 구동) 미실행. vstick-reject-drop 실험의 팬 구동 런 0.\n진단 촬영 20261214-141825 camera-check 400프레임(커밋 안 함) 재생: 세로로 든 막대와 손이 화면 위 가장자리부터 상자까지 이어져 한 blob으로 잡히고 단일 blob 131프레임 모두 위 가장자리 접촉. 상자 위치는 화면 왼쪽(약 70,110). 재생 배경(첫 15프레임)에 캐노피가 들어 있어 위쪽 고정 blob은 재생 인공물.\n판정: 사람이 막대로 드는 한 막대·손이 화면 가장자리까지 보여 마커 없는 상자의 evaluable 조건을 안정적으로 채우기 어려움. 학생 결정(2026-12-14 질문 답 \"실물 여기서 중단\"): 밀어내기 실물 검증은 단위 테스트와 1212 R1 실물 1회(REJECT_GUIDE 2프레임)로 갈음하고 중단함.\n"
     }
   ]
 }
