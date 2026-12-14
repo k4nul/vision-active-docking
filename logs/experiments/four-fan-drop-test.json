@@ -13,5 +13,29 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "a1",
+      "condition": "ACCEPT-auto-exposure-no-fan",
+      "log": "logs/raw/20261214-110428-drop-a1-live-dock.jsonl",
+      "sha256": "0d0dcbaaabcd549f0acf659d700cb68aac1cdef870035b0bd598def6ecc87be9",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 20 s, 자동 노출(exposure·gain 요청 없음). 모드 IDLE 291·SAFE_ACCEPT 43프레임, 팬 출력 내내 0. SAFE_ACCEPT 사유 Overlapping or multiple objects(손·팔과 상자 2물체), 마커 검출 0. 학생 보고: 캐노피 S쪽 낙하(팬 동작 없음). 조건 시험 무효.\n",
+      "registration": "25179dd52aa4535dfd1c950007dafd143869ad21",
+      "at": "2026-12-14T11:07:17+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "sample count differs from expected",
+        "maximum gap exceeds limit"
+      ],
+      "summary": {
+        "n": 334,
+        "expected": 377.949,
+        "duration_s": 18.847450000000208,
+        "mean_rate_hz": 17.6681726175157,
+        "max_gap_s": 0.08001000000058411,
+        "tick_checked": true
+      }
+    }
+  ]
 }

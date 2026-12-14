@@ -16,6 +16,7 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| a1 | ACCEPT-auto-exposure-no-fan | logs/raw/20261214-110428-drop-a1-live-dock.jsonl | live_dock 4팬 --enable-output 20 s, 자동 노출(exposure·gain 요청 없음). 모드 IDLE 291·SAFE_ACCEPT 43프레임, 팬 출력 내내 0. SAFE_ACCEPT 사유 Overlapping or multiple objects(손·팔과 상자 2물체), 마커 검출 0. 학생 보고: 캐노피 S쪽 낙하(팬 동작 없음). 조건 시험 무효.\n | VOID |
 
 ## 3. 결과
 미판정 — 결과 승인 전
