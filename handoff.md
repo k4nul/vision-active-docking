@@ -1,5 +1,5 @@
-# Handoff — 증거 유지 구현·재생 통과, keep-evidence-confirm 런 0/6에서 일시 중단
-**작업 브랜치** hw/four-fan-bench · **갱신** 2026-12-14 22:33 +0900 (실측).
+# Handoff — 증거 유지 구현·재생 통과, 실물 확인은 다음 세션(새 사전 등록)
+**작업 브랜치** hw/four-fan-bench · **갱신** 2026-12-14 22:35 +0900 (실측).
 **장비** Pi의 ~/vision-active-docking-hwp0. 노트북 ~/vision-active-docking 경유로 GitHub 푸시함(Pi에 GitHub 자격 없음). /tmp 작업 트리는 재부팅 시 사라지므로 git worktree add로 다시 만듦.
 
 ## 상태
@@ -23,11 +23,11 @@
 - 2108 세션(eebc4a9, marker-size-freefall, 약 1 m 손 낙하): 마커 인식 5,000–8,000 px 92%·2만 이상 5/6, 사전 규칙의 A* 없음. M 첫 인식 0.2–0.5 s, 그 전 평가 프레임 최대 3(1 m에서 M REJECT 위험 없음). U 평가 33–41프레임이나 REJECT 0/3, 원인은 손 다물체 뒤 20프레임 연속 단일 물체 필요(낙하 2.2–2.65 s). 카메라 위 낙하로 카메라 오류 1회.
 - 2139 세션(a6b517e): live_dock finally에서 팬 OFF를 먼저, 카메라·버스 닫기 실패는 기록 후 계속, 예상 밖 예외는 종료 코드 4. 옛 코드는 카메라 닫기 실패 시 가짜 보드에 S 51·W 86 남음(재현). pytest 176.
 - 2144 세션(8984be4, 재생): clear_frames만 20→3으로 낮춰도 U REJECT 3/8. 해제 때 '마커 없음' 증거를 유지(탐색)하고 k=3이면 U 6/8·M 0·보조 61로그 0, 단 화면 전체 전경에서 REJECT 약 22 s 유지 부작용.
-- 2220 세션(열림, 4397912): keep_negative_evidence·reject_block_frame_filling·clear_frames 3(4팬 설정만). pytest 183. 재생 U 5/8 REJECT·M 9런 0·보조 63로그 0·화면 전체 구간 0. 실험 keep-evidence-confirm 사전 등록(fd80f85), 런 0/6. 학생 결정: 팬 기류 부족은 한계로 마감(892cb45).
+- 2220 세션(마감, 4397912·ce3aad7): keep_negative_evidence·reject_block_frame_filling·clear_frames 3(4팬 설정만). pytest 183. 재생 U 5/8 REJECT·M 9런 0·보조 63로그 0·화면 전체 구간 0. 실물 런 0회. 등록 keep-evidence-confirm은 세션 마감으로 런 기록 불가(런 0, 결론 없음). 학생 결정: 팬 기류 부족은 한계로 마감(892cb45).
 - 1022 세션(fan-direction-observe): 팬 단독 100% 14회 장치 정상, 방위 미기록으로 방향 결론 없음. 학생 결정으로 1746 관찰을 설정에 사용함. 실제 놓기는 release 신호 약 1.5 s 뒤였음.
 
 ## 다음 작업 시퀀스
-1. 2220 세션 이어서: keep-evidence-confirm M1부터(M, U, M, U, M, U, 팬 ON, 손 낙하 약 1 m, 런마다 보고). M REJECT 0 필수, 약 20분.
+1. 새 세션에서 keep-evidence-confirm과 같은 계획을 새 id로 사전 등록 후 M1부터(M, U, M, U, M, U, 팬 ON, 손 낙하 약 1 m, 런마다 보고). M REJECT 0 필수, 약 20분.
 2. 높은 낙하(2 m 이상) M 안전 측정 5회 팬 OFF(약 30분), HW-P5 판정 표(약 15분), 문서 갱신: HW-P1·P4는 팬 기류 한계로 기록, 회고·handoff(약 30–40분).
 3. 남은 전체 약 2.5–3시간(학생 직접 할 일 포함).
 
