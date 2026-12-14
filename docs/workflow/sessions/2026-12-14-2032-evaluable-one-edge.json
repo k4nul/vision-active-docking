@@ -32,6 +32,13 @@
       "at": "2026-12-14T20:49:19+09:00",
       "original_at": null,
       "body": "M1 밖 N 팬 돎 U1 안 중앙 팬 돎 M2 안 N 팬 돎 U2 밖 N 팬 안돎 N3 중앙 팬 돎 U3 안 N 팬 돎\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T20:49:33+09:00",
+      "original_at": null,
+      "body": "결과. 코드 c3ecb2e(one_edge_evaluable, 4팬 설정만 켬, pytest 173). 실물 전 재생: 2019 U 로그에서 옛 조건 재생은 실제 로그와 1프레임 차이(양성 대조), 새 조건은 REJECT_GUIDE 4.85 s부터 40프레임. M 로그는 bbox가 없어 재생 불가.\n실험 evaluable-one-edge-scout(6080667 사전 등록, 6265234 런 기록, 6런 무결성 PASS, fault 없음, 종료 OFF, 시작 경고 없음):\nM1 ACCEPT 49·REJECT 0 / U1 REJECT 45(2.55 s)·ACCEPT 0 / M2 ACCEPT 192·REJECT 0 / U2 REJECT 0·ACCEPT 0(팬 안 돎) / M3 ACCEPT 58·REJECT 0 / U3 REJECT 35(6.0 s)·ACCEPT 0. REJECT 팬 명령은 모두 target [290, 120].\n판정(사전 기준): M 3/3 ACCEPT·REJECT 0으로 안전 기준 충족. U 2/3 REJECT로 U 3/3 기준 미충족. 첫 어긋남 U2 이후 M3·U3가 실행되어 중단 기준 이탈(학생이 6회를 한 번에 진행), 두 런은 기록하되 판정 근거는 U1·U2까지로 봄.\nU2 원인(로그): 든 위치가 오른쪽 가장자리 쪽(cx 약 220)이라 bbox가 위·오른쪽 두 변에 닿아 평가 불가, 다물체 SAFE 반복. 6.85 s부터 런 끝까지 화면 전체가 하나의 전경(320x240)으로 잡힘, 원인 미확인(착지물이 카메라를 덮었거나 조명 변화로 추정).\n"
     }
   ]
 }
