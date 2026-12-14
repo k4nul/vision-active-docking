@@ -39,6 +39,26 @@
       "at": "2026-12-14T19:57:12+09:00",
       "original_at": null,
       "body": "결과.\n코드(4ceddf4): ActuatorConfig.closed_loop_full_duty, VectorControlConfig.allow_full_duty(4팬만, 3팬은 85 유지·플래그 시 거부), hw_config 전달, 4팬 설정 max_duty_percent 100·closed_loop_full_duty true·candidate_duty [50, 85, 100]. fine_limit 55, 타임아웃 0.3 s, readback 검증 불변.\n계획 외 변경 2건: pca_fan_sweep는 --allow-full-duty 없이는 설정 상한과 무관하게 85% 상한 유지(벤치 규칙 보존). actuator_watchdog_check는 상한 100%일 때 101%가 FanDuty 범위 검사에서 먼저 막혀 fault 래치 시험이 FAIL하므로 이 점검만 99% 상한으로 수행.\n테스트: pytest 166 passed(기존 161 + 신규 5). 85를 단언하던 기존 테스트 3곳(test_full_duty 기본 상한, test_hw_tools 4팬 설정 로드, test_three_fan 할당 상한)을 100 또는 cfg.control.max_duty로 갱신. 가짜 보드 워치독 점검 PASS.\n절차 이탈: 학생의 첫 \"승인했어 진행해\"(19:49) 시점에 plan-approval이 기록되지 않았는데 에이전트가 확인 없이 코드 작업·커밋을 함. push 단계에서 발견, 학생 재승인 19:55:01 기록 후 push.\n실물 1회(logs/raw/20261214-195605-fullduty-hold-live-dock.jsonl, 리비전 4ceddf4+dirty, dirty는 세션 기록 파일): 30 s, 프레임 581, 모드 IDLE 276·ACCEPT_GUIDE 206·SAFE_ACCEPT 84·VERIFY_MARK 15. 최대 명령 100%(E 단독, 113프레임, 7.1 s 구간), 명령과 적용값 불일치 0, fault 없음, 종료 출력 모두 0. 학생 보고: 팬 돎, 모듈·팬 발열 없음(촉감).\n판정: 4팬 폐루프 100% 동작 확인(n=1, 들기만 함, 낙하 효과는 미검증).\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-14T19:58:01+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T19:58:33+09:00",
+      "original_at": null,
+      "body": "승인했어 휴지 시험 다시 계획 올려\n"
     }
-  ]
+  ],
+  "work": "4팬 폐루프 상한 85→100%: closed_loop_full_duty·allow_full_duty 플래그, 4팬 설정 max 100·candidate_duty [50, 85, 100], 3팬 85 유지, 벤치 스윕 85 규칙 보존, 워치독 점검 99% 상한(4ceddf4). pytest 166. 실물 들기 1회 E 100% 7.1 s, fault·발열 없음(523b9be).",
+  "coverage": "complete (학생 프롬프트 기록, 원래 입력 시각은 미확보).",
+  "discussion": "P1(승인했어 진행해): plan-approval이 기록되지 않은 상태에서 에이전트가 확인 없이 코드 작업을 진행함, push 훅이 막아 발견, 학생 재승인 후 push. 이 이탈이 없었다면 승인 뒤에 코드가 작성됐을 것. P2: 학생이 팬 구동·발열 없음을 보고해 실물 판정 근거가 됨.",
+  "rule_candidates": "학생이 승인했다고 하면 작업 전에 세션 이벤트에서 plan-approval을 확인함.",
+  "next": "휴지 풍향 시험 재계획 제출.",
+  "closed_at": "2026-12-14T19:58:33+09:00"
 }
