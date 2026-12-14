@@ -95,6 +95,13 @@
       "at": "2026-12-14T21:26:40+09:00",
       "original_at": null,
       "body": "무효 런 2(logs/raw/20261214-212425-msf-void2, M5 시도, 재시도 2/2 사용): 낙하산이 카메라 위로 떨어짐(학생, 케이블 이상 없음). 로그는 152프레임(약 7.5 s)에서 close·summary 없이 끊김, 같은 시각 커널 \"imx708_stop_streaming failed to set stream\". 팬은 --actuator none. rpicam-hello --list-cameras로 카메라 재인식 확인. 학생 터미널 에러 원문은 미확보.\n안전 결함(코드 분석, 미재현): tools/live_dock.py finally 블록이 source.close()를 actuator.close()보다 먼저 부르고 예외를 잡지 않음. summary가 기록되지 않은 것으로 보아 source.close()가 예외를 냈다고 추정. --actuator pca9685로 팬을 켠 런에서 같은 일이 생기면 actuator.close()가 실행되지 않아 마지막 듀티(이 런의 마지막 명령 E 85)가 PCA9685에 남을 수 있음(하드웨어 워치독 없음). 수정 전에는 팬 ON 런을 하지 않음(에이전트 권고, 학생 결정 필요).\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T21:28:32+09:00",
+      "original_at": null,
+      "body": "M5 높이 약 1m, 착지 안\n"
     }
   ]
 }

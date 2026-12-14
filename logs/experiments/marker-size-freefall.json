@@ -93,6 +93,26 @@
         "max_gap_s": 0.05376999999953114,
         "tick_checked": true
       }
+    },
+    {
+      "id": "m5",
+      "condition": "M",
+      "log": "logs/raw/20261214-212737-msf-m5-live-dock.jsonl",
+      "sha256": "a8ec590fefcfb4b6f7db55fa6ac6a9aa4c4dcc58af246ffbb97112e479c2306b",
+      "rate": 20.0,
+      "applied": "학생: 높이 약 1 m, 착지 안. 로그: 물체 42프레임(2.05 s), ACCEPT_GUIDE 21, 정상 종료. 대부분 손으로 든 구간(물체 2개). 화면 안 단일 물체 프레임 인식: 3,000–5,000 9/10, 5,000–8,000 1/5, 12,000–20,000 1/1, 2만 이상 0/1. 면적 600 이상·화면 안·미인식 6프레임.\n",
+      "registration": "9e6cb0e30453b824acb245aea04b4cddd2c2d273",
+      "at": "2026-12-14T21:28:31+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 380,
+        "expected": 379.898,
+        "duration_s": 18.94491999999991,
+        "mean_rate_hz": 20.00536291523014,
+        "max_gap_s": 0.05551000000014028,
+        "tick_checked": true
+      }
     }
   ]
 }
