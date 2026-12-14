@@ -16,6 +16,13 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| r1-off | OFF-interrupted-invalid | logs/raw/20261214-093007-dirconfirm-r1-off.jsonl | 팬 OFF camera_check 25 s(--announce-ready 없음). 98프레임 저장 후 요약 없이 중단, 학생 관찰 없음. 측정 무효.\n | VOID |
+| r2-off | OFF-release-before-capture-invalid | logs/raw/20261214-093046-dirconfirm-r2-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: 명령 실행 약 2 s 뒤 놓음, W쪽 낙하. 카메라 첫 프레임은 실행 후 약 3.3–3.4 s(에이전트 실측 2회)라 낙하가 촬영 전에 끝남. 25 s 내내 천장만 보임, 마커 검출 0. 측정 무효.\n | PASS |
+| r3-off | OFF-release-before-capture-invalid | logs/raw/20261214-093145-dirconfirm-r3-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: N쪽 낙하. 25 s 내내 천장만 보임, 마커 검출 0. 측정 무효(촬영 전 낙하).\n | PASS |
+| r4-off | OFF-release-before-capture-invalid | logs/raw/20261214-093242-dirconfirm-r4-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: 중앙 낙하. 프레임 21–50에 손·팔과 캐노피 일부만 보임, 마커 검출 0. 측정 무효.\n | PASS |
+| r5-off | OFF-side-hold | logs/raw/20261214-094516-dirconfirm-r5-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 한 손으로 상자 옆을 잡음. 육안 놓기 프레임 122, 놓기 전 마커 (193,196) 한 변 약 28 px, 놓은 뒤 8프레임 검출, 3프레임 변위 (−14.4,−24.0) px. 학생 보고: 중앙. 다른 두 런과 드는 방법이 달라 기준에서 제외 권고.\n | PASS |
+| r6-off | OFF-marker-left-frame-invalid | logs/raw/20261214-094702-dirconfirm-r6-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 두 손으로 캐노피·상자를 잡음. 육안 놓기 약 100–101, 놓기 전 마커 (153,211), 놓은 뒤 0–1프레임 검출(아래 가장자리 이탈). 학생 보고: 중앙. 측정 무효.\n | PASS |
+| r7-off | OFF-marker-left-frame-invalid | logs/raw/20261214-094758-dirconfirm-r7-off.jsonl | 팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 두 손으로 캐노피·상자를 잡음. 육안 놓기 약 91–92, 놓기 전 마커 (147,209), 놓은 뒤 0–1프레임 검출. 학생 보고: E와 S 사이. 측정 무효.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
