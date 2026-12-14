@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-14-1408-ambiguity-clear-rule",
+  "started_at": "2026-12-14T14:08:36+09:00",
+  "base": "e8d4b3c4f0e26b3ba0e90779338e9b703d0817a2",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T14:08:36+09:00",
+      "original_at": null,
+      "body": "목표: 모호성(물체 2개·트랙 ID 변경) 뒤에도 물체 1개가 1 s 연속 깨끗하게 잡히면 판정을 다시 시작할 수 있게 하고, 세로 막대로 밀어내기를 실물 확인함.\n근거: 1351 세션에서 세로 막대·중앙 들기로 evaluable 29프레임을 얻었으나 들고 들어오는 순간 2물체 1프레임 뒤 REJECT가 트랙 끝까지 차단됨. 학생 결정(2026-12-14 질문 답 \"1초 무사하면 해제\"): AGENTS.md §8-2의 모호성 뒤 REJECT 금지를 '1 s 연속 단일 물체 전까지'로 완화함. 잔여 위험: 모호 구간에서 바뀐 물체가 마커가 가려진 받을 물체면 1 s 뒤 밀어낼 수 있음(모호성이 없던 트랙과 같은 수준). 이 계획 승인을 해당 안전 규칙 변경의 학생 승인으로 기록함.\n단계:\n1. core/decision.py: DecisionEngine에 ambiguity_clear_frames(기본 20) 추가. 모호성 상태에서 같은 트랙 ID의 깨끗한 단일 물체 프레임을 세고, 2물체·ID 변경 프레임이면 0으로 되돌림. 20에 도달하면 모호성 해제, 트랙 ID가 바뀐 경우 새 ID 채택, REJECT 증거(first_seen, evaluable_count)를 그 시점부터 다시 모음. any_valid(마커를 한 번이라도 봄)와 accepted는 유지해 마커를 본 물체는 계속 REJECT 금지. 설정 파일 vision 또는 decision 항목으로 값 노출.\n2. 테스트: 모호성 뒤 20프레임 미만이면 SAFE, 20프레임 뒤 8 evaluable·350 ms면 REJECT, 모호성 전 마커를 봤으면 해제 뒤에도 REJECT 불가, ID 변경 뒤 20프레임이면 새 ID 채택. 기존 test_overlap_still_blocks_rejection은 해제 전 구간(19프레임)으로 범위 조정. 전체 pytest.\n3. 학생 실행(팬 없음): live_dock --actuator none 30 s, 마커 가린 상자를 세로 막대로 1351 3차 위치(중앙)에 5 s. 에이전트가 REJECT 모드 1프레임 이상 확인. 실패 시 원인 보고 후 중단.\n4. 학생 실행(실험 등록 후): live_dock --actuator pca9685 --enable-output 40 s 3 ms·게인 8, 밀어내기 3회, 팬이 돌면 1–2 s 뒤 놓음. 런마다 에이전트 로그 확인.\n검증: 테스트 통과. 단계 3 REJECT 1프레임 이상. 단계 4 fault·watchdog 없음, 종료 OFF, REJECT_GUIDE 1프레임 이상, 목표(290,120)까지 거리 변화·학생 낙하 방위 보고(scout n=3, 결론 근거 아님).\n범위 밖: 출력 상한, 제어 이득, REJECT 증거 수(8프레임·350 ms), 마커 판정 규칙.\n중단 기준: 상자 없이 팬 지속 회전, 이상 소음·진동·냄새·연기, ACTUATOR FAULT·ALL-OFF FAILED 시 Ctrl+C 후 플러그 분리. 팬 미동작 2회 연속이면 중단 후 보고.\n학생 실행: 계획 승인(안전 규칙 변경 포함), 단계 3·4 실행과 보고, 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않음.\n"
+    }
+  ]
+}
