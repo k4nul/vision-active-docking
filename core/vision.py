@@ -21,6 +21,19 @@ class Blob:
     bbox: tuple  # x, y, w, h
 
 
+def edge_count(bbox, roi):
+    """Number of ROI sides (0..4) the bbox touches or crosses."""
+    rx, ry, rw, rh = roi
+    bx, by, bw, bh = bbox
+    return sum((bx <= rx, by <= ry, bx + bw >= rx + rw, by + bh >= ry + rh))
+
+
+def center_inside(blob, roi, margin):
+    rx, ry, rw, rh = roi
+    return (rx + margin <= blob.cx <= rx + rw - margin
+            and ry + margin <= blob.cy <= ry + rh - margin)
+
+
 @dataclass(frozen=True)
 class MarkerHit:
     marker_id: int
@@ -45,6 +58,7 @@ class FrameResult:
     area: float | None = None
     fully_visible: bool | None = None
     evaluable_raw: bool | None = None
+    edges_touched: int | None = None
 
 
 def _gray(frame):
@@ -205,7 +219,11 @@ class VisionPipeline:
         rx, ry, rw, rh = self.cfg.roi
         bx, by, bw, bh = blob.bbox
         fully_visible = bx > rx and by > ry and bx + bw < rx + rw and by + bh < ry + rh
-        evaluable = (self.markers is not None and fully_visible
+        edges_touched = edge_count(blob.bbox, self.cfg.roi)
+        visible_enough = fully_visible or (
+            self.cfg.one_edge_evaluable and edges_touched == 1
+            and center_inside(blob, self.cfg.roi, self.cfg.one_edge_center_margin_px))
+        evaluable = (self.markers is not None and visible_enough
                      and blob.area >= self.cfg.min_evaluable_area
                      and sharpness >= self.cfg.min_sharpness)
         # A marker inside a different blob means overlap with another object.
@@ -222,7 +240,8 @@ class VisionPipeline:
         return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
                            marker_id, sharpness, edge_ignored=edge_ignored,
                            bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
-                           fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable))
+                           fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable),
+                           edges_touched=edges_touched)
 
     def _touches_edge(self, blob):
         rx, ry, rw, rh = self.cfg.roi

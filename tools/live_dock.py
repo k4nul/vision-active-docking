@@ -145,6 +145,7 @@ def main(argv=None):
                 "bbox": None if result.bbox is None else list(result.bbox),
                 "area": None if result.area is None else round(result.area, 1),
                 "fully_visible": result.fully_visible, "evaluable_raw": result.evaluable_raw,
+                "edges_touched": result.edges_touched,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

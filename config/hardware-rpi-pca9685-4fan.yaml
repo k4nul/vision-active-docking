@@ -50,6 +50,8 @@ vision:
   valid_marker_ids: [1, 2, 3]
   marker_bbox_margin_px: 10
   min_evaluable_area: 600
+  one_edge_evaluable: true # held parachute touches the top edge via the stick; unmarked drops never reached REJECT otherwise (sessions 2026-12-14-2019, -2032)
+  one_edge_center_margin_px: 40
   min_sharpness: 0.0 # Laplacian variance; 0 disables the blur gate until measured
   marker_history: 5
   positive_hits: 3

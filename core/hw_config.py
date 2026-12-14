@@ -40,6 +40,11 @@ class VisionConfig:
     negative_evaluable_frames: int = 8
     verify_s: float = 0.35
     ambiguity_clear_frames: int = 20
+    # Upward camera: a held object touches one edge through the stick, so
+    # one-edge blobs with an inner centre may count as evaluable (session
+    # 2026-12-14-2032). Off by default.
+    one_edge_evaluable: bool = False
+    one_edge_center_margin_px: float = 40.0
 
 
 @dataclass(frozen=True)
@@ -102,7 +107,9 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         positive_hits=int(vis.get("positive_hits", 3)),
         negative_evaluable_frames=int(vis.get("negative_evaluable_frames", 8)),
         verify_s=float(vis.get("verify_ms", 350)) / 1000,
-        ambiguity_clear_frames=int(vis.get("ambiguity_clear_frames", 20)))
+        ambiguity_clear_frames=int(vis.get("ambiguity_clear_frames", 20)),
+        one_edge_evaluable=bool(vis.get("one_edge_evaluable", False)),
+        one_edge_center_margin_px=float(vis.get("one_edge_center_margin_px", 40)))
     dead = ctl.get("deadzone_xy", (15, 15))
     thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))
     duties = ctl.get("candidate_duty", (50, 65, 85))
