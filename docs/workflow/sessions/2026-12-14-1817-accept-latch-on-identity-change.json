@@ -32,6 +32,26 @@
       "at": "2026-12-14T18:19:21+09:00",
       "original_at": null,
       "body": "결과(코드 225dbca, 하드웨어 구동 없음).\n1. 실패 테스트 4개 추가(tests/test_decision.py). 수정 전 18 통과·1 실패(test_new_track_without_markers_does_not_inherit_accept), 양성 대조 확인.\n2. core/decision.py: ID 변경으로 새 트랙 채택 시 accepted=False·history 비움(6행). any_valid 유지로 REJECT 금지 유지. pytest 전체 158 통과(기존 154 + 4).\n3. 수정 코드로 오늘 로그 27개 재생: ACCEPT 프레임 l-off1 756→83, l-off3 640→41, 제외 175803 626→18, h-off1 647→7, h-on2 715→84, 나머지 22개 변화 없음. 로그상 팬 출력이 있던 프레임은 모든 ON 런에서 ACCEPT 유지(예 h-on2 79→79, 173523 299→299). 143745는 팬 프레임 61 중 ACCEPT 37·REJECT 24로 기존 조기 REJECT 경로(1425 기록)와 같음, 이번 수정과 무관. 사전 확인 수치와 일치.\n판정: 상자가 떠난 뒤 다른 ID 물체의 받기 판정 승계를 막음. 실제 팬 구동 구간은 재생상 변화 없음. 실물 확인은 하지 않음(범위 밖).\n남은 위험: 겹침 뒤 같은 상자가 새 ID로 잡히면 마커 3/5 재확인까지 팬 OFF(재생 27개에서는 팬 구간 감소 없음).\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-14T18:19:56+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:20:29+09:00",
+      "original_at": null,
+      "body": "승인했어 카메라 기울기 검토 계획 올려\n"
     }
-  ]
+  ],
+  "work": "받기 판정 승계 수정: 실패 테스트 4개 추가(수정 전 1 실패), core/decision.py에서 트랙 ID 변경 시 accepted·history 초기화(225dbca), pytest 158 통과, 오늘 로그 27개 재생으로 승계 프레임 제거·ON 팬 구간 불변 확인(dcf32bc). 하드웨어 구동 없음.",
+  "coverage": "complete (학생 프롬프트 3개 기록, 원래 입력 시각은 미확보).",
+  "discussion": "P1: 학생이 계획을 승인하고 진행 지시. P2·P3: 결과 승인 후 카메라 기울기 검토 계획 제출 지시.",
+  "rule_candidates": "판정 로직 변경 전 로그 재생으로 기존 판정 재현(양성 대조)과 변경 영향을 먼저 수치로 보임.",
+  "next": "카메라 기울기 검토 계획 제출.",
+  "closed_at": "2026-12-14T18:20:29+09:00"
 }
