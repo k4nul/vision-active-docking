@@ -114,3 +114,20 @@ def test_display_shows_short_output_and_summary(monkeypatch, capsys):
     assert any("ACCEPT" in line and "목표 근처" in line for line in lines)
     assert any("ACCEPT" in line and "N/S/E/W=(0, 0, 50, 0)" in line for line in lines)
     assert any("최대 예상 출력 50%" in line for line in lines)
+
+
+@pytest.mark.parametrize("tag,expected", [(1, "ACCEPT"), (None, "REJECT")])
+def test_separate_edge_fragment_preserves_target(tag, expected):
+    s = Scene()
+    states = s.feed(extra(tagged(tag), 25, 0), 18)
+    assert s.result.edge_ignored == 1
+    assert s.result.observation.object_count == 1
+    assert states[-1] == expected and any(s.duty.values())
+    assert "REJECT" not in states if tag else "ACCEPT" not in states
+
+
+@pytest.mark.parametrize("x,radius", [(100, 35), (60, 24)])
+def test_near_or_large_edge_object_still_blocks(x, radius):
+    s = Scene()
+    assert set(s.feed(extra(tagged(1, x), radius, 0), 12)) == {"HOLD"}
+    assert not s.result.edge_ignored

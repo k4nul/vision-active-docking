@@ -180,7 +180,7 @@ def run(cfg, source, actuator=None, report=print):
         if previous != key or (demo.active and now - last_print >= 1):
             engine = demo.control.engine
             report(f"#{demo.number} {demo.state:<7} {MESSAGES[demo.state]} {detail} | "
-                   f"영역={len(result.blobs)} 추적={obs.track_id} ID={ids or '-'} "
+                   f"영역={len(result.blobs)} 가장자리 제외={result.edge_ignored} 추적={obs.track_id} ID={ids or '-'} "
                    f"허용={sum(demo.window)}/{engine.hits_required} 평가={engine.evaluable_count}/{engine.negative_frames} "
                    f"{label} N/S/E/W={duty.values()} 최대={peak}%", flush=True)
             last_print, previous = now, key

@@ -239,13 +239,15 @@ class VisionPipeline:
         others = [b for b in blobs if b is not target]
         if sum(b.area for b in others) > target.area / 4:
             return None, "additional large foreground"
-        x, y, w, h = target.bbox
-        for b in others:
-            u, v, a, c = b.bbox
-            gap = max(u - x - w, x - u - a, v - y - h, y - v - c)
-            if gap <= self.cfg.marker_bbox_margin_px:
-                return None, "nearby foreground"
+        if any(not self._separated(target, b) for b in others):
+            return None, "nearby foreground"
         return target, "isolated marker"
+
+    def _separated(self, target, other):
+        x, y, w, h = target.bbox
+        u, v, a, c = other.bbox
+        gap = max(u - x - w, x - u - a, v - y - h, y - v - c)
+        return gap > self.cfg.marker_bbox_margin_px
 
     def process(self, frame, t) -> Optional[FrameResult]:
         """Return None while learning the background, else a FrameResult."""
@@ -259,15 +261,13 @@ class VisionPipeline:
         raw_blobs = blobs
         note = ""
         blocked = False
-        edge_ignored = 0
+        blobs, edge_ignored = self._drop_edge_intruders(blobs, markers)
         if self.demo_association and blobs and markers:
             target, note = self._marked_target(blobs, markers)
             if target is not None:
                 blobs = [target]
             else:
                 blocked = bool(note)
-        elif not self.demo_association or len(blobs) < 2:
-            blobs, edge_ignored = self._drop_edge_intruders(blobs)
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         track_id, blob, vx, vy, stable = self.tracker.update(blobs, t)
         if blob is None:
@@ -309,7 +309,7 @@ class VisionPipeline:
         bx, by, bw, bh = blob.bbox
         return bx <= rx or by <= ry or bx + bw >= rx + rw or by + bh >= ry + rh
 
-    def _drop_edge_intruders(self, blobs):
+    def _drop_edge_intruders(self, blobs, markers=()):
         """Ignore extra blobs touching the ROI edge (stick, hand, arm) while the
         blob that continues the track stays clear of the edge. Student decision
         2026-12-14 (session 1251); a second object is ambiguous again once it
@@ -321,5 +321,14 @@ class VisionPipeline:
             blobs, key=lambda b: hypot(b.cx - last.cx, b.cy - last.cy))
         if self._touches_edge(main):
             return blobs, 0
-        kept = [b for b in blobs if b is main or not self._touches_edge(b)]
+        def keep(blob):
+            if blob is main or not self._touches_edge(blob):
+                return True
+            if not self.demo_association:
+                return False
+            # Never hide a competing tag, a nearby contour or a peer-sized object.
+            return (blob.area >= main.area / 2 or not self._separated(main, blob)
+                    or any(_inside(m, blob.bbox, self.cfg.marker_bbox_margin_px) for m in markers))
+
+        kept = [b for b in blobs if keep(b)]
         return kept, len(blobs) - len(kept)
