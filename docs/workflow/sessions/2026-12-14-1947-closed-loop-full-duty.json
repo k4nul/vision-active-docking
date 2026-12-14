@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-14-1947-closed-loop-full-duty",
+  "started_at": "2026-12-14T19:47:15+09:00",
+  "base": "2fe63d7f96d8dbfce8c177c015153a832e2f7f22",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T19:47:15+09:00",
+      "original_at": null,
+      "body": "목표: live_dock 4팬 폐루프에서 팬 명령 상한을 85%에서 100%로 올려 낙하 지점 기류를 최대로 함. 3팬 경로와 다른 안전 장치(타임아웃 0.3 s, readback 검증, fault 래치, fine_limit 55%)는 유지.\n근거·결정: 학생 지시(2026-12-14 채팅 \"폐루프 상한 100% 계획 올려\"). 1859·1916 세션에서 85%는 카메라 위 기류 없음, 100%는 약간, 팬 직접 5 V 연결과 모듈 경유 100%가 비슷해 하드웨어 출력은 최대(학생 육안). 팬 교체 불가(학생). 100%는 5 V 팬의 정격 전압 그대로임. 기존 '폐루프 상한 85% 유지' 확정 항목을 학생이 이번에 바꿈.\n변경:\n1. core/actuator.py ActuatorConfig에 closed_loop_full_duty(기본 False) 추가. 켜지면 4팬 레이아웃(four_fan_bench)에서만 max_duty 100 허용. 3팬 F1–F3 계약은 85 유지.\n2. core/three_fan.py VectorControlConfig에 allow_full_duty(기본 False) 추가. 켜지면 max_duty와 near/mid/far 후보 듀티 상한 100, 아니면 85 그대로. fine_limit 55 불변.\n3. core/hw_config.py: actuators.closed_loop_full_duty를 읽어 두 설정에 전달.\n4. config/hardware-rpi-pca9685-4fan.yaml: max_duty_percent 100, closed_loop_full_duty true, candidate_duty [50, 85, 100](85 이하에서 효과 없어 중간·원거리 단계를 올림), 주석에 근거 세션. 3팬·docking 설정 불변.\n5. 테스트: 플래그 없이 85 초과 거부, 3팬 계약 85 유지, 4팬 설정 로드 시 100, 원거리에서 allocate가 100까지 냄, synthetic·fake PCA9685로 live_dock 100% 명령에서 fault 없음. 기존 테스트 중 4팬 설정 85를 단언하는 2곳(test_full_duty·test_hw_tools)은 이번 결정에 맞게 100으로 갱신하고 결과에 명시.\n6. 학생 실행 1회(선택이지만 추천): live_dock ON 들기(놓지 않음) 약 10 s, 상자를 목표에서 먼 화면 가장자리 쪽에 들어 100% 명령 유도, 끝난 뒤 MOSFET 모듈과 팬을 손등으로 만져 뜨거운지 보고.\n검증: pytest 전체, 설정 로드 값, 로그에서 명령=readback 100·fault 없음·종료 OFF, 학생 발열 보고.\n범위 밖: 팬 배치·조준 변경, fan_geometry, 낙하 시험, PWM 주파수.\n중단 기준: 기존 3팬·안전 테스트가 깨지면 멈추고 보고. 실물 시 이상 소음·냄새·연기·모듈이 뜨거움 시 Ctrl+C 후 플러그 분리.\n학생 실행: 계획 승인, 단계 6 실행과 발열 보고, 결과 승인.\n"
+    }
+  ]
+}
