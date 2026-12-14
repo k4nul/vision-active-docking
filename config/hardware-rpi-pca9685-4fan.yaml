@@ -61,13 +61,16 @@ control:
   thresholds_normalized: [0.12, 0.25]
   candidate_duty: [50, 65, 85]
   fine_limit: 55
-# Candidate inward PUSH angles in camera coordinates (+x right, +y down).
-# Start/hold duty, force response and direction require physical measurement.
+# PUSH angles in camera coordinates (+x right, +y down), assuming image top = N.
+# S/E/W from the 2026-12-13 17:46 single-fan 100% scout (student observation, n=1):
+# S pushed toward E, E moved only the canopy toward W, W pushed toward N.
+# N showed no visible effect; its 90 deg is the unconfirmed original candidate.
+# Image orientation and all directions still need checking in the drop test.
 fan_geometry:
   N: {direction_deg: 90}
-  S: {direction_deg: 270}
+  S: {direction_deg: 0}
   E: {direction_deg: 180}
-  W: {direction_deg: 0}
+  W: {direction_deg: 270}
 mechanical:
   board_length_mm: 500
   board_width_mm: 50
