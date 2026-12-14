@@ -12,6 +12,7 @@ The background is learned from the first frames: keep the drop area empty.
     python3 -m tools.live_dock --actuator pca9685 --enable-output   # live
     python3 -m tools.live_dock --actuator pca9685 --enable-output --force-target ACCEPT
 """
+import traceback
 import argparse
 import collections
 import time
@@ -164,8 +165,14 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Interrupted; outputs OFF")
         exit_code = 130
+    except Exception as exc:  # camera or other unexpected error: still end with outputs OFF
+        traceback.print_exc()
+        print(f"UNEXPECTED ERROR ({type(exc).__name__}: {exc}); outputs OFF")
+        log.write({"type": "error", "stage": "loop", "error": f"{type(exc).__name__}: {exc}"})
+        exit_code = 4
     finally:
-        source.close()
+        # Outputs OFF first: a failing camera close must never skip it
+        # (session 2026-12-14-2139, camera hit during a drop).
         if actuator:
             try:
                 actuator.close()
@@ -173,7 +180,16 @@ def main(argv=None):
             except Exception as exc:
                 print(f"ALL-OFF FAILED ({exc}); USE THE MANUAL FAN CUTOFF")
                 exit_code = exit_code or 2
-            bus.close()
+            try:
+                bus.close()
+            except Exception as exc:
+                log.write({"type": "error", "stage": "bus_close", "error": f"{type(exc).__name__}: {exc}"})
+        try:
+            source.close()
+        except Exception as exc:
+            print(f"Camera close failed ({type(exc).__name__}: {exc})")
+            log.write({"type": "error", "stage": "source_close", "error": f"{type(exc).__name__}: {exc}"})
+            exit_code = exit_code or 4
         summary = {"type": "summary", "frames": frames, "modes": dict(modes),
                    "latency_p50_ms": None if not latencies else round(percentile(latencies, 0.5) * 1000, 1),
                    "latency_p95_ms": None if not latencies else round(percentile(latencies, 0.95) * 1000, 1),
