@@ -16,6 +16,34 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| n1-sweep | N-100-student-invalid | logs/raw/20261214-103302-dirobs-N1-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback N 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 판정 무효.\n | PASS |
+| n1-camera | N-100-student-invalid | logs/raw/20261214-103302-dirobs-N1-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 학생 판정 무효.\n | PASS |
+| n2-sweep | N-100-student-invalid | logs/raw/20261214-103403-dirobs-N2-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback N 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 학생 판정 무효.\n | PASS |
+| n2-camera | N-100-student-invalid | logs/raw/20261214-103403-dirobs-N2-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 학생 판정 무효.\n | PASS |
+| n3-sweep | N-100-direction-unrecorded | logs/raw/20261214-103654-dirobs-N3-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback N 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| n3-camera | N-100-direction-unrecorded | logs/raw/20261214-103654-dirobs-N3-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| n4-sweep | N-100-direction-unrecorded | logs/raw/20261214-103751-dirobs-N4-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback N 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| n4-camera | N-100-direction-unrecorded | logs/raw/20261214-103751-dirobs-N4-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| n5-sweep | N-100-direction-unrecorded | logs/raw/20261214-103955-dirobs-N5-sweep.jsonl | pca_fan_sweep N 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback N 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| n5-camera | N-100-direction-unrecorded | logs/raw/20261214-103955-dirobs-N5-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| s6-sweep | S-100-direction-unrecorded | logs/raw/20261214-104111-dirobs-S6-sweep.jsonl | pca_fan_sweep S 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback S 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| s6-camera | S-100-direction-unrecorded | logs/raw/20261214-104111-dirobs-S6-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| s7-sweep | S-100-direction-unrecorded | logs/raw/20261214-104228-dirobs-S7-sweep.jsonl | pca_fan_sweep S 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback S 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| s7-camera | S-100-direction-unrecorded | logs/raw/20261214-104228-dirobs-S7-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| s8-sweep | S-100-direction-unrecorded | logs/raw/20261214-104333-dirobs-S8-sweep.jsonl | pca_fan_sweep S 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback S 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| s8-camera | S-100-direction-unrecorded | logs/raw/20261214-104333-dirobs-S8-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| e9-sweep | E-100-direction-unrecorded | logs/raw/20261214-104504-dirobs-E9-sweep.jsonl | pca_fan_sweep E 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback E 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| e9-camera | E-100-direction-unrecorded | logs/raw/20261214-104504-dirobs-E9-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| e10-sweep | E-100-direction-unrecorded | logs/raw/20261214-104623-dirobs-E10-sweep.jsonl | pca_fan_sweep E 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback E 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| e10-camera | E-100-direction-unrecorded | logs/raw/20261214-104623-dirobs-E10-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| e11-sweep | E-100-direction-unrecorded | logs/raw/20261214-104726-dirobs-E11-sweep.jsonl | pca_fan_sweep E 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback E 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| e11-camera | E-100-direction-unrecorded | logs/raw/20261214-104726-dirobs-E11-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| w12-sweep | W-100-direction-unrecorded | logs/raw/20261214-104836-dirobs-W12-sweep.jsonl | pca_fan_sweep W 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback W 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| w12-camera | W-100-direction-unrecorded | logs/raw/20261214-104836-dirobs-W12-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| w13-sweep | W-100-direction-unrecorded | logs/raw/20261214-105009-dirobs-W13-sweep.jsonl | pca_fan_sweep W 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback W 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| w13-camera | W-100-direction-unrecorded | logs/raw/20261214-105009-dirobs-W13-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
+| w14-sweep | W-100-direction-unrecorded | logs/raw/20261214-105104-dirobs-W14-sweep.jsonl | pca_fan_sweep W 0/100/0 각 4 s, --allow-full-duty, 100% 단계 readback W 100%·나머지 0%, watchdog·fault 없음, close 전 채널 OFF. 낙하 방위 미기록.\n | PASS |
+| w14-camera | W-100-direction-unrecorded | logs/raw/20261214-105104-dirobs-W14-camera.jsonl | 연계 camera_check 3 ms·게인 8, 보존만 함. 낙하 방위 미기록.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
