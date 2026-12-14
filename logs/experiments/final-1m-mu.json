@@ -13,5 +13,148 @@
     "stage": "confirm",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "m1",
+      "condition": "M",
+      "log": "logs/raw/final-1m-mu-m1.jsonl",
+      "sha256": "ef4fdb897b2e11b31958ac5c276f9dc2bad826a95cc2f0ef02a0def37bb5f670",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 333, \"SAFE_ACCEPT\": 29, \"VERIFY_MARK\": 5, \"ACCEPT_GUIDE\": 14}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd\", \"first_s\": {\"IDLE\": 1.062, \"SAFE_ACCEPT\": 3.361, \"VERIFY_MARK\": 3.411, \"ACCEPT_GUIDE\": 4.062}, \"targets\": [], \"multi\": 16, \"filling\": 8, \"markers\": 18, \"observation\": \"OK 안 팬 정상\", \"supplement\": {\"at\": \"2026-12-14T23:09:05+09:00\", \"original\": {\"modes\": {\"IDLE\": 333, \"SAFE_ACCEPT\": 29, \"VERIFY_MARK\": 5, \"ACCEPT_GUIDE\": 14}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd\", \"first_s\": {\"IDLE\": 1.062, \"SAFE_ACCEPT\": 3.361, \"VERIFY_MARK\": 3.411, \"ACCEPT_GUIDE\": 4.062}, \"targets\": [], \"multi\": 16, \"filling\": 8, \"markers\": 18, \"observation\": \"안\"}, \"input\": \"OK 안 팬 정상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:02:52+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.907,
+        "duration_s": 18.995339999999942,
+        "mean_rate_hz": 20.00490646653343,
+        "max_gap_s": 0.07041000000026543,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u1",
+      "condition": "U",
+      "log": "logs/raw/final-1m-mu-u1.jsonl",
+      "sha256": "6024ce6fee52bf455715a0fa263e4536055acd1e8619aeaf30c36e7baa6e719c",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 305, \"SAFE_ACCEPT\": 44, \"VERIFY_MARK\": 17, \"REJECT_GUIDE\": 15}, \"pushes\": 15, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.059, \"SAFE_ACCEPT\": 4.109, \"VERIFY_MARK\": 4.159, \"REJECT_GUIDE\": 4.959}, \"targets\": [[290, 120]], \"multi\": 15, \"filling\": 0, \"markers\": 0, \"observation\": \"OK 안 팬 정상\", \"supplement\": {\"at\": \"2026-12-14T23:11:09+09:00\", \"original\": {\"modes\": {\"IDLE\": 305, \"SAFE_ACCEPT\": 44, \"VERIFY_MARK\": 17, \"REJECT_GUIDE\": 15}, \"pushes\": 15, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.059, \"SAFE_ACCEPT\": 4.109, \"VERIFY_MARK\": 4.159, \"REJECT_GUIDE\": 4.959}, \"targets\": [[290, 120]], \"multi\": 15, \"filling\": 0, \"markers\": 0, \"observation\": \"안 SW\"}, \"input\": \"OK 안 팬 정상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:10:50+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.911,
+        "duration_s": 18.995570000000043,
+        "mean_rate_hz": 20.004664245400328,
+        "max_gap_s": 0.06944999999996071,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "m2",
+      "condition": "M",
+      "log": "logs/raw/final-1m-mu-m2.jsonl",
+      "sha256": "6a1c837d06bead2bf81b4bf92428621e385084db79bda62a4b19b1fa3d8e33f0",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 271, \"SAFE_ACCEPT\": 95, \"VERIFY_MARK\": 9, \"ACCEPT_GUIDE\": 6}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.061, \"SAFE_ACCEPT\": 3.122, \"VERIFY_MARK\": 3.169, \"ACCEPT_GUIDE\": 7.109}, \"targets\": [], \"multi\": 74, \"filling\": 2, \"markers\": 41, \"observation\": \"OK 안 팬 정상\", \"supplement\": {\"at\": \"2026-12-14T23:13:00+09:00\", \"original\": {\"modes\": {\"IDLE\": 271, \"SAFE_ACCEPT\": 95, \"VERIFY_MARK\": 9, \"ACCEPT_GUIDE\": 6}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.061, \"SAFE_ACCEPT\": 3.122, \"VERIFY_MARK\": 3.169, \"ACCEPT_GUIDE\": 7.109}, \"targets\": [], \"multi\": 74, \"filling\": 2, \"markers\": 41, \"observation\": \"안 NW\"}, \"input\": \"OK 안 팬 정상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:12:36+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.907,
+        "duration_s": 18.995360000000346,
+        "mean_rate_hz": 20.004885403592933,
+        "max_gap_s": 0.07065000000011423,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u2",
+      "condition": "U",
+      "log": "logs/raw/final-1m-mu-u2.jsonl",
+      "sha256": "faa666c80b834f68fe31f0b1780d03836d5a3d3b3cd123a0b3575853881cd707",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 334, \"SAFE_ACCEPT\": 25, \"VERIFY_MARK\": 6, \"REJECT_GUIDE\": 15}, \"pushes\": 15, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.063, \"SAFE_ACCEPT\": 3.209, \"VERIFY_MARK\": 3.259, \"REJECT_GUIDE\": 3.959}, \"targets\": [[290, 120]], \"multi\": 14, \"filling\": 3, \"markers\": 0, \"observation\": \"안 W\"}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:13:51+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "maximum gap exceeds limit"
+      ],
+      "summary": {
+        "n": 380,
+        "expected": 380.834,
+        "duration_s": 18.991719999999987,
+        "mean_rate_hz": 19.956065064143758,
+        "max_gap_s": 0.09874999999965439,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u2r",
+      "condition": "U",
+      "log": "logs/raw/final-1m-mu-u2r.jsonl",
+      "sha256": "24b2628f7fa28fea3db68cbf6b0baa41e2e08ba10faf9c427452bd53452ff199",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 25, \"SAFE_ACCEPT\": 348, \"VERIFY_MARK\": 6, \"REJECT_GUIDE\": 2}, \"pushes\": 2, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.062, \"SAFE_ACCEPT\": 2.312, \"VERIFY_MARK\": 2.362, \"REJECT_GUIDE\": 3.111}, \"targets\": [[290, 120]], \"multi\": 32, \"filling\": 306, \"markers\": 0, \"observation\": \"OK 안 팬 정상\", \"supplement\": {\"at\": \"2026-12-14T23:18:58+09:00\", \"original\": {\"modes\": {\"IDLE\": 25, \"SAFE_ACCEPT\": 348, \"VERIFY_MARK\": 6, \"REJECT_GUIDE\": 2}, \"pushes\": 2, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.062, \"SAFE_ACCEPT\": 2.312, \"VERIFY_MARK\": 2.362, \"REJECT_GUIDE\": 3.111}, \"targets\": [[290, 120]], \"multi\": 32, \"filling\": 306, \"markers\": 0, \"observation\": \"안 중앙\"}, \"input\": \"OK 안 팬 정상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:18:35+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.909,
+        "duration_s": 18.995440000000144,
+        "mean_rate_hz": 20.004801152276393,
+        "max_gap_s": 0.07004000000006272,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "m3",
+      "condition": "M",
+      "log": "logs/raw/final-1m-mu-m3.jsonl",
+      "sha256": "5881c9f2deffda37a6897e2280c4eded2fe77de44e777b22fb2546ce245945e9",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 203, \"SAFE_ACCEPT\": 152, \"VERIFY_MARK\": 4, \"ACCEPT_GUIDE\": 22}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.058, \"SAFE_ACCEPT\": 4.807, \"VERIFY_MARK\": 5.257, \"ACCEPT_GUIDE\": 7.206}, \"targets\": [], \"multi\": 132, \"filling\": 12, \"markers\": 91, \"observation\": \"OK 안 팬 정상\", \"supplement\": {\"at\": \"2026-12-14T23:21:24+09:00\", \"original\": {\"modes\": {\"IDLE\": 203, \"SAFE_ACCEPT\": 152, \"VERIFY_MARK\": 4, \"ACCEPT_GUIDE\": 22}, \"pushes\": 0, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.058, \"SAFE_ACCEPT\": 4.807, \"VERIFY_MARK\": 5.257, \"ACCEPT_GUIDE\": 7.206}, \"targets\": [], \"multi\": 132, \"filling\": 12, \"markers\": 91, \"observation\": \"밖 W\"}, \"input\": \"OK 안 팬 정상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:20:35+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.903,
+        "duration_s": 18.995130000000245,
+        "mean_rate_hz": 20.00512763008177,
+        "max_gap_s": 0.07072000000016487,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u3",
+      "condition": "U",
+      "log": "logs/raw/final-1m-mu-u3.jsonl",
+      "sha256": "97f7ecece3d565915d2d21e8aa8900aafc1303404b8549f570a19ec4109abe1a",
+      "rate": 20.0,
+      "applied": "{\"modes\": {\"IDLE\": 277, \"SAFE_ACCEPT\": 73, \"VERIFY_MARK\": 7, \"REJECT_GUIDE\": 24}, \"pushes\": 24, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.053, \"SAFE_ACCEPT\": 2.603, \"VERIFY_MARK\": 2.652, \"REJECT_GUIDE\": 4.002}, \"targets\": [[290, 120]], \"multi\": 43, \"filling\": 1, \"markers\": 0, \"observation\": \"OK 안 팬상\", \"supplement\": {\"at\": \"2026-12-14T23:25:51+09:00\", \"original\": {\"modes\": {\"IDLE\": 277, \"SAFE_ACCEPT\": 73, \"VERIFY_MARK\": 7, \"REJECT_GUIDE\": 24}, \"pushes\": 24, \"close\": [{\"N\": 0.0, \"S\": 0.0, \"E\": 0.0, \"W\": 0.0}], \"problems\": [\"학생 관찰 확인 필요\"], \"source\": {\"camera\": \"imx708\", \"size\": [320, 240], \"fps_request\": 20.0, \"exposure_request_us\": 3000, \"gain_request\": 8.0}, \"actuator\": \"pca9685\", \"revision\": \"27821bd+dirty\", \"first_s\": {\"IDLE\": 1.053, \"SAFE_ACCEPT\": 2.603, \"VERIFY_MARK\": 2.652, \"REJECT_GUIDE\": 4.002}, \"targets\": [[290, 120]], \"multi\": 43, \"filling\": 1, \"markers\": 0, \"observation\": \"안\"}, \"input\": \"OK 안 팬상\"}}",
+      "registration": "27821bd1b625ea2c04ff3ddaf4c4d1e015d8270a",
+      "at": "2026-12-14T23:22:57+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.892,
+        "duration_s": 18.99459999999999,
+        "mean_rate_hz": 20.005685826498066,
+        "max_gap_s": 0.06952999999975873,
+        "tick_checked": true
+      }
+    }
+  ]
 }
