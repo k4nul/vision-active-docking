@@ -39,6 +39,7 @@ class VisionConfig:
     positive_hits: int = 3
     negative_evaluable_frames: int = 8
     verify_s: float = 0.35
+    ambiguity_clear_frames: int = 20
 
 
 @dataclass(frozen=True)
@@ -99,7 +100,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         marker_history=int(vis.get("marker_history", 5)),
         positive_hits=int(vis.get("positive_hits", 3)),
         negative_evaluable_frames=int(vis.get("negative_evaluable_frames", 8)),
-        verify_s=float(vis.get("verify_ms", 350)) / 1000)
+        verify_s=float(vis.get("verify_ms", 350)) / 1000,
+        ambiguity_clear_frames=int(vis.get("ambiguity_clear_frames", 20)))
     dead = ctl.get("deadzone_xy", (15, 15))
     thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))
     duties = ctl.get("candidate_duty", (50, 65, 85))

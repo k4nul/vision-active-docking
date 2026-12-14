@@ -37,9 +37,12 @@ class Decision:
 class DecisionEngine:
     def __init__(self, hits_required=3, history_size=5,
                  negative_frames=8, verify_seconds=0.35,
-                 missing_grace_seconds=0.5):
+                 missing_grace_seconds=0.5, ambiguity_clear_frames=20):
         if not 1 <= hits_required <= history_size:
             raise ValueError("Invalid marker hit window")
+        if ambiguity_clear_frames < 1:
+            raise ValueError("ambiguity_clear_frames must be at least 1")
+        self.ambiguity_clear_frames = ambiguity_clear_frames
         self.hits_required = hits_required
         self.history_size = history_size
         self.negative_frames = negative_frames
@@ -57,6 +60,8 @@ class DecisionEngine:
         self.any_valid = False
         self.accepted = False
         self.ambiguity = False
+        self.clean_frames = 0
+        self.candidate_id = None
         self.fault = False
 
     def _new_track(self, ident, now):
@@ -67,6 +72,26 @@ class DecisionEngine:
         self.history.clear()
         self.any_valid = False
         self.accepted = False
+
+    def _mark_ambiguous(self):
+        self.ambiguity = True
+        self.clean_frames = 0
+
+    def _clean_frame_clears(self, now):
+        """Count one clean single-object frame. After ambiguity_clear_frames in a
+        row the ambiguity is cleared and REJECT evidence restarts from now.
+        Marker evidence seen before (any_valid, accepted) is kept, so an object
+        that ever showed a valid marker still never reaches REJECT. Student
+        decision 2026-12-14 (session 1408)."""
+        self.clean_frames += 1
+        if self.clean_frames < self.ambiguity_clear_frames:
+            return False
+        self.ambiguity = False
+        self.clean_frames = 0
+        self.candidate_id = None
+        self.first_seen = now
+        self.evaluable_count = 0
+        return True
 
     def update(self, obs: Observation, now: float, healthy=True) -> Decision:
         if not healthy:
@@ -79,16 +104,23 @@ class DecisionEngine:
             self.reset()
             return Decision(Mode.IDLE, "NONE", False, "Trial ended; landing outcome unconfirmed")
         if obs.association_ambiguous or obs.object_count > 1:
-            self.ambiguity = True
+            self._mark_ambiguous()
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Overlapping or multiple objects")
         if obs.track_id is None or obs.x is None or obs.y is None:
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Missing object coordinates")
         if self.track_id is None:
             self._new_track(obs.track_id, now)
         elif obs.track_id != self.track_id:
-            # A new ID after loss/overlap may be an accepted object. Never reject.
-            self.ambiguity = True
-            return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track identity changed")
+            # A new ID after loss/overlap may be an accepted object. Never reject
+            # until it has stayed a single clean track long enough (below).
+            if obs.track_id != self.candidate_id:
+                self._mark_ambiguous()
+                self.candidate_id = obs.track_id
+            if not self._clean_frame_clears(now):
+                return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track identity changed")
+            self.track_id = obs.track_id
+        elif self.ambiguity and not self.accepted:
+            self._clean_frame_clears(now)
         self.last_seen = now
         self.history.append(bool(obs.marker_valid_now))
         self.any_valid |= bool(obs.marker_valid_now)

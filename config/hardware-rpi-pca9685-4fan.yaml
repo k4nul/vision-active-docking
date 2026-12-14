@@ -54,6 +54,7 @@ vision:
   positive_hits: 3
   negative_evaluable_frames: 8
   verify_ms: 350
+  ambiguity_clear_frames: 20 # clean single-object frames that clear an overlap/ID change (student decision 2026-12-14)
 control:
   accept_target: [160, 120]
   reject_target: [290, 120]

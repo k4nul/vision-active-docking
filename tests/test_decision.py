@@ -90,6 +90,53 @@ def test_overlap_still_blocks_rejection():
     engine.update(obs(), 0.0)
     engine.update(obs(count=2, ambiguous=True), 0.05)
     decision = None
-    for idx in range(30):
+    for idx in range(19):
         decision = engine.update(obs(valid=False, evaluable=True), 0.1 + idx * 0.05)
     assert decision.mode == Mode.SAFE_ACCEPT and not decision.permit_fans
+
+
+def _overlap_then_clean(engine, frames, valid_before=False, track=1):
+    engine.update(obs(valid=valid_before), 0.0)
+    engine.update(obs(count=2, ambiguous=True), 0.05)
+    modes = []
+    for idx in range(frames):
+        modes.append(engine.update(obs(track=track, valid=False, evaluable=True),
+                                   0.1 + idx * 0.05).mode)
+    return modes
+
+
+def test_ambiguity_clears_after_clean_frames_then_rejects():
+    modes = _overlap_then_clean(DecisionEngine(), 40)
+    assert Mode.REJECT not in modes[:19]
+    assert modes[-1] == Mode.REJECT
+
+
+def test_reject_evidence_restarts_after_clearing():
+    modes = _overlap_then_clean(DecisionEngine(), 26)
+    # cleared at frame 20; 350 ms verify + 8 evaluable frames are counted again
+    assert Mode.REJECT not in modes
+
+
+def test_marker_seen_before_overlap_still_blocks_rejection():
+    modes = _overlap_then_clean(DecisionEngine(), 60, valid_before=True)
+    assert Mode.REJECT not in modes
+
+
+def test_new_track_id_is_adopted_after_clean_frames():
+    engine = DecisionEngine()
+    engine.update(obs(track=1), 0.0)
+    modes = [engine.update(obs(track=2, evaluable=True), 0.05 + idx * 0.05).mode
+             for idx in range(40)]
+    assert all(m == Mode.SAFE_ACCEPT for m in modes[:19])
+    assert engine.track_id == 2 and modes[-1] == Mode.REJECT
+
+
+def test_repeated_overlap_resets_the_clean_count():
+    engine = DecisionEngine()
+    engine.update(obs(), 0.0)
+    t = 0.05
+    for _ in range(5):
+        engine.update(obs(count=2, ambiguous=True), t); t += 0.05
+        for _ in range(15):
+            decision = engine.update(obs(evaluable=True), t); t += 0.05
+            assert decision.mode != Mode.REJECT

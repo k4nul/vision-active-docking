@@ -67,7 +67,8 @@ def main(argv=None):
     v = cfg.vision
     engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
                             negative_frames=v.negative_evaluable_frames,
-                            verify_seconds=v.verify_s)
+                            verify_seconds=v.verify_s,
+                            ambiguity_clear_frames=v.ambiguity_clear_frames)
     controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
                                    cfg.camera.frame_stale_s, engine, args.force_target)
     names = tuple(FOUR_FIELDS) if cfg.actuator.four_fan_bench else THREE_NAMES
