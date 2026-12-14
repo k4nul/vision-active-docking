@@ -46,6 +46,34 @@
       "at": "2026-12-14T17:29:40+09:00",
       "original_at": null,
       "body": "승인했어 S랑 W 둘 다 돌았어\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:34:33+09:00",
+      "original_at": null,
+      "body": "S 팬이 돌았어\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:34:33+09:00",
+      "original_at": null,
+      "body": "잘 못봤어\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:36:16+09:00",
+      "original_at": null,
+      "body": "다 돌았어\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T17:36:16+09:00",
+      "original_at": null,
+      "body": "단계 1(학생 실행 17:29:12, captures/hw/20261214-172912-pca-fan-sweep.jsonl): combo S=50·W=50 3 s, 60틱 2.96 s, readback S 50.0·W 50.0, fault·watchdog 없음, 종료 OFF. 학생 관찰 S·W 모두 돎. 팬 2개 동시 50%는 구동함.\n단계 2 1회(학생 실행 17:32:40, captures/hw/20261214-173240-live-dock.jsonl): 19.0 s·381프레임, ACCEPT_GUIDE 280·SAFE_ACCEPT 43·VERIFY_MARK 7·IDLE 51. 상자 화면 아래 가장자리 근처(cy 약 217/240). 명령=readback(불일치 0프레임) S 13–39%(30% 이상 연속 1.6 s)·W 76–84%(3.85 s)·N·E 0. 학생 관찰 S 돎, W는 잘 못 봄(관찰 불충분, 판정 불가).\n단계 2 2회(같은 명령 반복, 학생이 W 주시, 17:35:23, captures/hw/20261214-173523-live-dock.jsonl): 19.0 s·381프레임, ACCEPT_GUIDE 329·SAFE_ACCEPT 22·VERIFY_MARK 6·IDLE 24. 팬 2개 동시 299프레임. 명령=readback(불일치 0프레임) N 최대 55%(연속 0.55 s)·S 중앙값 49 최대 85%(3.45 s)·E 중앙값 44 최대 55%(4.65 s)·W 중앙값 42 최대 85%(5.2 s). 학생 관찰 \"다 돌았어\". fault 없음, 종료 OFF.\n판정: live_dock ON에서 상자를 들고 있는 조건으로 팬 2개 동시 구동 시 팬이 돎(2회, 1회는 W 관찰 불충분). 오늘 오후 live_dock ON 미구동(143352·143745·145400)은 이 조건에서 재현되지 않음. 팬 2개 동시 중간 듀티 가설과 live_dock 경로 자체 가설은 기각. 미구동 원인은 미확정이며 남은 후보는 낙하 중 관찰 조건(팬 구동 시간·학생 시선)임(추정, 미측정). \n제한: 학생 관찰은 육안, n=1–2, 결론 근거 아님(§4-2).\n"
     }
   ]
 }
