@@ -46,5 +46,5 @@
 - 팬 전원 차단: 콘센트 플러그/멀티탭이 작업 위치에서 손 닿는 거리에 있음(학생 확인, 2026-12-13 17:19 기록).
 
 ## 미결 (결정할 사람)
-- 학생: 회의록·ai-usage 검토 완료(a2bd851·486f101). Assisted-by 트레일러 여부. 0142 처리(학생 결정): 다음 세션 시작 때 decision으로 "세션 2026-12-13-0142 미기록 학생 프롬프트, 2026-12-13T01:45:57+09:00, 원문: push 했어 다음 진행해" 기록 후, 노트북 ~/vision-active-docking에서 git restore docs/workflow/sessions/2026-12-13-0142-hwp3-camera-recheck.json.
+- 학생: 회의록·ai-usage 검토 완료(a2bd851·486f101). Assisted-by 미사용 결정(AGENTS.md r3, 4e400d4). 0142 처리(학생 결정): 다음 세션 시작 때 decision으로 "세션 2026-12-13-0142 미기록 학생 프롬프트, 2026-12-13T01:45:57+09:00, 원문: push 했어 다음 진행해" 기록 후, 노트북 ~/vision-active-docking에서 git restore docs/workflow/sessions/2026-12-13-0142-hwp3-camera-recheck.json.
 - 에이전트 가정: 1322 방위 확인의 세 정지 위치를 지시 순서(카메라 위→E→N)대로 해석함(학생 위치 보고 없음, n=1).
