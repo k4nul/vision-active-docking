@@ -13,5 +13,246 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "cam-check",
+      "condition": "camera-only-1m",
+      "log": "logs/raw/20261214-121558-onemeter-cam-check.jsonl",
+      "sha256": "8391a39da357cc6e7a387849394f0932e0ae61c39b271f7758540549240aa0a1",
+      "rate": 20.0,
+      "applied": "카메라 전용 약 1 m 낙하, 3 ms·게인 8, 800 PNG. 들고 있는 동안 blob 1개, 놓은 뒤 약 0.9 s 가시, 놓은 뒤 마커 0. 진단 런(팬 없음).\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:38+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 803,
+        "expected": 800.772,
+        "duration_s": 39.98862000000008,
+        "mean_rate_hz": 20.055705848313803,
+        "max_gap_s": 0.05491000000074564,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a1",
+      "condition": "ACCEPT",
+      "log": "logs/raw/20261214-122659-onemeter-a1-live-dock.jsonl",
+      "sha256": "073dd4e2c7f2929361db4e4a01f3aca5db1c92118a4d20740b770079ffc48f7f",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, ACCEPT_GUIDE 54프레임(약 2.7 s, 들고 있는 동안부터 놓은 직후까지) E·W 48–70%. 놓은 직후 2물체로 SAFE, 이후 렌즈 가림으로 SAFE 유지. 학생: 상자 W, 캐노피 N.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:38+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.847,
+        "duration_s": 38.99235000000044,
+        "mean_rate_hz": 20.003923846600454,
+        "max_gap_s": 0.07108999999945809,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a2",
+      "condition": "ACCEPT",
+      "log": "logs/raw/20261214-122952-onemeter-a2-live-dock.jsonl",
+      "sha256": "649a5149eb14c6d017ca9f9ca758fc5038aba3049f52336755794c1b521212e7",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, ACCEPT_GUIDE 16프레임(약 0.8 s) E·W 37–76%, 중간 2물체 3프레임 SAFE. 학생: 상자·캐노피 W.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:39+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.796,
+        "duration_s": 38.98978999999963,
+        "mean_rate_hz": 20.00523726852613,
+        "max_gap_s": 0.07027999999991152,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3-retry1",
+      "condition": "ACCEPT-student-invalid",
+      "log": "logs/raw/20261214-123101-onemeter-a3-retry1-live-dock.jsonl",
+      "sha256": "06fb07a37d4cf64cf8ece4dcdc19a44914ef7406952a60a085ac916011560d76",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 22프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:39+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.799,
+        "duration_s": 38.9899400000013,
+        "mean_rate_hz": 20.005160305452485,
+        "max_gap_s": 0.07142999999996391,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3-retry2",
+      "condition": "ACCEPT-student-invalid",
+      "log": "logs/raw/20261214-123320-onemeter-a3-retry2-live-dock.jsonl",
+      "sha256": "0ec3efff493f4dd6ec4436a68fc041c933d10f2aaf682833ad98c47bf91cb8af",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). 팬 출력 0.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:39+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.81,
+        "duration_s": 38.99048000000039,
+        "mean_rate_hz": 20.00488324329406,
+        "max_gap_s": 0.07164999999986321,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3-retry3",
+      "condition": "ACCEPT-student-invalid",
+      "log": "logs/raw/20261214-123507-onemeter-a3-retry3-live-dock.jsonl",
+      "sha256": "52fcbffcefa268c0a4abccdcbf81d2b7343e48a5db069ae78155a581db3ade62",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 15프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:40+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.804,
+        "duration_s": 38.990209999999934,
+        "mean_rate_hz": 20.005021773414438,
+        "max_gap_s": 0.07061000000066997,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3-retry4",
+      "condition": "ACCEPT-student-invalid",
+      "log": "logs/raw/20261214-123617-onemeter-a3-retry4-live-dock.jsonl",
+      "sha256": "790990d875943ea7a9159ead4f19934ae180611df7cffd77cc33f1c3ec6e650c",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 55프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:40+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.892,
+        "duration_s": 38.994619999999486,
+        "mean_rate_hz": 20.002759355008724,
+        "max_gap_s": 0.07114999999976135,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3-retry5",
+      "condition": "ACCEPT-student-invalid",
+      "log": "logs/raw/20261214-123751-onemeter-a3-retry5-live-dock.jsonl",
+      "sha256": "3381622a4ae3082af013b633141a9e98ad0b9480c22098650ddc5fccb3574875",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 39프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:41+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.806,
+        "duration_s": 38.990309999999226,
+        "mean_rate_hz": 20.00497046573919,
+        "max_gap_s": 0.07157999999981257,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3",
+      "condition": "ACCEPT-no-fan",
+      "log": "logs/raw/20261214-123911-onemeter-a3-live-dock.jsonl",
+      "sha256": "8a01ebf67a62e02bff72bdb417206352d30d991f7a2cf57462d12f80f8677289",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, 팬 출력 0. 2물체 뒤 Identity continuity uncertain으로 마커 확인 전 종료(마커 3프레임). 학생: 상자 N, 캐노피 W.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:41+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.778,
+        "duration_s": 38.98891000000003,
+        "mean_rate_hz": 20.005688797147684,
+        "max_gap_s": 0.07013999999981024,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r1",
+      "condition": "REJECT",
+      "log": "logs/raw/20261214-124222-onemeter-r1-live-dock.jsonl",
+      "sha256": "5ac5f905f6b82509d4d9d417289250c839c5ca329f857f75a35f83b9b320609e",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, REJECT_GUIDE 2프레임(0.1 s) S 53%·W 15%, 이후 2물체 SAFE. evaluable 프레임 적음. 학생: 상자 N.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.812,
+        "duration_s": 38.990599999999176,
+        "mean_rate_hz": 20.004821674968234,
+        "max_gap_s": 0.07106000000021595,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r2",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-124506-onemeter-r2-live-dock.jsonl",
+      "sha256": "e706c0b42db087aeb54fcc95b72f54f7a8d687e6c46c7de20fb9d90931e67081",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, 팬 출력 0. evaluable 2프레임(막대와 한 blob으로 가장자리 접촉), 2물체 뒤 Identity continuity uncertain 252프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.81,
+        "duration_s": 38.99050999999963,
+        "mean_rate_hz": 20.00486785117731,
+        "max_gap_s": 0.07160999999905471,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r3",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-124722-onemeter-r3-live-dock.jsonl",
+      "sha256": "b07eeb03ac066c6e2fcfd6295139f0a10d4abab2e650d0b6786690d75374db60",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, 팬 출력 0. evaluable 5프레임, 2물체 21프레임, Identity continuity uncertain 147프레임.\n",
+      "registration": "1a74a36a62d0966beddea1b61c842609589828b4",
+      "at": "2026-12-14T12:48:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.805,
+        "duration_s": 38.99027000000024,
+        "mean_rate_hz": 20.004990988777337,
+        "max_gap_s": 0.07191000000057102,
+        "tick_checked": true
+      }
+    }
+  ]
 }

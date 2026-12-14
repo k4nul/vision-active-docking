@@ -16,6 +16,18 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| cam-check | camera-only-1m | logs/raw/20261214-121558-onemeter-cam-check.jsonl | 카메라 전용 약 1 m 낙하, 3 ms·게인 8, 800 PNG. 들고 있는 동안 blob 1개, 놓은 뒤 약 0.9 s 가시, 놓은 뒤 마커 0. 진단 런(팬 없음).\n | PASS |
+| a1 | ACCEPT | logs/raw/20261214-122659-onemeter-a1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, ACCEPT_GUIDE 54프레임(약 2.7 s, 들고 있는 동안부터 놓은 직후까지) E·W 48–70%. 놓은 직후 2물체로 SAFE, 이후 렌즈 가림으로 SAFE 유지. 학생: 상자 W, 캐노피 N.\n | PASS |
+| a2 | ACCEPT | logs/raw/20261214-122952-onemeter-a2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, ACCEPT_GUIDE 16프레임(약 0.8 s) E·W 37–76%, 중간 2물체 3프레임 SAFE. 학생: 상자·캐노피 W.\n | PASS |
+| a3-retry1 | ACCEPT-student-invalid | logs/raw/20261214-123101-onemeter-a3-retry1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 22프레임.\n | PASS |
+| a3-retry2 | ACCEPT-student-invalid | logs/raw/20261214-123320-onemeter-a3-retry2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). 팬 출력 0.\n | PASS |
+| a3-retry3 | ACCEPT-student-invalid | logs/raw/20261214-123507-onemeter-a3-retry3-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 15프레임.\n | PASS |
+| a3-retry4 | ACCEPT-student-invalid | logs/raw/20261214-123617-onemeter-a3-retry4-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 55프레임.\n | PASS |
+| a3-retry5 | ACCEPT-student-invalid | logs/raw/20261214-123751-onemeter-a3-retry5-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 학생 판정 무효(잘못 떨어뜨림). ACCEPT_GUIDE 39프레임.\n | PASS |
+| a3 | ACCEPT-no-fan | logs/raw/20261214-123911-onemeter-a3-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 받기, 팬 출력 0. 2물체 뒤 Identity continuity uncertain으로 마커 확인 전 종료(마커 3프레임). 학생: 상자 N, 캐노피 W.\n | PASS |
+| r1 | REJECT | logs/raw/20261214-124222-onemeter-r1-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, REJECT_GUIDE 2프레임(0.1 s) S 53%·W 15%, 이후 2물체 SAFE. evaluable 프레임 적음. 학생: 상자 N.\n | PASS |
+| r2 | REJECT-no-fan | logs/raw/20261214-124506-onemeter-r2-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, 팬 출력 0. evaluable 2프레임(막대와 한 blob으로 가장자리 접촉), 2물체 뒤 Identity continuity uncertain 252프레임.\n | PASS |
+| r3 | REJECT-no-fan | logs/raw/20261214-124722-onemeter-r3-live-dock.jsonl | live_dock 4팬 --enable-output 40 s 3 ms·게인 8 약 1 m. 밀어내기, 팬 출력 0. evaluable 5프레임, 2물체 21프레임, Identity continuity uncertain 147프레임.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
