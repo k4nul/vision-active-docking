@@ -1,5 +1,5 @@
 # Handoff — HW-P1 세 번째 scout 완료, 판정 로직(받기 승계) 수정 계획 제출
-**작업 브랜치** hw/four-fan-bench · **갱신** 2026-12-14 18:16 +0900 (실측)..
+**작업 브랜치** hw/four-fan-bench · **갱신** 2026-12-14 18:16 +0900 (실측).
 **장비** Pi의 ~/vision-active-docking-hwp0. 노트북 ~/vision-active-docking 경유로 GitHub 푸시함(Pi에 GitHub 자격 없음). /tmp 작업 트리는 재부팅 시 사라지므로 git worktree add로 다시 만듦.
 
 ## 상태
