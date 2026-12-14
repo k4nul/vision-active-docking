@@ -1,0 +1,93 @@
+{
+  "id": "2026-12-14-0912-fan-direction-confirm",
+  "started_at": "2026-12-14T09:12:25+09:00",
+  "base": "3159cb8c17b2443c2a5b32583b1cd0d48ff62740",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:12:43+09:00",
+      "original_at": null,
+      "body": "그럼 다음 작업 뭐 있는지 확인해서 진행해"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:12:43+09:00",
+      "original_at": null,
+      "body": "조정했어"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T09:12:44+09:00",
+      "original_at": null,
+      "body": "목표: 팬 조준과 출발 위치를 바꾼 상태에서, 단일 팬 100% 때 N/S/E/W 각 팬이 상자를 화면에서 미는 실제 방향을 팬 OFF 기준 대비 n=3 확증으로 확정함.\n근거: 1746 scout(n=1)에서 100%일 때 팬마다 낙하 방향이 달라졌으나(학생 관찰), 상자가 화면 아래 가장자리에서 출발해 영상 정량이 불가했음. 학생이 2026-12-14 팬 4개를 낙하 지점 정면으로 조준하고 캐노피 꼭대기 중앙을 잡도록 조정했다고 보고함.\n단계:\n1. 출발 위치 확인(구동 없음): 학생이 캐노피 꼭대기를 잡고 든 상태에서 camera_check --seconds 3 --exposure-us 3000 --gain 8로 마커가 화면 중앙 부근에서 검출되는지 확인함. 마커 중심이 화면 가장자리 40 px 안이면 실험을 시작하지 않고 보고함.\n2. 사전등재(confirm, 조건당 n=3) commit·push 후 ready 확인.\n3. 학생 실행(조건당 3회, 순서 OFF→N→S→E→W): 팬 OFF 기준은 camera_check --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8. 팬 조건은 pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel <N|S|E|W> --levels 0 100 0 --seconds 4 --allow-full-duty --capture-camera --camera-exposure-us 3000 --camera-gain 8 --enable-output. 100% 구간 중에 놓음. 런 사이 착지 물체 제거.\n4. 에이전트 분석: PNG 육안 놓기 프레임, 놓은 뒤 마커 중심 3프레임 변위 Δ(px)와 ΔON−mean(ΔOFF). 조건별 mean ± sd, 학생 현장 관찰 병기.\n검증: 런 유효 = 로그 PASS, 대상 readback 100% ±0.05%p, 비대상 0%, watchdog·fault 없음, 종료 전 채널 OFF, 놓은 뒤 마커 3프레임 이상 검출, 놓기가 100% 구간 안. 방향 확정 = 유효 3런 모두에서 ΔON−mean(ΔOFF)의 같은 주축 성분 부호가 같고, 주축 평균 절대값이 3 px 이상이며 직교 성분 평균 절대값 이상. 확정된 방향만 결과 승인 후 4팬 설정 파일에 화면 좌표 PUSH 방향으로 기록함(별도 승인).\n범위 밖: 폐루프·live_dock 변경, 다중 팬 동시 구동, 출력 상한 변경, 착지 위치 mm 측정.\n중단 기준: 비대상 팬 회전, 이상 소음·진동·냄새·연기, readback 이상 시 Ctrl+C 후 플러그 분리. 같은 조건에서 무효 런이 2회 연속이면 그 조건을 멈추고 보고함.\n학생 실행: 계획 승인, 출발 위치 잡기, 팬 전원, ENABLE 입력, 낙하, 현장 관찰 보고, 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-14T09:15:36+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:01+09:00",
+      "original_at": null,
+      "body": "승인했어 지금 캐노피 들고 있어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:01+09:00",
+      "original_at": null,
+      "body": "승인했어 캐노피 들고 있어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:01+09:00",
+      "original_at": null,
+      "body": "옮겼어 다시 들고 있어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:02+09:00",
+      "original_at": null,
+      "body": "높이 올렸어 다시 들고 있어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:02+09:00",
+      "original_at": null,
+      "body": "아니 이거 왜 하는건데"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T09:21:02+09:00",
+      "original_at": null,
+      "body": "그냥 해"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-14T09:21:03+09:00",
+      "original_at": null,
+      "body": "학생 결정(2026-12-14, 채팅 \"그냥 해\"): 출발 위치 확인 3회차에서 마커 중심이 아래 가장자리 34–41 px로 계획의 40 px 기준에 걸렸으나, 추가 조정 없이 현재 위치에서 실험을 진행함. 높이는 1회차와 같음(마커 한 변 42–44 px), 가로 x 144–158. 무효 런 2회 연속 시 조건 중단 기준은 유지함.\n"
+    },
+    {
+      "kind": "assumption",
+      "actor": "agent",
+      "at": "2026-12-14T09:21:03+09:00",
+      "original_at": null,
+      "body": "에이전트 가정: 출발 위치 가장자리 40 px 기준은 근거 없이 에이전트가 정한 값임. 출발 위치 확인 1회차 (133,188) 아래 여유 52 px, 2회차 상자가 카메라에 너무 가까움(마커 한 변 약 130 px, 60프레임 중 5프레임 검출), 3회차 (144–158,199–206) 60프레임 중 28프레임 검출. 확인 촬영은 --no-log, PNG는 Pi captures/hw에만 있으며 학생 얼굴이 찍힌 프레임이 있어 커밋하지 않음.\n"
+    }
+  ]
+}
