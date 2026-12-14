@@ -1,7 +1,7 @@
 # 회의록: 2026-12-14-1500-fan-tool-comparison
 
 **Date**: 2026-12-14 · **세션**: [15:00]–[15:05]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Claude Code · Claude Opus 5.5
 **시작 커밋**: 1254aeb5c8fb015d9c96bb85cb8fc6cefb80f694
 
@@ -55,4 +55,4 @@ P1: 학생이 두 도구 모두 구동, force-target는 돌다 말다 한다고 
 팬별 시동 문턱 측정.
 
 ## 학생 검토
-null
+{"at": "2026-12-14T19:20:10+09:00", "scope": "APPROVE"}

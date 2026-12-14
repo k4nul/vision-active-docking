@@ -1,7 +1,7 @@
 # 회의록: 2026-12-14-1726-two-fan-simultaneous-check
 
 **Date**: 2026-12-14 · **세션**: [17:26]–[17:38]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Claude Code · Claude Opus 5.5
 **시작 커밋**: 7b3d20124ea9dd89fdce68d0d0ec8cb9e2c2618f
 
@@ -62,4 +62,4 @@ P2: 학생이 handoff 다음 단계 진행을 지시해 에이전트가 진단 �
 HW-P1 재시작 계획 제출(놓기 전 팬 구동 확인, 미구동 시 즉시 combo 확인).
 
 ## 학생 검토
-null
+{"at": "2026-12-14T19:20:16+09:00", "scope": "APPROVE"}

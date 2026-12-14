@@ -1,7 +1,7 @@
 # 회의록: 2026-12-13-1746-fan-full-duty-direction
 
 **Date**: 2026-12-13 · **세션**: [17:46]–[18:01]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Claude Code · Claude Opus 5.5
 **시작 커밋**: 236d0dc21da54d473abd6efe475c8e9e63c4c388
 
@@ -66,4 +66,4 @@ APPROVE
 팬 조준·드는 방법 변경 후 100% n=3 방향 확증. 관련 커밋 c8df0c0, 993ed0f, 16dde21.
 
 ## 학생 검토
-null
+{"at": "2026-12-14T19:19:22+09:00", "scope": "APPROVE"}

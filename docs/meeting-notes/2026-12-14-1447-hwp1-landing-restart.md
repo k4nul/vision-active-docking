@@ -1,7 +1,7 @@
 # 회의록: 2026-12-14-1447-hwp1-landing-restart
 
 **Date**: 2026-12-14 · **세션**: [14:47]–[15:00]
-**Status**: Draft / 학생 검토 대기
+**Status**: 검토 완료
 **작성**: Claude Code · Claude Opus 5.5
 **시작 커밋**: 3f4a412e99a642439dbdb6207fdad5853c5e83f4
 
@@ -70,4 +70,4 @@ P1: 학생이 E쪽 30–40 cm에서 놓으면 착지가 그쪽으로 치우친�
 live_dock과 pca_fan_sweep 팬 구동 비교 진단.
 
 ## 학생 검토
-null
+{"at": "2026-12-14T19:20:04+09:00", "scope": "APPROVE"}
