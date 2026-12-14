@@ -5,7 +5,7 @@ Object detection and marker verification stay separate: a missing tag never
 proves an object is invalid, and more than one blob makes association
 ambiguous so the decision core suppresses REJECT airflow.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import hypot
 from typing import Optional
 
@@ -19,6 +19,7 @@ class Blob:
     cy: float
     area: float
     bbox: tuple  # x, y, w, h
+    contour: object = field(default=None, repr=False, compare=False)
 
 
 def edge_count(bbox, roi):
@@ -39,6 +40,7 @@ class MarkerHit:
     marker_id: int
     cx: float
     cy: float
+    corners: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -108,7 +110,7 @@ class ForegroundDetector:
                 continue
             bx, by, bw, bh = cv2.boundingRect(contour)
             blobs.append(Blob(m["m10"] / m["m00"] + x, m["m01"] / m["m00"] + y,
-                              area, (bx + x, by + y, bw, bh)))
+                              area, (bx + x, by + y, bw, bh), contour))
         return sorted(blobs, key=lambda b: b.area, reverse=True)
 
 
@@ -175,7 +177,8 @@ class MarkerDetector:
         return [(int(ident), quad.reshape(4, 2)) for quad, ident in zip(corners, ids.flatten())]
 
     def detect(self, gray):
-        return [MarkerHit(ident, float(pts[:, 0].mean()), float(pts[:, 1].mean()))
+        return [MarkerHit(ident, float(pts[:, 0].mean()), float(pts[:, 1].mean()),
+                          tuple(map(tuple, pts.tolist())))
                 for ident, pts in self.detect_quads(gray)]
 
 
@@ -192,12 +195,57 @@ class VisionPipeline:
     tracker: CentroidTracker = None
     markers: Optional[MarkerDetector] = None
     use_markers: bool = True
+    demo_association: bool = False
 
     def __post_init__(self):
         self.detector = self.detector or ForegroundDetector(self.cfg)
         self.tracker = self.tracker or CentroidTracker(self.cfg)
         if self.use_markers and self.markers is None:
             self.markers = MarkerDetector(self.cfg)
+
+    def _marked_target(self, blobs, markers):
+        """Return one marked target or an explanation of ambiguity, before edge filtering."""
+        import cv2
+        if len(markers) != 1:
+            return None, "multiple markers"
+        marker = markers[0]
+        if marker.marker_id not in self.markers.valid_ids:
+            return None, "unlisted marker" if len(blobs) > 1 else ""
+        rx, ry, rw, rh = self.cfg.roi
+        candidates = [b for b in blobs if _inside(marker, b.bbox, 0)]
+        if len(candidates) != 1:
+            return None, "marker location ambiguous"
+        target = candidates[0]
+        if target.contour is None or len(marker.corners) != 4 or any(
+            cv2.pointPolygonTest(target.contour, (x - rx, y - ry), False) <= 0
+            for x, y in ((marker.cx, marker.cy), *marker.corners)
+        ):
+            return None, "marker outside contour"
+        if (target.area < self.cfg.min_evaluable_area or target.area >= rw * rh / 2
+                or edge_count(target.bbox, self.cfg.roi) >= 2):
+            return None, "target size or edge"
+        # A marker on one lobe of a merged pair can still be fully inside.
+        _, _, width, height = target.bbox
+        if (abs(marker.cx - target.cx) > 0.20 * width
+                or abs(marker.cy - target.cy) > 0.20 * height):
+            return None, "off-center marker"
+        # A strongly concave silhouette is not a clear association.
+        if target.area < 0.85 * cv2.contourArea(cv2.convexHull(target.contour)):
+            return None, "irregular contour"
+        if len(blobs) == 1:
+            return target, ""
+        if self._touches_edge(target):
+            return None, "target clipped"
+        others = [b for b in blobs if b is not target]
+        if sum(b.area for b in others) > target.area / 4:
+            return None, "additional large foreground"
+        x, y, w, h = target.bbox
+        for b in others:
+            u, v, a, c = b.bbox
+            gap = max(u - x - w, x - u - a, v - y - h, y - v - c)
+            if gap <= self.cfg.marker_bbox_margin_px:
+                return None, "nearby foreground"
+        return target, "isolated marker"
 
     def process(self, frame, t) -> Optional[FrameResult]:
         """Return None while learning the background, else a FrameResult."""
@@ -207,8 +255,19 @@ class VisionPipeline:
         import cv2
         gray = _gray(frame)
         blobs = self.detector.detect(gray)
-        blobs, edge_ignored = self._drop_edge_intruders(blobs)
         markers = self.markers.detect(gray) if self.markers else []
+        raw_blobs = blobs
+        note = ""
+        blocked = False
+        edge_ignored = 0
+        if self.demo_association and blobs and markers:
+            target, note = self._marked_target(blobs, markers)
+            if target is not None:
+                blobs = [target]
+            else:
+                blocked = bool(note)
+        elif not self.demo_association or len(blobs) < 2:
+            blobs, edge_ignored = self._drop_edge_intruders(blobs)
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         track_id, blob, vx, vy, stable = self.tracker.update(blobs, t)
         if blob is None:
@@ -234,12 +293,13 @@ class VisionPipeline:
             track_id, len(blobs), blob.cx, blob.cy,
             marker_valid_now=valid,
             marker_roi_evaluable=evaluable or valid,
-            association_ambiguous=len(blobs) > 1 or foreign,
+            association_ambiguous=blocked or len(blobs) > 1 or foreign,
             tracking_stable=stable,
             frame_filling=edges_touched >= 3 or blob.area >= 0.5 * rw * rh)
         marker_id = inside[0].marker_id if inside else -1
-        return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
-                           marker_id, sharpness, edge_ignored=edge_ignored,
+        return FrameResult(t, observation, tuple(raw_blobs if self.demo_association else blobs),
+                           tuple(markers), vx, vy,
+                           marker_id, sharpness, note=note, edge_ignored=edge_ignored,
                            bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
                            fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable),
                            edges_touched=edges_touched)

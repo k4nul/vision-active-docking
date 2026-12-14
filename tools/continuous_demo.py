@@ -1,7 +1,10 @@
 """Supervised four-fan demonstration. No camera frames or per-frame logs retained."""
 import argparse
 from contextlib import ExitStack
+from collections import deque
 import fcntl
+import logging
+from logging.handlers import RotatingFileHandler
 import math
 import sys
 import time
@@ -27,7 +30,28 @@ class Demo:
         self.active = False
         self.last_guide = None
 
-    def update(self, obs, stamp, now):
+        self.valid_ids = set(cfg.vision.valid_marker_ids)
+        self.window = deque(maxlen=cfg.vision.marker_history)
+        self.identity = None
+        self.saw_marker = False
+        self.reason = ""
+
+    def update_frame(self, result, stamp, now):
+        obs = result.observation
+        if any(m.marker_id in self.valid_ids for m in result.markers):
+            self.saw_marker = True
+        hit = (obs.marker_valid_now and not obs.association_ambiguous
+               and not obs.frame_filling and obs.object_count == 1)
+        if hit:
+            identity = (obs.track_id, result.marker_id)
+            if identity != self.identity:
+                self.window.clear()
+                self.identity = identity
+        self.window.append(hit)
+        return self.update(obs, stamp, now, check_identity=True)
+
+    def update(self, obs, stamp, now, check_identity=False):
+        self.reason = ""
         if (not math.isfinite(now) or not math.isfinite(stamp)
                 or not -0.05 <= now - stamp <= self.control.frame_stale_s
                 or (self.previous is not None and
@@ -43,6 +67,9 @@ class Demo:
                 if self.state != "READY":
                     self.control.reset()
                     self.control.engine.update(obs, now)  # First observation is confirmed empty.
+                    self.window.clear()
+                    self.identity = None
+                    self.saw_marker = False
                     self.active = False
                     self.guide_since = self.last_guide = None
                 self.state = "READY"
@@ -57,12 +84,20 @@ class Demo:
             self.number += 1
         step = self.control.step(obs, stamp, now)
         mode = step.decision.mode
+        self.reason = step.decision.reason
         if mode == Mode.FAIL_SAFE:
             self.state = "FAULT"
         elif self.guide_since is not None and now - self.guide_since >= GUIDE_WINDOW:
             self.state = "REMOVE"
         elif obs.frame_filling or obs.association_ambiguous or obs.object_count != 1:
             self.state = "HOLD"
+        elif check_identity and mode == Mode.REJECT and self.saw_marker:
+            self.state, self.reason = "HOLD", "valid marker seen"
+        elif check_identity and mode == Mode.ACCEPT and (
+                sum(self.window) < self.control.engine.hits_required
+                or self.identity is None or obs.track_id != self.identity[0]
+                or not obs.marker_valid_now):
+            self.state, self.reason = "HOLD", "reconfirm marker"
         elif mode in (Mode.ACCEPT, Mode.REJECT):
             if self.guide_since is None:
                 self.guide_since = now
@@ -81,12 +116,28 @@ MESSAGES = {
 }
 
 
-def run(cfg, source, actuator=None):
-    pipeline = VisionPipeline(cfg.vision)
+REASONS = {
+    "off-center marker": "마커와 물체 중심 불일치",
+    "multiple markers": "복수 마커", "marker location ambiguous": "마커 위치 불명확",
+    "marker outside contour": "마커 경계 불일치", "target size or edge": "크기·가장자리",
+    "irregular contour": "윤곽 겹침 의심", "additional large foreground": "다른 큰 영역",
+    "nearby foreground": "인접 영역", "isolated marker": "분리된 작은 영역 제외",
+    "target clipped": "목표 잘림", "unlisted marker": "미허용 ID와 복수 영역",
+    "valid marker seen": "허용 마커 관측 이력", "reconfirm marker": "동일 마커 재확인",
+    "Overlapping or multiple objects": "복수 영역", "Track identity changed": "추적 변경",
+    "Identity continuity uncertain": "추적 확인 중", "Track unstable": "추적 불안정",
+    "Partial positive marker evidence": "허용 마커 횟수 부족",
+    "Insufficient negative evidence": "마커 평가 횟수 부족",
+}
+
+
+def run(cfg, source, actuator=None, report=print):
+    pipeline = VisionPipeline(cfg.vision, demo_association=True)
     demo = Demo(cfg)
     previous = None
     last_print = 0.0
     last_guide = None
+    peak = 0
     armed = False
     sensor = None
     print("빈 배경 학습 중 · READY 이후 물체를 하나씩 놓으세요 · Ctrl+C 종료", flush=True)
@@ -101,7 +152,7 @@ def run(cfg, source, actuator=None):
             if not 0 < current - sensor <= cfg.camera.frame_stale_s * 1e9:
                 raise RuntimeError("카메라 센서 시각 이상")
         sensor = current
-        duty = demo.update(result.observation, stamp, now)
+        duty = demo.update_frame(result, stamp, now)
         if demo.state == "FAULT":
             raise RuntimeError("프레임 지연 또는 제어 오류")
         if actuator:
@@ -111,16 +162,27 @@ def run(cfg, source, actuator=None):
             applied = actuator.command(duty)
             if applied != duty or (armed and not actuator.status()["armed"]):
                 raise RuntimeError("팬 출력 불일치 또는 watchdog 중단")
+        label = "출력" if actuator else "예상 출력"
         if demo.state == "READY" and previous and previous[0] != "READY" and demo.number:
-            print(f"#{demo.number} 종료 · 마지막 유도 {last_guide or '없음 (판정 보류)'}", flush=True)
+            report(f"#{demo.number} 종료 · 마지막 유도 {last_guide or '없음 (판정 보류)'} "
+                   f"· 최대 {label} {peak}%", flush=True)
+            peak = 0
         last_guide = demo.last_guide
-        key = (demo.state, demo.number)
+        peak = max(peak, *duty.values())
+        obs = result.observation
+        detail = REASONS.get(result.note, REASONS.get(demo.reason, ""))
+        if obs.frame_filling:
+            detail = "화면 덮임"
+        if demo.last_guide == demo.state and not any(duty.values()):
+            detail = "목표 근처 또는 출력 제한"
+        ids = tuple(m.marker_id for m in result.markers)
+        key = (demo.state, demo.number, any(duty.values()), detail, ids, peak)
         if previous != key or (demo.active and now - last_print >= 1):
-            label = "출력" if actuator else "예상 출력"
-            print(f"#{demo.number} {demo.state:<7} {MESSAGES[demo.state]} | "
-                  f"ID={result.marker_id if result.marker_id >= 0 else '-'} "
-                  f"{label} N/S/E/W={duty.values()} | 최근 유도={demo.last_guide or '-'}",
-                  flush=True)
+            engine = demo.control.engine
+            report(f"#{demo.number} {demo.state:<7} {MESSAGES[demo.state]} {detail} | "
+                   f"영역={len(result.blobs)} 추적={obs.track_id} ID={ids or '-'} "
+                   f"허용={sum(demo.window)}/{engine.hits_required} 평가={engine.evaluable_count}/{engine.negative_frames} "
+                   f"{label} N/S/E/W={duty.values()} 최대={peak}%", flush=True)
             last_print, previous = now, key
 
 
@@ -153,6 +215,17 @@ def main(argv=None):
                 raise RuntimeError("ENABLE 확인 필요")
         else:
             print("미리보기 · 카메라만 사용, 팬 제어 장치 연결 안 함")
+        handler = RotatingFileHandler(lockpath.with_name("demo-status.log"),
+                                      maxBytes=131072, backupCount=1, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+        logger = logging.Logger("demo", logging.INFO)
+        logger.addHandler(handler)
+        cleanup.callback(handler.close)
+
+        def report(message, flush=True):
+            print(message, flush=flush)
+            logger.info(message)
+
         camera = cfg.camera
         source = open_source("picamera", camera.width, camera.height, camera.fps_target,
                              exposure_us=3000, gain=8)
@@ -163,7 +236,8 @@ def main(argv=None):
             cleanup.callback(shutdown, actuator)
             actuator.open()
             actuator.start_watchdog_thread()
-        run(cfg, source, actuator)
+        report("START " + ("LIVE" if actuator else "PREVIEW"))
+        run(cfg, source, actuator, report)
 
 
 if __name__ == "__main__":
