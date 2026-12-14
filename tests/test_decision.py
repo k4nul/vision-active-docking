@@ -176,3 +176,29 @@ def test_same_track_keeps_accept_after_overlap():
     engine.update(obs(count=2, ambiguous=True), 0.15)
     decision = engine.update(obs(), 0.2)
     assert decision.mode == Mode.ACCEPT and decision.permit_fans
+
+
+def test_object_present_at_start_is_never_rejected():
+    # Session 1425 run 143745: a marker box in view from the first frame after
+    # background learning was rejected before its marker became readable.
+    engine = DecisionEngine(block_reject_for_start_objects=True)
+    modes = [engine.update(obs(evaluable=True), idx * 0.05).mode for idx in range(60)]
+    assert Mode.REJECT not in modes
+    assert modes[-1] == Mode.SAFE_ACCEPT
+
+
+def test_object_present_at_start_can_still_accept():
+    engine = DecisionEngine(block_reject_for_start_objects=True)
+    for idx in range(20):
+        engine.update(obs(evaluable=True), idx * 0.05)
+    for idx in range(3):
+        decision = engine.update(obs(valid=True), 1.0 + idx * 0.05)
+    assert decision.mode == Mode.ACCEPT and decision.permit_fans
+
+
+def test_object_entering_after_empty_start_is_still_rejected():
+    engine = DecisionEngine(block_reject_for_start_objects=True)
+    engine.update(Observation(None, 0), 0.0)
+    modes = [engine.update(obs(evaluable=True), 0.05 + idx * 0.05).mode
+             for idx in range(20)]
+    assert modes[-1] == Mode.REJECT

@@ -68,7 +68,8 @@ def main(argv=None):
     engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
                             negative_frames=v.negative_evaluable_frames,
                             verify_seconds=v.verify_s,
-                            ambiguity_clear_frames=v.ambiguity_clear_frames)
+                            ambiguity_clear_frames=v.ambiguity_clear_frames,
+                            block_reject_for_start_objects=True)
     controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
                                    cfg.camera.frame_stale_s, engine, args.force_target)
     names = tuple(FOUR_FIELDS) if cfg.actuator.four_fan_bench else THREE_NAMES
@@ -100,6 +101,7 @@ def main(argv=None):
             if live:
                 actuator.enable()
         start = time.monotonic()
+        first_seen_checked = False
         while time.monotonic() - start < args.seconds:
             try:
                 frame, t, meta = source.read()
@@ -113,6 +115,12 @@ def main(argv=None):
                 if pipeline.detector.ready and not args.quiet:
                     print(f"background learned from {v.background_frames} frames")
                 continue
+            if not first_seen_checked:
+                first_seen_checked = True
+                if result.observation.object_count > 0:
+                    print("WARNING object present at start: keep the area empty during "
+                          "background learning", flush=True)
+                    log.write({"type": "warning", "reason": "object_present_at_start"})
             now = time.monotonic()
             step = controller.step(result.observation, t, now)
             applied = actuator.command(step.fans) if actuator else controller.off

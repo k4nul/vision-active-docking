@@ -37,12 +37,20 @@ class Decision:
 class DecisionEngine:
     def __init__(self, hits_required=3, history_size=5,
                  negative_frames=8, verify_seconds=0.35,
-                 missing_grace_seconds=0.5, ambiguity_clear_frames=20):
+                 missing_grace_seconds=0.5, ambiguity_clear_frames=20,
+                 block_reject_for_start_objects=False):
         if not 1 <= hits_required <= history_size:
             raise ValueError("Invalid marker hit window")
         if ambiguity_clear_frames < 1:
             raise ValueError("ambiguity_clear_frames must be at least 1")
         self.ambiguity_clear_frames = ambiguity_clear_frames
+        # Objects already in view at the first observation (i.e. while the
+        # background was learned) are never rejected: their marker may not be
+        # readable yet (session 1425 run 143745). Kept across reset().
+        # Session 2026-12-14-1844.
+        self.block_reject_for_start_objects = block_reject_for_start_objects
+        self.observed = False
+        self.start_ids = set()
         self.hits_required = hits_required
         self.history_size = history_size
         self.negative_frames = negative_frames
@@ -98,6 +106,10 @@ class DecisionEngine:
             self.fault = True
         if self.fault:
             return Decision(Mode.FAIL_SAFE, "NONE", False, "Fault latched; operator reset required")
+        if not self.observed:
+            self.observed = True
+            if obs.object_count > 0 and obs.track_id is not None:
+                self.start_ids.add(obs.track_id)
         if obs.object_count <= 0:
             if self.last_seen is not None and now - self.last_seen <= self.missing_grace_seconds:
                 return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Temporary object loss")
@@ -149,5 +161,7 @@ class DecisionEngine:
         if self.any_valid:
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Partial positive marker evidence")
         if self.evaluable_count >= self.negative_frames:
+            if self.block_reject_for_start_objects and self.track_id in self.start_ids:
+                return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Present at start; reject blocked")
             return Decision(Mode.REJECT, "REJECT", True, "Repeated negative views; residual risk")
         return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Insufficient negative evidence")
