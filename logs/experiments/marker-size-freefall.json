@@ -53,6 +53,26 @@
         "max_gap_s": 0.05368999999973312,
         "tick_checked": true
       }
+    },
+    {
+      "id": "m3",
+      "condition": "M",
+      "log": "logs/raw/20261214-212125-msf-m3-live-dock.jsonl",
+      "sha256": "7e93cb7cfc396664dcb826228dd853236749b050b51316d22c012bd8e0ac9558",
+      "rate": 20.0,
+      "applied": "학생: 높이 약 1 m, 착지 안. 로그: 물체 49프레임(2.55 s), 판정 SAFE_ACCEPT 47·VERIFY 2(ACCEPT 없음). 화면 안 단일 물체 프레임 인식: 600–1,500 0/1, 1,500–3,000 0/1, 3,000–5,000 0/1, 5,000–8,000 3/3, 8,000–12,000 4/4, 12,000–20,000 3/3, 2만 이상 2/2. 면적 600 이상·화면 안·미인식 3프레임.\n",
+      "registration": "9e6cb0e30453b824acb245aea04b4cddd2c2d273",
+      "at": "2026-12-14T21:22:07+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 380,
+        "expected": 379.87,
+        "duration_s": 18.94351000000006,
+        "mean_rate_hz": 20.006851950879156,
+        "max_gap_s": 0.05414000000018859,
+        "tick_checked": true
+      }
     }
   ]
 }
