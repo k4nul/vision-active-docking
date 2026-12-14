@@ -153,6 +153,26 @@
         "max_gap_s": 0.054470000000037544,
         "tick_checked": true
       }
+    },
+    {
+      "id": "u3",
+      "condition": "U",
+      "log": "logs/raw/20261214-213647-msf-u3-live-dock.jsonl",
+      "sha256": "2abd9bfce282aa15891ebb43f01818921548babfb661b1bf4b3882c2f69489f1",
+      "rate": 20.0,
+      "applied": "학생: 높이 약 1 m, 착지 안. 로그: 물체 54프레임(2.65 s), 마커 인식 0, 현 조건 평가 가능 41(면적 5,000 이상 29). 판정 SAFE_ACCEPT 49·VERIFY 5, REJECT 0. 이유: 다물체 36, 모호성 해제 대기 12.\n",
+      "registration": "9e6cb0e30453b824acb245aea04b4cddd2c2d273",
+      "at": "2026-12-14T21:37:36+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 380,
+        "expected": 379.904,
+        "duration_s": 18.94520999999986,
+        "mean_rate_hz": 20.0050566871522,
+        "max_gap_s": 0.052520000000185973,
+        "tick_checked": true
+      }
     }
   ]
 }
