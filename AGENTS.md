@@ -136,3 +136,4 @@
 | r0 | 2026-12-10 | 지시 (학생) | 기존 저장소에 starter v1.1 이식, §0·§8 및 JSONL/팬 안전·기록 복구 규칙 적용; 학생 검토 대기 | `docs/meeting-notes/2026-12-10-1323-workflow-migration.md` |
 | r1 | 2026-12-11 | 지시 (학생) | 신규 작업 형상관리 Harness 연결; 도입 결과 학생 검토 대기 | `docs/meeting-notes/2026-12-11-1108-harness-setup.md` |
 | r2 | 2026-12-13 | 기록 갱신 | §0에 4팬 폐루프 설정과 PUSH 실측 항목을 명시함 | `docs/meeting-notes/2026-12-13-1241-four-fan-closed-loop.md` |
+| r3 | 2026-12-14 | 지시 (학생) | AI 표기 trailer `Assisted-by` 는 쓰지 않음(§8-3). `docs/ai-usage.md` 기록은 계속 필수 | 없음 (채팅 결정 "Assisted-by 표기는 안 넣는 걸로 해", 세션 밖) |
