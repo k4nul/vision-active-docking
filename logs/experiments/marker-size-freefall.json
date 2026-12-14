@@ -13,5 +13,26 @@
     "stage": "diagnostic",
     "replicates": 5
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "m1",
+      "condition": "M",
+      "log": "logs/raw/20261214-211655-msf-m1-live-dock.jsonl",
+      "sha256": "ec2ecc2df064816a20ec439da29c12e3b955775021fc92d9aab01feb82c548bd",
+      "rate": 20.0,
+      "applied": "학생: 높이 약 1 m, 착지 안. 로그: 손으로 든 구간 약 4.75–12.2 s(면적 약 5,000 px, 화면 안), 놓은 뒤 약 0.5 s 만에 화면 전체로 커짐. 화면 안 단일 물체 프레임 마커 인식: 1,500–3,000 0/3, 3,000–5,000 4/7, 5,000–8,000 120/123, 8,000–12,000 1/1. 면적 600 이상·화면 안·마커 미인식 9프레임(대부분 화면에 막 들어올 때).\n",
+      "registration": "9e6cb0e30453b824acb245aea04b4cddd2c2d273",
+      "at": "2026-12-14T21:17:42+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 380,
+        "expected": 379.876,
+        "duration_s": 18.943820000000414,
+        "mean_rate_hz": 20.006524555237103,
+        "max_gap_s": 0.0560299999997369,
+        "tick_checked": true
+      }
+    }
+  ]
 }
