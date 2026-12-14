@@ -9,8 +9,10 @@ from tools import _hw, pca_fan_sweep
 FOUR = "config/hardware-rpi-pca9685-4fan.yaml"
 
 
-def test_default_four_fan_cap_unchanged():
-    assert hw_config.load(FOUR).actuator.max_duty == 85
+def test_four_fan_closed_loop_cap_is_100_with_flag_only():
+    # Session 2026-12-14-1947: student raised the four-fan closed loop cap to 100%.
+    a = hw_config.load(FOUR).actuator
+    assert a.max_duty == 100 and a.closed_loop_full_duty
     with pytest.raises(ValueError):
         ActuatorConfig(four_fan_bench=True, max_duty=100)
 
@@ -50,3 +52,46 @@ def test_full_duty_fake_sweep_reaches_100_and_ends_off(tmp_path, monkeypatch):
     assert [s["readback"]["W"] for s in steps] == [0, 100, 0]
     assert all(s["readback"][k] == 0 for s in steps for k in ("N", "S", "E"))
     assert not any(records[-1]["outputs"].values())
+
+
+def test_closed_loop_full_duty_needs_four_fan_layout():
+    with pytest.raises(ValueError):
+        ActuatorConfig(closed_loop_full_duty=True, max_duty=100)
+    assert ActuatorConfig(four_fan_bench=True, closed_loop_full_duty=True, max_duty=100).max_duty == 100
+
+
+def test_three_fan_control_stays_at_85():
+    from core.three_fan import ThreeFanControlConfig, default_geometry
+    with pytest.raises(ValueError):
+        ThreeFanControlConfig(max_duty=100, far_duty=100, geometry=default_geometry(), allow_full_duty=True)
+    with pytest.raises(ValueError):
+        ThreeFanControlConfig(max_duty=100, geometry=default_geometry())
+
+
+def test_four_fan_control_needs_flag_above_85():
+    from dataclasses import replace
+    ctl = hw_config.load(FOUR).control
+    assert ctl.max_duty == 100 and ctl.far_duty == 100 and ctl.fine_limit == 55
+    with pytest.raises(ValueError):
+        replace(ctl, allow_full_duty=False)
+
+
+def test_far_object_gets_100_and_fake_board_reads_back(tmp_path):
+    from core.three_fan import allocate
+    from core.actuator import FanActuator
+    from core.pca9685 import PCA9685, FakePCA9685Bus
+    cfg = hw_config.load(FOUR)
+    result = allocate(0, 200, cfg.control)
+    assert max(result.fans.values()) == 100
+    bus = FakePCA9685Bus()
+    act = FanActuator(PCA9685(bus), cfg.actuator, clock=lambda: 0.0)
+    with act:
+        act.enable()
+        assert act.command(result.fans) == result.fans
+        assert max(bus.channel_duty(ch) for ch in range(4)) == 100
+        assert act.status()["last_error"] in (None, "")
+
+
+def test_sweep_still_refuses_above_85_without_flag():
+    with pytest.raises(SystemExit):
+        pca_fan_sweep.main(["--config", FOUR, "--channel", "N", "--levels", "0", "90", "0", "--fake"])

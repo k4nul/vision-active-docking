@@ -145,8 +145,11 @@ def main(argv=None):
         cfg = replace(cfg, actuator=replace(cfg.actuator, max_duty=100, bench_full_duty=True))
     if not isfinite(args.seconds) or args.seconds <= 0 or not 1 <= args.rate <= 100:
         p.error("seconds must be positive and rate within 1..100 Hz")
-    if any(not 0 <= lv <= 100 for lv in args.levels) or top > cfg.actuator.max_duty:
-        p.error(f"Duties must be within 0..{cfg.actuator.max_duty} (max_duty_percent)")
+    # Without --allow-full-duty the bench sweep stays at 85% even when the
+    # closed loop may reach 100% (session 2026-12-14-1947).
+    cap = cfg.actuator.max_duty if args.allow_full_duty else min(cfg.actuator.max_duty, 85)
+    if any(not 0 <= lv <= 100 for lv in args.levels) or top > cap:
+        p.error(f"Duties must be within 0..{cap} (max_duty_percent)")
 
     if args.capture_camera and (args.ask or args.continuous or args.combo or args.channel == "ALL"
                                 or len(args.levels) != 3 or args.levels[0] != 0

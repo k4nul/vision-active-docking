@@ -33,16 +33,17 @@ class ActuatorConfig:
     oe_gpio: object = None
     four_fan_bench: bool = False  # Strict N/S/E/W PCA9685 layout
     bench_full_duty: bool = False  # Bench-only single-fan sweeps may reach 100% (student decision)
+    closed_loop_full_duty: bool = False  # Four-fan closed loop may reach 100% (student decision, session 2026-12-14-1947)
 
     def __post_init__(self):
         if set(self.channel_map) not in (set(FAN_NAMES), {"F1", "F2", "F3"}):
             raise ValueError("Invalid channel map")
         if "F1" in self.channel_map and (self.channel_map != {"F1":0,"F2":1,"F3":2} or self.max_duty > 85 or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
             raise ValueError("Invalid active three-fan safety configuration")
-        if self.bench_full_duty and not self.four_fan_bench:
-            raise ValueError("bench_full_duty requires the four-fan bench layout")
+        if (self.bench_full_duty or self.closed_loop_full_duty) and not self.four_fan_bench:
+            raise ValueError("full duty requires the four-fan bench layout")
         if self.four_fan_bench and (self.channel_map != FOUR_BENCH_MAP
-                                    or self.max_duty > (100 if self.bench_full_duty else 85) or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
+                                    or self.max_duty > (100 if self.bench_full_duty or self.closed_loop_full_duty else 85) or self.command_timeout_s > 0.3 or not self.verify_readback or not 0 < self.pwm_frequency_hz <= 1000):
             raise ValueError("Invalid four-fan safety configuration")
         channels = list(self.channel_map.values())
         if len(set(channels)) != len(self.channel_map) or not all(type(c) is int and 0 <= c < 16 for c in channels):

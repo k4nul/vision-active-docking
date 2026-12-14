@@ -97,7 +97,7 @@ def test_four_fan_closed_loop_config_loads_with_three_fan_limits():
     a = cfg.actuator
     assert not cfg.bench_only and a.four_fan_bench
     assert a.channel_map == {"N": 0, "S": 1, "E": 2, "W": 3}
-    assert a.max_duty == 85 and a.command_timeout_s == 0.3 and a.verify_readback
+    assert a.max_duty == 100 and a.command_timeout_s == 0.3 and a.verify_readback  # 85 -> 100, session 2026-12-14-1947
     assert not hw_config.load().bench_only
 
 

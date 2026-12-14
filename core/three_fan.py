@@ -88,6 +88,7 @@ class VectorControlConfig:
     fine_norm: float = 0.20
     max_duty: int = 85
     geometry: tuple = ()
+    allow_full_duty: bool = False  # four-fan closed loop up to 100% (student decision, session 2026-12-14-1947)
     off: ClassVar[FanDuty | ThreeFanDuty]
 
     def __post_init__(self):
@@ -102,9 +103,12 @@ class VectorControlConfig:
             raise ValueError("Invalid image/control parameters")
         if min(self.dead_x,self.dead_y) < 0 or not 0 < self.near_norm < self.far_norm or self.fine_norm <= 0:
             raise ValueError("Invalid thresholds")
-        if type(self.max_duty) is not int or not 0 < self.max_duty <= 85:
+        cap = 100 if self.allow_full_duty and self.off is OFF else 85
+        if self.allow_full_duty and self.off is not OFF:
+            raise ValueError("Full duty is only approved for the four-fan layout")
+        if type(self.max_duty) is not int or not 0 < self.max_duty <= cap:
             raise ValueError("Maximum duty exceeds approved limit")
-        if any(type(v) is not int or not 0 <= v <= 85 for v in (self.near_duty,self.mid_duty,self.far_duty,self.fine_limit)):
+        if any(type(v) is not int or not 0 <= v <= cap for v in (self.near_duty,self.mid_duty,self.far_duty,self.fine_limit)):
             raise ValueError("Invalid candidate duty")
         if any((g.start_duty_percent or 0) > self.max_duty or (g.hold_duty_percent or 0) > self.max_duty for g in self.geometry):
             raise ValueError("Fan minimum exceeds approved maximum")

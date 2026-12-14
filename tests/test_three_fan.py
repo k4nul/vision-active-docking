@@ -141,7 +141,7 @@ def test_four_fan_vector_routes_and_stale_outputs():
             assert angle_error(target, reconstruct(cfg.control.geometry, result.fans.values())) <= 3
             actuator.command(result.fans)
             assert {ch for ch in range(16) if bus.channel_duty(ch)} == channels
-            assert max(result.fans.values()) <= 85
+            assert max(result.fans.values()) <= cfg.control.max_duty
 
         controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target)
         observation = Observation(1, 1, 60, 60, True, True)

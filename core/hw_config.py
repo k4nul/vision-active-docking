@@ -84,7 +84,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         command_timeout_s=float(act.get("command_timeout_ms", 300)) / 1000,
         verify_readback=bool(act.get("verify_readback", True)),
         oe_gpio=pwm.get("oe_gpio"),
-        four_fan_bench=four)
+        four_fan_bench=four,
+        closed_loop_full_duty=bool(act.get("closed_loop_full_duty", False)))
     vision = VisionConfig(
         roi=tuple(vis.get("roi", (0, 0, camera.width, camera.height))),
         background_frames=int(vis.get("background_frames", 15)),
@@ -126,7 +127,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         near_norm=float(thresholds[0]), far_norm=float(thresholds[1]),
         near_duty=int(duties[0]), mid_duty=int(duties[1]), far_duty=int(duties[2]),
         fine_limit=int(ctl.get("fine_limit", 55)),
-        max_duty=actuator.max_duty, geometry=geometry)
+        max_duty=actuator.max_duty, geometry=geometry,
+        allow_full_duty=actuator.closed_loop_full_duty)
     accept=tuple(ctl.get("accept_target",(160,120)))
     reject=tuple(ctl.get("reject_target",(290,120)))
     for target in (accept,reject):

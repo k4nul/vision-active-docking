@@ -13,6 +13,7 @@ Confirm with a scope/LED on the gate signal, then repeat with fan power on.
     python3 -m tools.actuator_watchdog_check --enable-output
 """
 import argparse
+from dataclasses import replace
 import time
 
 from core.actuator import ActuatorFault
@@ -41,6 +42,12 @@ def main(argv=None):
         p.error(f"--channel must be one of {', '.join(fields)} for this config")
     off = cfg.control.off
     duty_type = type(off)
+    if cfg.actuator.max_duty >= 100:
+        # A 100% cap leaves no valid duty above it, so the over-limit fault
+        # path is checked with a 99% cap; the latch logic is the same.
+        # Session 2026-12-14-1947.
+        cfg = replace(cfg, actuator=replace(cfg.actuator, max_duty=99))
+        print("Over-limit check uses a 99% cap (config max_duty is 100%).")
     a = cfg.actuator
     if not 1 <= args.duty <= a.max_duty:
         p.error(f"--duty must be within 1..{a.max_duty}")

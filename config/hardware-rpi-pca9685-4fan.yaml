@@ -34,7 +34,8 @@ actuators:
   power_supply: external_regulated_5v_min_3a
   common_ground: true
   fan_pins_not_connected_to_pi_or_pca: true
-  max_duty_percent: 85 # commands above this latch a fault
+  max_duty_percent: 100 # commands above this latch a fault; was 85, raised for weak airflow at the drop point (session 2026-12-14-1947)
+  closed_loop_full_duty: true # student decision 2026-12-14: fans give the same airflow on direct 5 V, so only the software cap was left
   command_timeout_ms: 300 # software watchdog; not an independent hardware cutoff
   verify_readback: true
   independent_watchdog_verified: false
@@ -60,7 +61,7 @@ control:
   reject_target: [290, 120]
   deadzone_xy: [15, 15]
   thresholds_normalized: [0.12, 0.25]
-  candidate_duty: [50, 65, 85]
+  candidate_duty: [50, 85, 100] # was [50, 65, 85]; 85% gave no airflow at the drop point (session 2026-12-14-1947)
   fine_limit: 55
 # PUSH angles in camera coordinates (+x right, +y down).
 # The upward camera image is mirrored: image top = N, image left = E, image right = W
