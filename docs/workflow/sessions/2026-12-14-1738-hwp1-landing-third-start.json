@@ -25,6 +25,104 @@
       "at": "2026-12-14T17:39:38+09:00",
       "original_at": null,
       "body": "승인했어 첫 런 명령 줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:53+09:00",
+      "original_at": null,
+      "body": "NW 착지\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:53+09:00",
+      "original_at": null,
+      "body": "안이었어 런 2 돌렸는데 팬 돌았어 밖으로 나갔어 N쪽으로\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:54+09:00",
+      "original_at": null,
+      "body": "안으로 착지했고 방위는 정중앙 카메라쪽으로\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:54+09:00",
+      "original_at": null,
+      "body": "착지는 안 NW\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:54+09:00",
+      "original_at": null,
+      "body": "S 팬 돌았어 런 5는 떨어진건 중앙인데 튕겨서 다른 곳으로 갔어 일단 착지 자체는 중앙\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:56:55+09:00",
+      "original_at": null,
+      "body": "중앙쪽으로 떨어짐 다음 작업은 일단 빨리 완성되는 쪽으로 판단해봐\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-14T17:56:55+09:00",
+      "original_at": null,
+      "body": "런 5 로그에서 상자가 떠난 뒤 화면 모서리 정지 물체(마커 미검출)가 트랙 ID 변경 20프레임 뒤 받기 판정(Positive marker latch)을 물려받아 약 30 s ACCEPT_GUIDE 유지함(런 1 유령 물체도 같음, decision.py가 ID 변경 시 accepted를 유지). ON에서는 착지 뒤 상자 없이 팬이 돌 수 있음. 학생이 \"빨리 완성되는 쪽으로 판단\"을 위임하여 에이전트가 HW-P1 계속을 선택함(착지 뒤에만 영향, 착지 측정 무관, 중단 기준 상자 없이 팬 지속 회전 시 Ctrl+C로 대응). 판정 로직 수정은 HW-P1 뒤 별도 계획.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:01:10+09:00",
+      "original_at": null,
+      "body": "이거 5번 하라고?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:01:11+09:00",
+      "original_at": null,
+      "body": "그대로 할건데 이번에도 어디로 떨어졌는지 체크해?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:01:11+09:00",
+      "original_at": null,
+      "body": "그럼 지금 3번 했는데 체크 안했거든? 그럼 지금 부터 다시한다\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:08:07+09:00",
+      "original_at": null,
+      "body": "높이는 대략 2미터 정도 1번 NE 2번 S 3번 W 4번 W 5번 N 6번 N\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:12:42+09:00",
+      "original_at": null,
+      "body": "1번 밖 W 2번 N쪽 3번 중앙\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T18:13:45+09:00",
+      "original_at": null,
+      "body": "OFF는 안쪽 바깥쪽 둘다 있었는데 on은 2번째부터는 안이었어\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-14T18:14:08+09:00",
+      "original_at": null,
+      "body": "결과(scout, 결론 근거 아님). 로그 18개 모두 무결성 PASS(20 Hz), fault 0, REJECT_GUIDE 0, ON 종료 OFF.\n| 높이 | 조건 | 런별 착지(학생 보고) | 프레임 안 |\n|---|---|---|---|\n| 약 1 m | OFF | 안 NW · 안 중앙 · 안 중앙 | 3/3 |\n| 약 1 m | ON | 밖 N · 안 NW · 중앙(안으로 해석, 가정) | 2/3 |\n| 약 2 m | OFF | NE · S · W (추가 3회 W · N · N) | 미확보(학생: 안·밖 모두 있었음) |\n| 약 2 m | ON | 밖 W · 안 N · 안 중앙 | 2/3 |\n판정: 약 1 m에서 ON이 OFF보다 프레임 안 비율이 높지 않음(2/3 대 3/3). 약 2 m는 OFF 안/밖 미확보로 비교 불가. 방위는 1 m OFF 중앙 2회·ON 중앙 1회, 2 m OFF 6회 중앙 0회·ON 중앙 1회로 흩어짐. 가설을 지지하는 차이는 보이지 않음(n=3).\nON 팬: 1 m l-on1·l-on2는 놓기 전 팬 구동 학생 확인, l-on3와 2 m ON 3회는 학생 확인 미보고(로그상 놓기 전 팬 명령 2.7–4.3 s 있음, readback 일치). 오후 미구동은 6회 ON에서 재현되지 않음.\n계획 이탈: 2 m에서 OFF·ON 교대 대신 OFF 6회 연속 후 ON 3회(학생이 OFF 명령 반복, 에이전트 안내 부족). 착지 미보고 OFF 3회 제외. 추가 OFF 3회는 따로 보고. l-off1은 배경 학습 중 상자가 화면에 있었음(안내 오류: background learned 출력 뒤 들기로 정정).\n이상(incident): l-off1·l-off3에서 상자가 떠난 뒤 남은 다른 물체(유령·모서리 정지 물체, 마커 미검출)가 트랙 ID 변경 20프레임 뒤 받기 판정을 승계해 30 s 이상 ACCEPT_GUIDE(decision.py가 ID 변경 시 accepted 유지). ON이었다면 상자 없이 팬 구동. ON 6회에서는 발생하지 않음.\n"
     }
   ]
 }

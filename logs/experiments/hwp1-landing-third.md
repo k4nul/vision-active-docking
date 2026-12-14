@@ -16,6 +16,24 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| l-off1 | OFF-low | logs/raw/20261214-174125-hwp1t-l-off1-live-dock.jsonl | 안 NW (배경 학습 중 상자가 화면에 있었음, 착지 뒤 유령 물체 34 s ACCEPT_GUIDE, 높이 약 1 m)\n | PASS |
+| l-on1 | ON-low | logs/raw/20261214-174447-hwp1t-l-on1-live-dock.jsonl | 밖 N, 놓기 전 팬 돎(학생), 높이 약 1 m\n | PASS |
+| l-off2 | OFF-low | logs/raw/20261214-174713-hwp1t-l-off2-live-dock.jsonl | 안 중앙, 높이 약 1 m\n | PASS |
+| l-on2 | ON-low | logs/raw/20261214-174921-hwp1t-l-on2-live-dock.jsonl | 안 NW, 놓기 전 S 팬 돎(학생), 높이 약 1 m\n | PASS |
+| l-off3 | OFF-low | logs/raw/20261214-175131-hwp1t-l-off3-live-dock.jsonl | 안 중앙(튕겨 이동, 첫 착지 기준), 착지 뒤 모서리 정지 물체가 받기 판정 승계 약 30 s, 높이 약 1 m\n | PASS |
+| l-on3 | ON-low | logs/raw/20261214-175550-hwp1t-l-on3-live-dock.jsonl | 중앙쪽(안/밖 미보고, 중앙이므로 안으로 해석, 가정), 놓기 전 팬 확인 미보고, 높이 약 1 m\n | PASS |
+| x-unrep1 | OFF-high-excluded | logs/raw/20261214-175803-hwp1t-excluded-h-off-unreported-live-dock.jsonl | 제외: 착지 미보고\n | PASS |
+| x-unrep2 | OFF-high-excluded | logs/raw/20261214-175914-hwp1t-excluded-h-off-unreported-live-dock.jsonl | 제외: 착지 미보고\n | PASS |
+| x-unrep3 | OFF-high-excluded | logs/raw/20261214-180011-hwp1t-excluded-h-off-unreported-live-dock.jsonl | 제외: 착지 미보고\n | PASS |
+| h-off1 | OFF-high | logs/raw/20261214-180139-hwp1t-h-off1-live-dock.jsonl | NE, 안/밖 미확보(학생: OFF 6회에 안·밖 모두 있었음), 높이 약 2 m\n | PASS |
+| h-off2 | OFF-high | logs/raw/20261214-180248-hwp1t-h-off2-live-dock.jsonl | S, 안/밖 미확보, 높이 약 2 m\n | PASS |
+| h-off3 | OFF-high | logs/raw/20261214-180346-hwp1t-h-off3-live-dock.jsonl | W, 안/밖 미확보, 높이 약 2 m\n | PASS |
+| h-off-x1 | OFF-high-extra | logs/raw/20261214-180450-hwp1t-h-off-extra1-live-dock.jsonl | W, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n | PASS |
+| h-off-x2 | OFF-high-extra | logs/raw/20261214-180551-hwp1t-h-off-extra2-live-dock.jsonl | N, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n | PASS |
+| h-off-x3 | OFF-high-extra | logs/raw/20261214-180654-hwp1t-h-off-extra3-live-dock.jsonl | N, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n | PASS |
+| h-on1 | ON-high | logs/raw/20261214-180922-hwp1t-h-on1-live-dock.jsonl | 밖 W, 놓기 전 팬 확인 미보고, 높이 약 2 m\n | PASS |
+| h-on2 | ON-high | logs/raw/20261214-181028-hwp1t-h-on2-live-dock.jsonl | 안 N, 놓기 전 팬 확인 미보고, 높이 약 2 m\n | PASS |
+| h-on3 | ON-high | logs/raw/20261214-181132-hwp1t-h-on3-live-dock.jsonl | 안 중앙, 놓기 전 팬 확인 미보고, 높이 약 2 m\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
