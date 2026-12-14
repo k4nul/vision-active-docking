@@ -35,6 +35,19 @@ def percentile(values, q):
     return ordered[int(q * (len(ordered) - 1))]
 
 
+def make_controller(cfg, force_target=None):
+    v = cfg.vision
+    engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
+                            negative_frames=v.negative_evaluable_frames,
+                            verify_seconds=v.verify_s,
+                            ambiguity_clear_frames=v.ambiguity_clear_frames,
+                            block_reject_for_start_objects=True,
+                            keep_negative_evidence=v.keep_negative_evidence,
+                            reject_block_frame_filling=v.reject_block_frame_filling)
+    return DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
+                             cfg.camera.frame_stale_s, engine, force_target)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -69,15 +82,7 @@ def main(argv=None):
     if cfg.bench_only:
         p.error("four-fan bench config is for pca9685_check/pca_fan_sweep only")
     v = cfg.vision
-    engine = DecisionEngine(hits_required=v.positive_hits, history_size=v.marker_history,
-                            negative_frames=v.negative_evaluable_frames,
-                            verify_seconds=v.verify_s,
-                            ambiguity_clear_frames=v.ambiguity_clear_frames,
-                            block_reject_for_start_objects=True,
-                            keep_negative_evidence=v.keep_negative_evidence,
-                            reject_block_frame_filling=v.reject_block_frame_filling)
-    controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
-                                   cfg.camera.frame_stale_s, engine, args.force_target)
+    controller = make_controller(cfg, args.force_target)
     names = tuple(FOUR_FIELDS) if cfg.actuator.four_fan_bench else THREE_NAMES
     pipeline = VisionPipeline(v, use_markers=not args.no_markers)
 
