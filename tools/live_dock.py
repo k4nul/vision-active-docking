@@ -142,6 +142,9 @@ def main(argv=None):
                 "target": step.target, "command": dict(zip(names, step.fans.values())),
                 "applied": dict(zip(names, applied.values())), "note": step.note,
                 "edge_ignored": result.edge_ignored,
+                "bbox": None if result.bbox is None else list(result.bbox),
+                "area": None if result.area is None else round(result.area, 1),
+                "fully_visible": result.fully_visible, "evaluable_raw": result.evaluable_raw,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

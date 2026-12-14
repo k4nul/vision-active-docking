@@ -40,6 +40,11 @@ class FrameResult:
     sharpness: float = 0.0
     note: str = ""
     edge_ignored: int = 0
+    # Diagnostics only (session 2026-12-14-2019): not used by the decision.
+    bbox: tuple | None = None
+    area: float | None = None
+    fully_visible: bool | None = None
+    evaluable_raw: bool | None = None
 
 
 def _gray(frame):
@@ -215,7 +220,9 @@ class VisionPipeline:
             tracking_stable=stable)
         marker_id = inside[0].marker_id if inside else -1
         return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
-                           marker_id, sharpness, edge_ignored=edge_ignored)
+                           marker_id, sharpness, edge_ignored=edge_ignored,
+                           bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
+                           fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable))
 
     def _touches_edge(self, blob):
         rx, ry, rw, rh = self.cfg.roi
