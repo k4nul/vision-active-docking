@@ -13,5 +13,86 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "excluded-eoffset",
+      "condition": "OFF-low-excluded",
+      "log": "logs/raw/20261214-144906-hwp1r-excluded-eoffset-live-dock.jsonl",
+      "sha256": "1c27ab67152b5547efdfa8eb11007c10aedce24887ea135b72a13ee3a55aa3ec",
+      "rate": 20.0,
+      "applied": "안 E (E쪽 30–40 cm에서 놓음, 놓는 위치 변경 전)\n",
+      "registration": "1d66aaec537fad94b09fa18f93e86764dc986f60",
+      "at": "2026-12-14T14:59:15+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.795,
+        "duration_s": 38.93975000000137,
+        "mean_rate_hz": 20.005264543300164,
+        "max_gap_s": 0.0544099999970058,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-off1",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-145139-hwp1r-l-off1-live-dock.jsonl",
+      "sha256": "59f43013526eea27599e47afff6a8098da1838dac3eaed870c6886ddde66d81a",
+      "rate": 20.0,
+      "applied": "안 NE\n",
+      "registration": "1d66aaec537fad94b09fa18f93e86764dc986f60",
+      "at": "2026-12-14T14:59:15+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.8,
+        "duration_s": 38.940019999998185,
+        "mean_rate_hz": 20.00512583198561,
+        "max_gap_s": 0.05402000000322005,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on1-nofan",
+      "condition": "ON-low-invalid",
+      "log": "logs/raw/20261214-145400-hwp1r-l-on1-nofan-live-dock.jsonl",
+      "sha256": "ead080d981b3b537e726f9fbe0da00754f53c16ca97e694b4e1db928df5a7567",
+      "rate": 20.0,
+      "applied": "안 중앙, 학생: 팬 자체가 안 돎\n",
+      "registration": "1d66aaec537fad94b09fa18f93e86764dc986f60",
+      "at": "2026-12-14T14:59:15+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.812,
+        "duration_s": 38.99062000000049,
+        "mean_rate_hz": 20.004811413616665,
+        "max_gap_s": 0.07014999999955762,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-off2",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-145602-hwp1r-l-off2-live-dock.jsonl",
+      "sha256": "1081f9d31407a6bd4497e441b5658627d8df047d47e388739a9ea6f2a494490d",
+      "rate": 20.0,
+      "applied": "안 중앙\n",
+      "registration": "1d66aaec537fad94b09fa18f93e86764dc986f60",
+      "at": "2026-12-14T14:59:16+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.829,
+        "duration_s": 38.94144000000233,
+        "mean_rate_hz": 20.00439634486946,
+        "max_gap_s": 0.05370000000038999,
+        "tick_checked": true
+      }
+    }
+  ]
 }

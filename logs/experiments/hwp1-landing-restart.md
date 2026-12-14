@@ -16,6 +16,10 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| excluded-eoffset | OFF-low-excluded | logs/raw/20261214-144906-hwp1r-excluded-eoffset-live-dock.jsonl | 안 E (E쪽 30–40 cm에서 놓음, 놓는 위치 변경 전)\n | PASS |
+| l-off1 | OFF-low | logs/raw/20261214-145139-hwp1r-l-off1-live-dock.jsonl | 안 NE\n | PASS |
+| l-on1-nofan | ON-low-invalid | logs/raw/20261214-145400-hwp1r-l-on1-nofan-live-dock.jsonl | 안 중앙, 학생: 팬 자체가 안 돎\n | PASS |
+| l-off2 | OFF-low | logs/raw/20261214-145602-hwp1r-l-off2-live-dock.jsonl | 안 중앙\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
