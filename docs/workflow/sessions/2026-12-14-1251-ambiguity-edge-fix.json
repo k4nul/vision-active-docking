@@ -32,6 +32,13 @@
       "at": "2026-12-14T13:00:23+09:00",
       "original_at": null,
       "body": "구현 cc9fc3e: (A) decision.py에서 모호성 뒤에도 마커 기록 누적, 미수락이면 SAFE 유지(REJECT 경로 불가). (B) vision.py에서 추적을 잇는 blob이 가장자리에 닿지 않을 때 가장자리 닿은 다른 blob 제외, live_dock 로그에 edge_ignored. 테스트 4개 추가, pytest 149 passed. 새 테스트는 변경 전 코드에서 실패함(양성 대조). 재생 비교(live_dock folder 소스, 변경 전 HEAD 9154e48 대 변경 후): 20261214-115833·121558·120310 세 촬영 모두 모드별 프레임 수가 같음. 121558 놓은 직후 2물체 프레임 122–127에서 추적 상자 blob 자체가 화면 아래 가장자리에 닿아 (B)가 작동하지 않음(edge_ignored 0). 계획의 재생 검증 기준(2물체 SAFE·Identity continuity uncertain 감소) 미충족.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T13:02:33+09:00",
+      "original_at": null,
+      "body": "니가 준 명령어 치기 전에 등록부터 해야한다고?"
     }
   ]
 }
