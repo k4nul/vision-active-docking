@@ -73,3 +73,23 @@ def test_fault_is_latched_until_manual_reset():
     assert engine.update(obs(valid=True), 0.1).mode == Mode.FAIL_SAFE
     engine.reset()
     assert engine.update(obs(), 0.2).mode == Mode.VERIFY
+
+
+def test_marker_hits_after_overlap_can_still_accept():
+    engine = DecisionEngine()
+    engine.update(obs(), 0.0)
+    engine.update(obs(count=2, ambiguous=True), 0.05)
+    decision = None
+    for idx in range(3):
+        decision = engine.update(obs(valid=True), 0.1 + idx * 0.05)
+    assert decision.mode == Mode.ACCEPT and decision.permit_fans
+
+
+def test_overlap_still_blocks_rejection():
+    engine = DecisionEngine()
+    engine.update(obs(), 0.0)
+    engine.update(obs(count=2, ambiguous=True), 0.05)
+    decision = None
+    for idx in range(30):
+        decision = engine.update(obs(valid=False, evaluable=True), 0.1 + idx * 0.05)
+    assert decision.mode == Mode.SAFE_ACCEPT and not decision.permit_fans

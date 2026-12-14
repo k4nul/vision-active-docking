@@ -89,15 +89,17 @@ class DecisionEngine:
             # A new ID after loss/overlap may be an accepted object. Never reject.
             self.ambiguity = True
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track identity changed")
-        if self.ambiguity:
-            if not self.accepted:
-                return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Identity continuity uncertain")
-            self.ambiguity = False
         self.last_seen = now
         self.history.append(bool(obs.marker_valid_now))
         self.any_valid |= bool(obs.marker_valid_now)
         if sum(self.history) >= self.hits_required:
             self.accepted = True
+        if self.ambiguity:
+            # Positive marker evidence may still latch ACCEPT after an overlap,
+            # but an ambiguous track never reaches the REJECT path.
+            if not self.accepted:
+                return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Identity continuity uncertain")
+            self.ambiguity = False
         if not obs.tracking_stable:
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track unstable")
         if self.accepted:

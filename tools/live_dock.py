@@ -132,6 +132,7 @@ def main(argv=None):
                 "mode": mode.value, "reason": step.decision.reason, "push": step.push,
                 "target": step.target, "command": dict(zip(names, step.fans.values())),
                 "applied": dict(zip(names, applied.values())), "note": step.note,
+                "edge_ignored": result.edge_ignored,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

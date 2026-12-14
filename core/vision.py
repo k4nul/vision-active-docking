@@ -39,6 +39,7 @@ class FrameResult:
     marker_id: int = -1
     sharpness: float = 0.0
     note: str = ""
+    edge_ignored: int = 0
 
 
 def _gray(frame):
@@ -187,6 +188,7 @@ class VisionPipeline:
         import cv2
         gray = _gray(frame)
         blobs = self.detector.detect(gray)
+        blobs, edge_ignored = self._drop_edge_intruders(blobs)
         markers = self.markers.detect(gray) if self.markers else []
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         track_id, blob, vx, vy, stable = self.tracker.update(blobs, t)
@@ -213,4 +215,24 @@ class VisionPipeline:
             tracking_stable=stable)
         marker_id = inside[0].marker_id if inside else -1
         return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
-                           marker_id, sharpness)
+                           marker_id, sharpness, edge_ignored=edge_ignored)
+
+    def _touches_edge(self, blob):
+        rx, ry, rw, rh = self.cfg.roi
+        bx, by, bw, bh = blob.bbox
+        return bx <= rx or by <= ry or bx + bw >= rx + rw or by + bh >= ry + rh
+
+    def _drop_edge_intruders(self, blobs):
+        """Ignore extra blobs touching the ROI edge (stick, hand, arm) while the
+        blob that continues the track stays clear of the edge. Student decision
+        2026-12-14 (session 1251); a second object is ambiguous again once it
+        leaves the edge."""
+        if len(blobs) < 2:
+            return blobs, 0
+        last = self.tracker.last
+        main = blobs[0] if last is None else min(
+            blobs, key=lambda b: hypot(b.cx - last.cx, b.cy - last.cy))
+        if self._touches_edge(main):
+            return blobs, 0
+        kept = [b for b in blobs if b is main or not self._touches_edge(b)]
+        return kept, len(blobs) - len(kept)
