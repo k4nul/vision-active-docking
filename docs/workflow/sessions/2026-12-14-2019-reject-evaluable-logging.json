@@ -39,6 +39,20 @@
       "at": "2026-12-14T20:29:40+09:00",
       "original_at": null,
       "body": "결과. 코드 8a86e8c(프레임 로그에 bbox·area·fully_visible·evaluable_raw, 판정 불변: 합성 영상 45프레임 모드·이유·명령 순서 변경 전후 동일, pytest 167).\n실물 U 1회(logs/raw/20261214-202845-rel-u1-live-dock.jsonl, 30 s): 물체 프레임 약 110개, evaluable_raw 참 0, fully_visible 참 0. REJECT 0·ACCEPT 0, 팬 0, fault 없음, 종료 OFF. 학생: 안 중앙, 팬 안 돎.\n들고 있는 구간(약 1.9–6.4 s): 모든 프레임 bbox y=0(화면 위 가장자리 접촉), 면적 약 7000–11000 px. 막대가 위 가장자리에서 들어와 낙하산과 한 blob이 됨(추정, bbox 근거).\n낙하 구간(약 6.45–7.0 s): 낙하산이 카메라로 다가오며 bbox가 커져 위 가장자리 접촉 유지 후 6.95 s에 화면 전체(320×240), 이후 착지 물체는 아래 가장자리 조각. 화면 안에 완전히 들어온 프레임 0.\n판정(사전 기준): 든 구간 전부 가장자리 접촉, 낙하 구간 evaluable_raw 0(<8)으로 가설 지지(n=1). 위 카메라 1 m 낙하에서는 현 evaluable 조건(완전 포함)으로 REJECT에 도달할 수 없음. 수정 방안은 학생 결정.\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-14T20:32:16+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T20:32:19+09:00",
+      "original_at": null,
+      "body": "승인했어 조건 완화로 가자 계획 올려\n"
     }
   ]
 }
