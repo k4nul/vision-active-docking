@@ -128,10 +128,10 @@ def test_four_fan_vector_routes_and_stale_outputs():
     clock = [0.]
     actuator = FanActuator(PCA9685(bus), cfg.actuator, clock=lambda: clock[0])
     directions = {
-        # N0=90, S1=0, E2=180, W3=270 deg (config fan_geometry, 2026-12-14).
-        (0, 1): {0}, (1, 0): {1}, (-1, 0): {2}, (0, -1): {3},
-        (-1, 1): {0, 2}, (1, 1): {0, 1},
-        (-1, -1): {2, 3}, (1, -1): {1, 3},
+        # N0=90, S1=180, E2=0, W3=270 deg (config fan_geometry, mirrored image, 2026-12-14).
+        (0, 1): {0}, (1, 0): {2}, (-1, 0): {1}, (0, -1): {3},
+        (-1, 1): {0, 1}, (1, 1): {0, 2},
+        (-1, -1): {1, 3}, (1, -1): {2, 3},
     }
     with actuator:
         actuator.enable()
