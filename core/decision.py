@@ -24,6 +24,7 @@ class Observation:
     marker_roi_evaluable: bool = False
     association_ambiguous: bool = False
     tracking_stable: bool = True
+    frame_filling: bool = False  # blob touches >=3 ROI sides or covers >=50% (session 2026-12-14-2220)
 
 
 @dataclass(frozen=True)
@@ -38,7 +39,8 @@ class DecisionEngine:
     def __init__(self, hits_required=3, history_size=5,
                  negative_frames=8, verify_seconds=0.35,
                  missing_grace_seconds=0.5, ambiguity_clear_frames=20,
-                 block_reject_for_start_objects=False):
+                 block_reject_for_start_objects=False, keep_negative_evidence=False,
+                 reject_block_frame_filling=False):
         if not 1 <= hits_required <= history_size:
             raise ValueError("Invalid marker hit window")
         if ambiguity_clear_frames < 1:
@@ -49,6 +51,11 @@ class DecisionEngine:
         # readable yet (session 1425 run 143745). Kept across reset().
         # Session 2026-12-14-1844.
         self.block_reject_for_start_objects = block_reject_for_start_objects
+        # Session 2026-12-14-2220: a hand seen now and then must not restart
+        # the negative evidence of the same track; a frame-filling blob
+        # (camera covered, scene change) never drives REJECT.
+        self.keep_negative_evidence = keep_negative_evidence
+        self.reject_block_frame_filling = reject_block_frame_filling
         self.observed = False
         self.start_ids = set()
         self.hits_required = hits_required
@@ -85,7 +92,7 @@ class DecisionEngine:
         self.ambiguity = True
         self.clean_frames = 0
 
-    def _clean_frame_clears(self, now):
+    def _clean_frame_clears(self, now, same_track=False):
         """Count one clean single-object frame. After ambiguity_clear_frames in a
         row the ambiguity is cleared and REJECT evidence restarts from now.
         Marker evidence seen before (any_valid, accepted) is kept, so an object
@@ -97,8 +104,9 @@ class DecisionEngine:
         self.ambiguity = False
         self.clean_frames = 0
         self.candidate_id = None
-        self.first_seen = now
-        self.evaluable_count = 0
+        if not (self.keep_negative_evidence and same_track):
+            self.first_seen = now
+            self.evaluable_count = 0
         return True
 
     def update(self, obs: Observation, now: float, healthy=True) -> Decision:
@@ -138,7 +146,7 @@ class DecisionEngine:
             self.accepted = False
             self.history.clear()
         elif self.ambiguity and not self.accepted:
-            self._clean_frame_clears(now)
+            self._clean_frame_clears(now, same_track=True)
         self.last_seen = now
         self.history.append(bool(obs.marker_valid_now))
         self.any_valid |= bool(obs.marker_valid_now)
@@ -154,6 +162,8 @@ class DecisionEngine:
             return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Track unstable")
         if self.accepted:
             return Decision(Mode.ACCEPT, "ACCEPT", True, "Positive marker latch")
+        if self.reject_block_frame_filling and obs.frame_filling:
+            return Decision(Mode.SAFE_ACCEPT, "NONE", False, "Frame-filling object; reject held")
         if obs.marker_roi_evaluable:
             self.evaluable_count += 1
         if self.first_seen is None or now - self.first_seen < self.verify_seconds:

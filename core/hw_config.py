@@ -44,6 +44,8 @@ class VisionConfig:
     # one-edge blobs with an inner centre may count as evaluable (session
     # 2026-12-14-2032). Off by default.
     one_edge_evaluable: bool = False
+    keep_negative_evidence: bool = False
+    reject_block_frame_filling: bool = False
     one_edge_center_margin_px: float = 40.0
 
 
@@ -109,6 +111,8 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
         verify_s=float(vis.get("verify_ms", 350)) / 1000,
         ambiguity_clear_frames=int(vis.get("ambiguity_clear_frames", 20)),
         one_edge_evaluable=bool(vis.get("one_edge_evaluable", False)),
+        keep_negative_evidence=bool(vis.get("keep_negative_evidence", False)),
+        reject_block_frame_filling=bool(vis.get("reject_block_frame_filling", False)),
         one_edge_center_margin_px=float(vis.get("one_edge_center_margin_px", 40)))
     dead = ctl.get("deadzone_xy", (15, 15))
     thresholds = ctl.get("thresholds_normalized", (0.12, 0.25))

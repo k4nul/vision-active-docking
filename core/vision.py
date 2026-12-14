@@ -235,7 +235,8 @@ class VisionPipeline:
             marker_valid_now=valid,
             marker_roi_evaluable=evaluable or valid,
             association_ambiguous=len(blobs) > 1 or foreign,
-            tracking_stable=stable)
+            tracking_stable=stable,
+            frame_filling=edges_touched >= 3 or blob.area >= 0.5 * rw * rh)
         marker_id = inside[0].marker_id if inside else -1
         return FrameResult(t, observation, tuple(blobs), tuple(markers), vx, vy,
                            marker_id, sharpness, edge_ignored=edge_ignored,

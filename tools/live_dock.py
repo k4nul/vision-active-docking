@@ -70,7 +70,9 @@ def main(argv=None):
                             negative_frames=v.negative_evaluable_frames,
                             verify_seconds=v.verify_s,
                             ambiguity_clear_frames=v.ambiguity_clear_frames,
-                            block_reject_for_start_objects=True)
+                            block_reject_for_start_objects=True,
+                            keep_negative_evidence=v.keep_negative_evidence,
+                            reject_block_frame_filling=v.reject_block_frame_filling)
     controller = DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
                                    cfg.camera.frame_stale_s, engine, args.force_target)
     names = tuple(FOUR_FIELDS) if cfg.actuator.four_fan_bench else THREE_NAMES
@@ -146,7 +148,7 @@ def main(argv=None):
                 "bbox": None if result.bbox is None else list(result.bbox),
                 "area": None if result.area is None else round(result.area, 1),
                 "fully_visible": result.fully_visible, "evaluable_raw": result.evaluable_raw,
-                "edges_touched": result.edges_touched,
+                "edges_touched": result.edges_touched, "frame_filling": obs.frame_filling,
                 **{k: val for k, val in meta.items() if k in ("truth", "sensor_ts_ns", "file")}})
             if not args.quiet and (mode != last_mode or frames % 20 == 0):
                 pos = "-" if obs.x is None else f"({obs.x:.0f},{obs.y:.0f})"

@@ -57,7 +57,9 @@ vision:
   positive_hits: 3
   negative_evaluable_frames: 8
   verify_ms: 350
-  ambiguity_clear_frames: 20 # clean single-object frames that clear an overlap/ID change (student decision 2026-12-14)
+  ambiguity_clear_frames: 3 # was 20; with keep_negative_evidence a hand seen now and then no longer blocks REJECT (session 2026-12-14-2220)
+  keep_negative_evidence: true # keep the same track's no-marker evidence when an overlap clears (sessions 2026-12-14-2144, -2220)
+  reject_block_frame_filling: true # no REJECT while the blob touches >=3 sides or covers >=50% of the frame
 control:
   accept_target: [189, 91] # perceived point above the tilted camera, 1 m hold n=3 mean (session 2026-12-14-1838); was [160, 120]
   reject_target: [290, 120]
