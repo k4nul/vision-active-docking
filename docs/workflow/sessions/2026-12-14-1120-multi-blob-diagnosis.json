@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-14-1120-multi-blob-diagnosis",
+  "started_at": "2026-12-14T11:20:59+09:00",
+  "base": "a82ea61daccf5506fb1701c0fa84db196259a378",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T11:21:00+09:00",
+      "original_at": null,
+      "body": "응 진단해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-14T11:21:00+09:00",
+      "original_at": null,
+      "body": "목표: live_dock 낙하 중 물체가 2–4개로 잡혀 팬이 꺼지는 원인(캐노피 면 분리, 상자·캐노피 분리, 손·팔 중 무엇인지)을 하나로 좁힘. 진단만 하고 수정은 하지 않음.\n근거: 1107 세션 6회와 2026-12-13 live_dock 실물 런 모두 association_ambiguous(blob 2개 이상)로 SAFE_ACCEPT, 팬 출력 0. live_dock은 영상을 저장하지 않아 원인 미확인. 학생 승인(채팅 \"응 진단해\").\n단계:\n1. 학생 실행(팬 없음): camera_check --config config/hardware-rpi-pca9685-4fan.yaml --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8 --announce-ready로 2회 낙하. 시작 시 화면 비움, CAMERA_READY 뒤 2–3초에 상자를 카메라 위로 가져와 놓고 즉시 손·팔을 뺌. 1회는 마커 보이는 상자, 1회는 마커 가린 상자.\n2. 에이전트: 저장 프레임을 core.vision의 VisionPipeline·ForegroundDetector에 live_dock과 같은 설정(4팬 설정 vision 값)으로 오프라인 재생함. 저장소 밖 임시 스크립트로 프레임마다 blob 경계상자·면적·마커 위치를 그려 낙하 구간 컨택트 시트를 만들고, blob 수와 각 blob이 캐노피 면·상자·손 중 무엇인지 육안으로 표기함.\n3. 결과 보고: 원인 후보가 하나로 좁혀지면 수정 방법 후보(예: 가까운 blob 병합, 최소 면적, 색상 차이 사용, 판정 규칙 변경)를 추천과 함께 제시함. 판정 안전 규칙 변경은 학생 결정 사항으로 둠.\n검증: 재생 시 첫 15프레임에 물체가 없어야 함(배경 오염 시 그 런은 무효로 보고). 재생 결과의 object_count가 실시간 런과 같은 범위(2–4)를 재현하는지 확인함(양성 대조).\n범위 밖: 코드·설정·안전 규칙 변경, 팬 구동, 저장소에 진단 스크립트 추가.\n중단 기준: 해당 없음(팬 구동 없음). 카메라 이상 시 보고.\n학생 실행: 계획 승인, 낙하 2회, 결과 승인.\n"
+    }
+  ]
+}
