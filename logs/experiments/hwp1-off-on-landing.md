@@ -16,6 +16,9 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| l-off1 | OFF-low | logs/raw/20261214-143103-hwp1-l-off1-live-dock.jsonl | OFF 낮음(약 1 m). 20 Hz, ACCEPT_GUIDE 140프레임, 팬 출력 없음(actuator none). 학생: 프레임 안 SE.\n | PASS |
+| l-on1-nofan | ON-low-invalid | logs/raw/20261214-143352-hwp1-l-on1-nofan-live-dock.jsonl | ON 낮음. ACCEPT_GUIDE 233, 팬 명령 211프레임(E 최대 62%, N·S·W 최대 약 50%), 종료 OFF, fault 없음. 학생: 팬 안 돎(전원 플러그 확인 전). 2물체 442프레임. 팬 미구동으로 무효.\n | PASS |
+| l-on1-retry-nofan | ON-low-invalid | logs/raw/20261214-143745-hwp1-l-on1-retry-nofan-live-dock.jsonl | ON 낮음 재시도(학생 전원 플러그 연결 후). 첫 프레임부터 물체 추적(배경 학습 중 화면에 물체 추정), REJECT_GUIDE 24프레임(마커 읽기 전 받기 상자에 REJECT 판정), ACCEPT_GUIDE 39, 팬 명령 61프레임, 2물체 560프레임, 종료 OFF, fault 없음. 학생: 팬 안 돎. 무효.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

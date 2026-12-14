@@ -13,5 +13,66 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "l-off1",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-143103-hwp1-l-off1-live-dock.jsonl",
+      "sha256": "4950388eb06757b3f4c6eb71a615d467407447a842fbb1c7e4b4d028e160916c",
+      "rate": 20.0,
+      "applied": "OFF 낮음(약 1 m). 20 Hz, ACCEPT_GUIDE 140프레임, 팬 출력 없음(actuator none). 학생: 프레임 안 SE.\n",
+      "registration": "38ed446f1f7ea1ccd0d938373e0afbc0c1f4b236",
+      "at": "2026-12-14T14:39:08+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.799,
+        "duration_s": 38.939940000000206,
+        "mean_rate_hz": 20.005166931433276,
+        "max_gap_s": 0.05429000000003725,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on1-nofan",
+      "condition": "ON-low-invalid",
+      "log": "logs/raw/20261214-143352-hwp1-l-on1-nofan-live-dock.jsonl",
+      "sha256": "7f0ccbeee79b340a98718b35335e1eeb30889b3c6b9046eacebd738fbaf85834",
+      "rate": 20.0,
+      "applied": "ON 낮음. ACCEPT_GUIDE 233, 팬 명령 211프레임(E 최대 62%, N·S·W 최대 약 50%), 종료 OFF, fault 없음. 학생: 팬 안 돎(전원 플러그 확인 전). 2물체 442프레임. 팬 미구동으로 무효.\n",
+      "registration": "38ed446f1f7ea1ccd0d938373e0afbc0c1f4b236",
+      "at": "2026-12-14T14:39:08+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.819,
+        "duration_s": 38.990929999999935,
+        "mean_rate_hz": 20.004652364024178,
+        "max_gap_s": 0.0694100000000617,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on1-retry-nofan",
+      "condition": "ON-low-invalid",
+      "log": "logs/raw/20261214-143745-hwp1-l-on1-retry-nofan-live-dock.jsonl",
+      "sha256": "5be2c60466c788efa9b387c8122b4a8379bd2074ecb34558879ad5e6f84dc8df",
+      "rate": 20.0,
+      "applied": "ON 낮음 재시도(학생 전원 플러그 연결 후). 첫 프레임부터 물체 추적(배경 학습 중 화면에 물체 추정), REJECT_GUIDE 24프레임(마커 읽기 전 받기 상자에 REJECT 판정), ACCEPT_GUIDE 39, 팬 명령 61프레임, 2물체 560프레임, 종료 OFF, fault 없음. 학생: 팬 안 돎. 무효.\n",
+      "registration": "38ed446f1f7ea1ccd0d938373e0afbc0c1f4b236",
+      "at": "2026-12-14T14:39:09+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 780.793,
+        "duration_s": 38.989659999999276,
+        "mean_rate_hz": 19.979656144732076,
+        "max_gap_s": 0.07123999999748776,
+        "tick_checked": true
+      }
+    }
+  ]
 }
