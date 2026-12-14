@@ -16,6 +16,12 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| a1 | ACCEPT-no-fan | logs/raw/20261214-111236-expdrop-a1-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 22프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 35프레임 등. 학생 보고 낙하 방위 E(바람 없음).\n | PASS |
+| a2 | ACCEPT-no-fan | logs/raw/20261214-111353-expdrop-a2-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 24프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 44프레임 등. 학생 보고 낙하 방위 W(바람 없음).\n | PASS |
+| a3 | ACCEPT-no-fan | logs/raw/20261214-111511-expdrop-a3-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 5프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 20프레임 등. 학생 보고 낙하 방위 S(바람 없음).\n | VOID |
+| r1 | REJECT-no-fan | logs/raw/20261214-111554-expdrop-r1-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 23프레임 등. 학생 보고 낙하 방위 NW(바람 없음).\n | PASS |
+| r2 | REJECT-no-fan | logs/raw/20261214-111628-expdrop-r2-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 31프레임 등. 학생 보고 낙하 방위 SW(바람 없음).\n | PASS |
+| r3 | REJECT-no-fan | logs/raw/20261214-111702-expdrop-r3-live-dock.jsonl | live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 23프레임 등. 학생 보고 낙하 방위 NE(바람 없음).\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

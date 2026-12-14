@@ -13,5 +13,128 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "a1",
+      "condition": "ACCEPT-no-fan",
+      "log": "logs/raw/20261214-111236-expdrop-a1-live-dock.jsonl",
+      "sha256": "74665d5071a210ecbd870860a5acd318888b59d95066cabb482d845fc37a7fcc",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 22프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 35프레임 등. 학생 보고 낙하 방위 E(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:33+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.892,
+        "duration_s": 18.994620000000396,
+        "mean_rate_hz": 20.00566476191638,
+        "max_gap_s": 0.06970000000001164,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a2",
+      "condition": "ACCEPT-no-fan",
+      "log": "logs/raw/20261214-111353-expdrop-a2-live-dock.jsonl",
+      "sha256": "b052e5d144827dd2e29fb6379a02232ed433f30ac76dd9f2ef6b9cd2e55db852",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 24프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 44프레임 등. 학생 보고 낙하 방위 W(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:33+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.907,
+        "duration_s": 18.99536999999964,
+        "mean_rate_hz": 20.004874872140274,
+        "max_gap_s": 0.07009999999991123,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "a3",
+      "condition": "ACCEPT-no-fan",
+      "log": "logs/raw/20261214-111511-expdrop-a3-live-dock.jsonl",
+      "sha256": "c9b9101a80de5c9a9df2031301cd9b8d854bc83e9700b4013cfc4d93a0b3aebf",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 5프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 20프레임 등. 학생 보고 낙하 방위 S(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:34+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "maximum gap exceeds limit"
+      ],
+      "summary": {
+        "n": 381,
+        "expected": 380.932,
+        "duration_s": 18.996589999999742,
+        "mean_rate_hz": 20.003590118016188,
+        "max_gap_s": 0.08305999999993219,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r1",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-111554-expdrop-r1-live-dock.jsonl",
+      "sha256": "5ede28b2266940ebb291e0989c9d4b3e32f98ffc9130d68da1dd9b465c2a2bcf",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 23프레임 등. 학생 보고 낙하 방위 NW(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:34+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.894,
+        "duration_s": 18.99470999999994,
+        "mean_rate_hz": 20.005569971850118,
+        "max_gap_s": 0.07121999999981199,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r2",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-111628-expdrop-r2-live-dock.jsonl",
+      "sha256": "51cb2a72ec77c887a2547d6cfff633f7177b407b1bce81375e7229e4dae3a919",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 31프레임 등. 학생 보고 낙하 방위 SW(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:35+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.882,
+        "duration_s": 18.99409999999989,
+        "mean_rate_hz": 20.006212455446807,
+        "max_gap_s": 0.07039999999960855,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r3",
+      "condition": "REJECT-no-fan",
+      "log": "logs/raw/20261214-111702-expdrop-r3-live-dock.jsonl",
+      "sha256": "e162443fc290daa7468a1f974ce6e2667e1402d56921e1d22462ca628b31de67",
+      "rate": 20.0,
+      "applied": "live_dock 4팬 3 ms·게인 8 --enable-output 20 s, 약 20 Hz, fault·watchdog 없음, 종료 OFF. 마커 검출 0프레임, 팬 출력 0, SAFE 사유 Overlapping or multiple objects 23프레임 등. 학생 보고 낙하 방위 NE(바람 없음).\n",
+      "registration": "5fb0e54afcc0798ff86c99e5ea246e2a9f4a3ebf",
+      "at": "2026-12-14T11:20:35+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 381,
+        "expected": 380.904,
+        "duration_s": 18.995199999999386,
+        "mean_rate_hz": 20.00505390835644,
+        "max_gap_s": 0.07041000000026543,
+        "tick_checked": true
+      }
+    }
+  ]
 }
