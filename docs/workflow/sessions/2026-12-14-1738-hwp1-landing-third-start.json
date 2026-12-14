@@ -11,6 +11,20 @@
       "at": "2026-12-14T17:38:35+09:00",
       "original_at": null,
       "body": "목표: HW-P1 재시작(세 번째). 마커 상자(받기) 낙하에서 팬 ON이 팬 OFF보다 착지를 프레임 안(카메라 쪽)으로 더 자주 들여보내는지 높이 두 단계에서 비교함.\n근거: 1726 세션에서 팬 2개 동시 구동과 live_dock ON 들고 있기 구동 확인(00c009c). 1425·1447 미구동 원인은 미확정, 남은 후보는 낙하 중 관찰 조건(추정). handoff 다음 작업 1, 학생 지시 \"다음 계획 올려\".\n설계(1447 계획과 같고 놓는 위치·ON 확인만 갱신):\n- 조건: OFF = live_dock --config config/hardware-rpi-pca9685-4fan.yaml --actuator none --seconds 40 --exposure-us 3000 --gain 8. ON = 같은 명령에 --actuator pca9685 --enable-output.\n- 높이: 낮음 약 1 m 먼저, 이어서 높음(학생이 안전하게 들 수 있는 최대, 실제 값 기록). 높이별 OFF, ON, OFF, ON, OFF, ON 순서로 3회씩, 총 12회.\n- 들기: 실행 직후 화면 비움(배경 학습), 프레임 출력 시작 뒤 상자를 막대로 듦, 마커가 카메라를 향하게, 위치는 학생 체감 카메라 바로 위(1447 결정).\n- 놓기: OFF는 든 뒤 약 3 s. ON은 학생이 팬이 도는 것을 본 뒤 1–2 s에 놓음. 들고 5 s가 지나도 팬이 안 보이면 놓지 않고 상자를 치운 뒤 보고.\n- 보고: 런마다 착지 프레임 안·밖과 방위, ON은 놓기 전 팬 구동 여부와 돈 팬.\n지표: 조건·높이별 프레임 안 비율과 방위, ON 런 ACCEPT_GUIDE·REJECT_GUIDE·팬 ON 프레임·팬 ON 구간 목표 거리 변화, fault·watchdog, 종료 OFF.\n판정: scout(조건·높이당 n=3), 결론 근거로 쓰지 않음. 차이가 보이면 confirm 계획을 따로 세움. REJECT_GUIDE ON 런은 따로 표시.\n범위 밖: 코드·설정 변경, 밀어내기 시험, 카메라 기울기 보정.\n중단 기준: 상자 없이 팬 지속 회전, 이상 소음·진동·냄새·연기, ACTUATOR FAULT·ALL-OFF FAILED 시 Ctrl+C 후 플러그 분리. ON에서 로그상 팬 명령이 있는데 학생이 팬 미구동을 보면 낙하 중단, 배선을 건드리지 않은 채 pca_fan_sweep --combo S=50,W=50 --seconds 3 1회로 전원 경로를 확인하고 보고(원인 진단은 별도 계획). 높은 높이에서 학생이 불안정하면 그 높이 중단.\n학생 실행: 계획 승인, 12회 실행과 런별 보고, 결과 승인. 에이전트는 팬 구동 명령을 실행하지 않고, 실행 전 실험 사전등재·ready, 런마다 로그 확인 후 다음 런 안내.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-14T17:39:14+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T17:39:38+09:00",
+      "original_at": null,
+      "body": "승인했어 첫 런 명령 줘\n"
     }
   ]
 }
