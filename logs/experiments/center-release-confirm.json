@@ -33,6 +33,26 @@
         "max_gap_s": 0.07078999999976077,
         "tick_checked": true
       }
+    },
+    {
+      "id": "u1",
+      "condition": "U",
+      "log": "logs/raw/20261214-210159-crc-u1-live-dock.jsonl",
+      "sha256": "bd99c362680465d48622d44b0d75753cdc6ec23e27d412c6110931b86a35cbce",
+      "rate": 20.0,
+      "applied": "학생: 안 NW, 팬 안 돎. 로그: REJECT_GUIDE 0, ACCEPT_GUIDE 0, SAFE_ACCEPT 154. 물체 프레임 163 중 두 변 접촉 144(4.2 s 이후 bbox 약 [66, 82, 254, 158]로 오른쪽·아래 변 접촉, 폭 약 254 px), evaluable_raw 12, 다물체·ID 변경 반복. 물체가 화면에 약 8 s(3.3–11.4 s) 있었음. 첫 어긋남, 중단 기준에 따라 실험 중단.\n",
+      "registration": "41fe01d47e69317decc69b9dc8625389d075dbd8",
+      "at": "2026-12-14T21:03:16+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.855,
+        "duration_s": 28.992750000000342,
+        "mean_rate_hz": 20.005001250312343,
+        "max_gap_s": 0.07288000000062311,
+        "tick_checked": true
+      }
     }
   ]
 }

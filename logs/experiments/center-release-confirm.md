@@ -17,6 +17,7 @@
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
 | m1 | M | logs/raw/20261214-205946-crc-m1-live-dock.jsonl | 학생: 안 중앙, 팬 돎. 로그: ACCEPT_GUIDE 29(첫 5.2 s, 팬 명령 29), REJECT_GUIDE 0, 든 구간 중앙값 (145, 111).\n | PASS |
+| u1 | U | logs/raw/20261214-210159-crc-u1-live-dock.jsonl | 학생: 안 NW, 팬 안 돎. 로그: REJECT_GUIDE 0, ACCEPT_GUIDE 0, SAFE_ACCEPT 154. 물체 프레임 163 중 두 변 접촉 144(4.2 s 이후 bbox 약 [66, 82, 254, 158]로 오른쪽·아래 변 접촉, 폭 약 254 px), evaluable_raw 12, 다물체·ID 변경 반복. 물체가 화면에 약 8 s(3.3–11.4 s) 있었음. 첫 어긋남, 중단 기준에 따라 실험 중단.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전

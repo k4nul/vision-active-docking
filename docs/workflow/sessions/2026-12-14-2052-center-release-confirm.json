@@ -32,6 +32,13 @@
       "at": "2026-12-14T21:00:52+09:00",
       "original_at": null,
       "body": "M1 안 중앙 팬 돎\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T21:03:16+09:00",
+      "original_at": null,
+      "body": "U1 안 NW  팬 안돎\n"
     }
   ]
 }
