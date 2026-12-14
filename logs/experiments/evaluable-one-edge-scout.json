@@ -13,5 +13,126 @@
     "stage": "scout",
     "replicates": 3
   },
-  "runs": []
+  "runs": [
+    {
+      "id": "m1",
+      "condition": "M",
+      "log": "logs/raw/20261214-203916-eoe-m1-live-dock.jsonl",
+      "sha256": "784cc3a0cd5b649630dcaceba7fe25b9640e264b9899ddcf4d866a8fe18d8338",
+      "rate": 20.0,
+      "applied": "학생: 밖 N, 팬 돎. 로그: ACCEPT_GUIDE 49(첫 3.05 s, 팬 명령 49), REJECT_GUIDE 0.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:20+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.865,
+        "duration_s": 28.99326000000019,
+        "mean_rate_hz": 20.004649356436502,
+        "max_gap_s": 0.0699600000002647,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u1",
+      "condition": "U",
+      "log": "logs/raw/20261214-204139-eoe-u1-live-dock.jsonl",
+      "sha256": "6c3f93831eb591e8c1973885db68431a18235926648e47a8401757af71e3f6ff",
+      "rate": 20.0,
+      "applied": "학생: 안 중앙, 팬 돎. 로그: REJECT_GUIDE 45(첫 2.55 s, 팬 명령 45, target [290, 120]), ACCEPT_GUIDE 0.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:20+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.855,
+        "duration_s": 28.99276000000009,
+        "mean_rate_hz": 20.004994350313602,
+        "max_gap_s": 0.07122000000026674,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "m2",
+      "condition": "M",
+      "log": "logs/raw/20261214-204343-eoe-m2-live-dock.jsonl",
+      "sha256": "b24b7d367c62df2dd93e2bd906e666b08bb27d6ae809f5971a6332fcd3c83e85",
+      "rate": 20.0,
+      "applied": "학생: 안 N, 팬 돎. 로그: ACCEPT_GUIDE 192(첫 7.9 s, 팬 명령 181), REJECT_GUIDE 0.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:20+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.836,
+        "duration_s": 28.99182000000019,
+        "mean_rate_hz": 20.005642971017213,
+        "max_gap_s": 0.07034000000021479,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u2",
+      "condition": "U",
+      "log": "logs/raw/20261214-204529-eoe-u2-live-dock.jsonl",
+      "sha256": "8d5068228af9bab333a3b7d3e0cc3f195111bce1822b40310711fcabb4186338",
+      "rate": 20.0,
+      "applied": "학생: 밖 N, 팬 안 돎. 로그: REJECT_GUIDE 0, ACCEPT_GUIDE 0, SAFE_ACCEPT 522. 든 구간 bbox가 위·오른쪽 두 변 접촉(cx 약 220, 학생 체감 위치가 오른쪽 가장자리 쪽), 다물체 SAFE 반복. 6.85 s 이후 화면 전체가 전경(320x240)으로 런 끝까지 유지. 첫 어긋남.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:21+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.886,
+        "duration_s": 28.99431999999979,
+        "mean_rate_hz": 20.00391800876876,
+        "max_gap_s": 0.07091000000036729,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "m3",
+      "condition": "M",
+      "log": "logs/raw/20261214-204706-eoe-m3-live-dock.jsonl",
+      "sha256": "4971224c112862efa8430e8008bd565b670155fdafa058edd707f332111ec670",
+      "rate": 20.0,
+      "applied": "학생 보고 N3(M3로 해석): 중앙, 팬 돎. 첫 어긋남(U2) 뒤 실행. 로그: ACCEPT_GUIDE 58(첫 1.85 s, 팬 명령 50), REJECT_GUIDE 0.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:21+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.842,
+        "duration_s": 28.992099999999482,
+        "mean_rate_hz": 20.005449760452343,
+        "max_gap_s": 0.07052000000021508,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "u3",
+      "condition": "U",
+      "log": "logs/raw/20261214-204806-eoe-u3-live-dock.jsonl",
+      "sha256": "a303b7885bbde9773bd91a2224d37074d83d448cf38c294e63980c505d1423f6",
+      "rate": 20.0,
+      "applied": "학생: 안 N, 팬 돎. 첫 어긋남(U2) 뒤 실행. 로그: REJECT_GUIDE 35(첫 6.0 s, 팬 명령 35, target [290, 120]), ACCEPT_GUIDE 0.\n",
+      "registration": "6080667f251a63a2a8712e5b78f3ef0905a267f1",
+      "at": "2026-12-14T20:49:22+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 581,
+        "expected": 580.851,
+        "duration_s": 28.99257000000034,
+        "mean_rate_hz": 20.00512545110672,
+        "max_gap_s": 0.07065000000056898,
+        "tick_checked": true
+      }
+    }
+  ]
 }

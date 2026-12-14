@@ -25,6 +25,13 @@
       "at": "2026-12-14T20:34:19+09:00",
       "original_at": null,
       "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-14T20:49:19+09:00",
+      "original_at": null,
+      "body": "M1 밖 N 팬 돎 U1 안 중앙 팬 돎 M2 안 N 팬 돎 U2 밖 N 팬 안돎 N3 중앙 팬 돎 U3 안 N 팬 돎\n"
     }
   ]
 }

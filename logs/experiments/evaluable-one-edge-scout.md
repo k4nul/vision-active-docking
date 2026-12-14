@@ -16,6 +16,12 @@
 ## 2. 실행 기록
 | 런 | 조건 | 로그 | 실제 적용값 | 무결성 |
 |---|---|---|---|---|
+| m1 | M | logs/raw/20261214-203916-eoe-m1-live-dock.jsonl | 학생: 밖 N, 팬 돎. 로그: ACCEPT_GUIDE 49(첫 3.05 s, 팬 명령 49), REJECT_GUIDE 0.\n | PASS |
+| u1 | U | logs/raw/20261214-204139-eoe-u1-live-dock.jsonl | 학생: 안 중앙, 팬 돎. 로그: REJECT_GUIDE 45(첫 2.55 s, 팬 명령 45, target [290, 120]), ACCEPT_GUIDE 0.\n | PASS |
+| m2 | M | logs/raw/20261214-204343-eoe-m2-live-dock.jsonl | 학생: 안 N, 팬 돎. 로그: ACCEPT_GUIDE 192(첫 7.9 s, 팬 명령 181), REJECT_GUIDE 0.\n | PASS |
+| u2 | U | logs/raw/20261214-204529-eoe-u2-live-dock.jsonl | 학생: 밖 N, 팬 안 돎. 로그: REJECT_GUIDE 0, ACCEPT_GUIDE 0, SAFE_ACCEPT 522. 든 구간 bbox가 위·오른쪽 두 변 접촉(cx 약 220, 학생 체감 위치가 오른쪽 가장자리 쪽), 다물체 SAFE 반복. 6.85 s 이후 화면 전체가 전경(320x240)으로 런 끝까지 유지. 첫 어긋남.\n | PASS |
+| m3 | M | logs/raw/20261214-204706-eoe-m3-live-dock.jsonl | 학생 보고 N3(M3로 해석): 중앙, 팬 돎. 첫 어긋남(U2) 뒤 실행. 로그: ACCEPT_GUIDE 58(첫 1.85 s, 팬 명령 50), REJECT_GUIDE 0.\n | PASS |
+| u3 | U | logs/raw/20261214-204806-eoe-u3-live-dock.jsonl | 학생: 안 N, 팬 돎. 첫 어긋남(U2) 뒤 실행. 로그: REJECT_GUIDE 35(첫 6.0 s, 팬 명령 35, target [290, 120]), ACCEPT_GUIDE 0.\n | PASS |
 
 ## 3. 결과
 미판정 — 결과 승인 전
