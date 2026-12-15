@@ -95,9 +95,8 @@ def test_no_combining_ids_or_sparse_hits():
 def test_display_shows_short_output_and_summary(monkeypatch, capsys):
     cfg = app.hw_config.load(app.CONFIG)
     empty = np.full((240, 320, 3), 90, np.uint8)
-    center = SyntheticSource(empty_frames=0, marker_id=1, start=(189, 91),
-                             velocity=(0, 0)).read()[0]
-    frames = iter([empty]*32 + [center]*6 + [tagged(1, 156, 91)]*3 + [empty]*15)
+    x, y = cfg.accept_target
+    frames = iter([empty]*32 + [tagged(1, x, y)]*6 + [tagged(1, x-33, y)]*3 + [empty]*15)
 
     class Source:
         t = 0
