@@ -25,6 +25,34 @@
       "at": "2026-12-15T11:16:46+09:00",
       "original_at": null,
       "body": "승인했어 진행해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T11:22:03+09:00",
+      "original_at": null,
+      "body": "근데  ROS2 쓰기로 했는데 그건 왜 적용 안했지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T11:23:38+09:00",
+      "original_at": null,
+      "body": "그럼 실물 확인이라는건 스크립트 돌려서 낙하체 떨구는 그거 말하는거지?\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T11:25:23+09:00",
+      "original_at": null,
+      "body": "11:24 실물(467f112, live-geometry-20261215-112418.jsonl): #1 마커 HELD ACCEPT, 손 놓기 전 출력 84/101프레임, 끊김 4회, 최대 duty 변화 42, 첫 인식 전 무마커 연속 1. #2 무마커 HELD REJECT, 38/51프레임, 끊김 2회, 최대 변화 10. #3은 0.6 s 손끝 진입(낙하 아님). 잘못된 판정 0. 학생 관찰(팬 회전·착지)은 미전달. 탐색 n=1씩.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T11:25:23+09:00",
+      "original_at": null,
+      "body": "했고 ROS2쪽 진행해\n"
     }
   ]
 }
