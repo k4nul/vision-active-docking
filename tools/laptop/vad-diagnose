@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd ~/vad-final/.workflow-local
+log=$(mktemp "diagnose-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+echo "25초 팬 미사용 · 영상 대신 물체 윤곽과 마커 좌표 기록"
+ssh -T -o ConnectTimeout=6 "${VAD_PI:?Set VAD_PI to user@host}" 'cd ~/vision-active-docking-hwp0 && python3 -u -' < geometry.py 2>&1 | tee "$log"
+scp -q "${VAD_PI:?Set VAD_PI to user@host}":vision-active-docking-hwp0/.workflow-local/last-geometry.jsonl "$log.geometry"

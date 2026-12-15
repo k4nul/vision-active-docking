@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+case "${1:-}" in
+  "") option=--enable-output ;;
+  --preview) option= ;;
+  -h|--help) echo '실물 팬: ~/vad-demo  |  카메라만: ~/vad-demo --preview  |  종료: Ctrl+C'; exit 0 ;;
+  *) echo '사용법: ~/vad-demo [--preview]' >&2; exit 2 ;;
+esac
+if [[ ! -t 0 ]]; then echo '터미널에서 직접 실행하세요.' >&2; exit 2; fi
+exec ssh -t -o ConnectTimeout=6 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "${VAD_PI:?Set VAD_PI to user@host}" "cd ~/vision-active-docking-hwp0 && test -z \"\$(git status --porcelain -- core tools config)\" && exec python3 -u -m tools.continuous_demo $option"

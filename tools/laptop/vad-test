@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+cd "$HOME/vad-final"
+case "${1:-}" in
+  ""|--status) echo "HW-P5 실험 종료 · 결과 승인 완료 · 장치 구동 없음"
+    PYTHONPATH=. python3 .workflow-local/resume_u2.py ;;
+  *) echo '사용법: ~/vad-test [--status]'; exit 2 ;;
+esac

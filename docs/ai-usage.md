@@ -68,3 +68,4 @@
 | 2026-12-14 | Claude Code · Claude Opus 5.5 | 다물체 모호성 규칙 대안 재생 비교: 설정값만 낮추는 A는 U 3/8로 효과 없음, 원인은 해제 때 증거 재시작. 탐색 B(증거 유지, k=3)는 U 6/8·M 0, 화면 전체 전경 REJECT 유지 부작용. | APPROVE | [2026-12-14-2144-ambiguity-rule-replay](meeting-notes/2026-12-14-2144-ambiguity-rule-replay.md) |
 | 2026-12-14 | Claude Code · Claude Opus 5.5 | 다물체 보류 규칙 개선 구현(4397912): 같은 트랙 증거 유지, 화면 덮음 REJECT 차단, 4팬 clear_frames 3. 신규 테스트 7, pytest 183. 사전 기준 재생 통과(U 5/8, M 0, 보조 63 0). 실물 확인은 학생 지시로 런 전에 중단, 팬 기류 부족은 한계로 마감 결정. | APPROVE | [2026-12-14-2220-keep-negative-evidence](meeting-notes/2026-12-14-2220-keep-negative-evidence.md) |
 | 2026-12-14 | Codex · GPT-6 | HW-P5 시험 순서·중단·기록을 자동화하고 학생이 실행한 12개 로그에서 유효 11회와 무효 1회를 검증함. 학생이 결과를 승인함. | 검토 대기 | [2026-12-14-2248-final-check](meeting-notes/2026-12-14-2248-final-check.md) |
+| 2026-12-15 | Codex · GPT-6 | 노트북 실행 스크립트의 장비 주소를 환경변수로 대체하고 좌표 로그 54개를 원본 대조 후 보관함. | 검토 대기 | [보관 내역](../tools/laptop/README.md) |

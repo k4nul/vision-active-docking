@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd ~/vad-final/.workflow-local
+case "${1:-}" in
+  ""|--preview)
+    log=$(mktemp "release-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+    echo "25초 낙하 감지 미리보기 · 팬 미사용 · 영상 대신 윤곽과 마커 좌표를 기록합니다."
+    echo "즉시 판정 미리보기 · READY 후 물체를 잡은 채 판정을 확인하세요."
+    ssh -T -o ConnectTimeout=6 "${VAD_PI:?Set VAD_PI to user@host}" 'cd ~/vision-active-docking-hwp0 && python3 -u -' < release_capture.py 2>&1 | tee "$log"
+    scp -q "${VAD_PI:?Set VAD_PI to user@host}":vision-active-docking-hwp0/.workflow-local/last-release.jsonl "$log.geometry"
+    test -s "$log.geometry"
+    echo "기록 완료 · $log.geometry"
+    ;;
+  --live|--marked)
+    mode=" --direct"
+    if [[ "$1" == --marked ]]; then
+      mode=" --marked-only"
+      echo "마커 전용 · ACCEPT만 허용 · REJECT 출력 차단"
+    else
+      echo "즉시 판정 · 처음에 마커가 안 읽히면 REJECT · 마커 보호는 --marked"
+    fi
+    test -t 0 || { echo '터미널에서 직접 실행하세요.'; exit 2; }
+    status=0
+    ssh -t -o ConnectTimeout=6 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "${VAD_PI:?Set VAD_PI to user@host}" 'cd ~/vision-active-docking-hwp0 && test -z "$(git status --porcelain -- core tools config)" && exec python3 -u -m tools.continuous_demo --release --enable-output'"$mode"  || status=$?
+    name=$(ssh -o ConnectTimeout=6 "${VAD_PI:?Set VAD_PI to user@host}" 'cd ~/vision-active-docking-hwp0/.workflow-local && ls -t live-geometry-*.jsonl 2>/dev/null | head -1') || true
+    if [ -n "$name" ] && scp -q ""${VAD_PI:?Set VAD_PI to user@host}":vision-active-docking-hwp0/.workflow-local/$name" "$name"; then
+      echo "좌표 기록 복사 · ~/vad-final/.workflow-local/$name"
+    else
+      echo "좌표 기록 복사 실패 · Pi의 .workflow-local/live-geometry-*.jsonl 확인 필요"
+    fi
+    exit "$status"
+    ;;
+  *) echo "사용법: ~/vad-release [--preview|--live|--marked]"; exit 2 ;;
+esac
