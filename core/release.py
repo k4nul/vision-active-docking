@@ -23,6 +23,7 @@ class ReleaseGate:
         self.samples.clear()
         self.edge_frames = 0
         self.edge_at = self.released_at = None
+        self.clean_since = None
         self.tag = None
         self.phase = "WAIT"
 
@@ -47,6 +48,7 @@ class ReleaseGate:
             return False
         if not clean:
             self.samples.clear()
+            self.clean_since = None
             if self.released_at is not None:
                 self.phase = "REMOVE"
             else:
@@ -72,6 +74,8 @@ class ReleaseGate:
                 return False
         if frame.markers:
             self.tag = frame.markers[0].marker_id
+        if not self.samples:
+            self.clean_since = stamp
         self.samples.append((stamp, frame))
 
         if self.released_at is None:

@@ -199,6 +199,9 @@ class VisionPipeline:
     demo_association: bool = False
     release_association: bool = False
     _attached: tuple | None = field(default=None, init=False)
+    _edge_source: tuple | None = field(default=None, init=False)
+    _pair: tuple | None = field(default=None, init=False)
+    _last_split: tuple | None = field(default=None, init=False)
 
     def __post_init__(self):
         self.detector = self.detector or ForegroundDetector(self.cfg)
@@ -267,6 +270,11 @@ class VisionPipeline:
                 or other.area + target.area >= .5 * w * h
                 or not self._marker_gap(target, other)):
             return None
+        return self._canopy_tag_area(target, marker)
+
+    @staticmethod
+    def _canopy_tag_area(target, marker):
+        import cv2
         # A flexible canopy can be concave. Require the complete tag within
         # its contour, a compact envelope and a bounded tag-to-centroid offset.
         _, _, bw, bh = target.bbox
@@ -276,6 +284,65 @@ class VisionPipeline:
             return None
         import numpy as np
         return cv2.contourArea(np.float32(marker.corners))
+
+    def _separating_pair(self, blobs, t):
+        """Follow only an interior component splitting off one edge silhouette.
+
+        The first view seeds tracking only. Require the residual component to
+        withdraw along the original edge normal before counting observations.
+        Raw blobs stay in the frame so ReleaseGate cannot guide a pair.
+        """
+        source, pair = self._edge_source, self._pair
+        self._edge_source = self._pair = None
+        rx, ry, rw, rh = self.cfg.roi
+
+        def margins(blob):
+            x, y, w, h = blob.bbox
+            return (x - rx, y - ry, rx + rw - x - w, ry + rh - y - h)
+
+        if len(blobs) == 1:
+            b = blobs[0]
+            if edge_count(b.bbox, self.cfg.roi) == 1 and b.area < .5 * rw * rh:
+                self._edge_source = (t, b)
+            return None, False
+        if len(blobs) != 2 or (source is None and pair is None):
+            return None, False
+        interior = [b for b in blobs if not self._touches_edge(b)]
+        if len(interior) != 1:
+            return None, False
+        target = interior[0]
+        edge = next(b for b in blobs if b is not target)
+        if (not 1 <= edge_count(edge.bbox, self.cfg.roi) <= 2
+                or target.area < self.cfg.min_evaluable_area
+                or target.area + edge.area >= .5 * rw * rh):
+            return None, False
+        # Keep the original side even if the retreating arm reaches a corner.
+        side = pair[3] if pair else next(
+            i for i, v in enumerate(margins(source[1])) if v <= 0)
+        if margins(edge)[side] != 0:
+            return None, False
+        depth = edge.bbox[2 + side % 2]
+        gap = margins(target)[side] - depth
+        if gap < 0:
+            return None, False
+        if source is not None:
+            last, parent = source
+            start = t
+            if (not all(_inside(b, parent.bbox, 0) for b in blobs)
+                    or not .6 <= (edge.area + target.area) / parent.area <= 1.4):
+                return None, False
+        else:
+            start, last, prev, _, prev_gap, prev_depth = pair
+            if (gap <= prev_gap
+                    or hypot(target.cx - prev.cx, target.cy - prev.cy) > .35 * min(prev.bbox[2:])
+                    or not .65 <= target.area / prev.area <= 1.6):
+                return None, False
+        if not 0 < t - last <= .075 or t - start > .35:
+            return None, False
+        self._pair = (start, t, target, side, gap, depth)
+        if pair is None:
+            return target, False
+        return target, depth < prev_depth and self._marker_gap(target, edge)
 
     def _marked_target(self, blobs, markers):
         import cv2
@@ -341,7 +408,11 @@ class VisionPipeline:
         note = ""
         blocked = False
         split_area = None
+        provisional = None
+        continuing = False
         if self.release_association and self.demo_association:
+            prior_split, self._last_split = self._last_split, None
+            provisional, separated = self._separating_pair([] if markers else blobs, t)
             if (not blobs or len(markers) != 1 or len(blobs) > 2
                     or (self._attached and self._attached[1].marker_id != markers[0].marker_id)):
                 self._attached = None
@@ -353,8 +424,22 @@ class VisionPipeline:
                         self._attached = (t, markers[0], candidate.bbox)
                     elif not sides:
                         split_area = self._split_target(raw_blobs, markers[0], candidate, t)
+                        if len(blobs) == 1 and prior_split is not None:
+                            last, tag = prior_split
+                            if (0 < t - last <= .075 and markers[0].marker_id == tag.marker_id
+                                    and hypot(markers[0].cx - tag.cx, markers[0].cy - tag.cy)
+                                    <= .25 * min(candidate.bbox[2:])):
+                                split_area = self._canopy_tag_area(candidate, markers[0])
+                                continuing = split_area is not None
+                        if split_area is not None:
+                            self._last_split = (t, markers[0])
         if split_area is not None:
-            blobs, edge_ignored, note = [candidate], 1, "detached tag"
+            blobs, edge_ignored = [candidate], len(raw_blobs) - 1
+            note = "continuing tag" if continuing else "detached tag"
+        elif provisional is not None:
+            blobs, edge_ignored = [provisional], int(separated)
+            blocked = not separated
+            note = "separating view" if separated else "separation pending"
         else:
             blobs, edge_ignored = self._drop_edge_intruders(blobs, markers)
         if split_area is None and self.demo_association and blobs and markers:

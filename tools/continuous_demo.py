@@ -109,6 +109,11 @@ class Demo:
             self.state = "REMOVE"
         elif obs.frame_filling or obs.association_ambiguous or obs.object_count != 1:
             self.state = "HOLD"
+        elif (self.gate and mode == Mode.REJECT and
+              (self.gate.clean_since is None or
+               stamp - self.gate.clean_since < self.control.engine.verify_seconds)):
+            # Processing jitter must not shorten the observed verification interval.
+            self.state, self.reason = "VERIFY", "capture interval"
         elif check_identity and mode == Mode.REJECT and self.saw_marker:
             self.state, self.reason = "HOLD", "valid marker seen"
         elif check_identity and mode == Mode.ACCEPT and (
@@ -136,6 +141,10 @@ MESSAGES = {
 
 
 REASONS = {
+    "capture interval": "촬영 시각 기준 확인 시간 대기",
+    "separating view": "분리 물체 사전 평가 · 팬 OFF",
+    "separation pending": "분리 거리 확인 중",
+    "continuing tag": "동일 마커 추적 중",
     "detached tag": "분리된 마커 물체 추적",
     "multiple edges": "화면 두 면 이상에 걸림 · 물체만 중앙에 놓으세요",
     "off-center marker": "마커와 물체 중심 불일치",

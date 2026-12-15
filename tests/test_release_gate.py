@@ -192,3 +192,74 @@ def test_detached_tag_negative_controls(case):
             cv2.circle(image, (230, 100), 35, (235,)*3, -1)
         d.feed(image)
     assert d.demo.gate.released_at is None
+
+
+def retreat(radius, left):
+    image = scene(radius, None)
+    cv2.rectangle(image, (left, 91), (319, 109), (235,)*3, -1)
+    return image
+
+
+def prepare_unmarked(d):
+    d.feed(scene(22, None, arm=True), 6)
+    d.feed(retreat(22, 134))
+    assert d.demo.control.engine.evaluable_count == 0
+    for radius, start in [(23, 150), (24, 165), (26, 185), (28, 210)]:
+        assert d.feed(retreat(radius, start)) == "WAIT"
+    assert d.demo.control.engine.evaluable_count == 4
+
+
+@pytest.mark.parametrize("early", [False, True])
+def test_pre_release_views_keep_count_and_time_guards(early):
+    d = Drop()
+    prepare_unmarked(d)
+    for radius in (31, 34, 37):
+        d.feed(scene(radius, None))
+    assert d.demo.control.engine.evaluable_count == 7
+    d.t += -.004 if early else .004
+    state = d.feed(scene(40, None), off=early)
+    assert d.demo.control.engine.evaluable_count == 8
+    assert state == ("VERIFY" if early else "REJECT")
+    if early:
+        assert d.feed(scene(43, None), off=False) == "REJECT"
+
+
+@pytest.mark.parametrize("case", ["rejoin", "third", "reverse", "tag", "empty"])
+def test_clear_early_views_on_interruption(case):
+    d = Drop()
+    prepare_unmarked(d)
+    image = {"rejoin": scene(30, None, arm=True), "reverse": retreat(30, 175),
+             "third": cv2.circle(retreat(30, 220), (240, 200), 20, (235,)*3, -1),
+             "tag": scene(30, 1), "empty": d.blank}[case]
+    d.feed(image)
+    if case == "tag":
+        assert d.demo.saw_marker
+    else:
+        assert d.demo.control.engine.evaluable_count == 0
+    for radius in (32, 35, 38, 42):
+        d.feed(scene(radius, None))
+
+
+def test_continue_expanding_tag_after_edge_exits():
+    d = Drop()
+    d.feed(scene(arm=True), 6)
+    for r in (22, 25):
+        d.feed(detached(r))
+    d.feed(detached(29), off=False)
+    for r in (33, 37, 41):
+        assert d.feed(scene(r), off=False) == "ACCEPT"
+        assert d.demo.gate.samples[-1][1].note == "continuing tag"
+    assert d.feed(scene(44, 2)) == "REMOVE"
+
+
+def test_increased_processing_latency_cannot_replace_observation_time():
+    d = Drop()
+    prepare_unmarked(d)
+    for radius in (31, 34, 37):
+        d.feed(scene(radius, None))
+    d.t += .045
+    result = d.pipeline.process(scene(40, None), d.t)
+    duty = d.demo.update_frame(result, d.t, d.t + .035)
+    assert d.demo.control.engine.evaluable_count == 8
+    assert d.demo.reason == "capture interval"
+    assert not any(duty.values())
