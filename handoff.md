@@ -1,25 +1,27 @@
-# HW-P5 실물 시험 완료 · 2026-12-14 23:44 +0900
-브랜치 hw/four-fan-bench · 세션 2026-12-14-2248-final-check · 장비 Raspberry Pi 3 및 IMX708, PCA9685 4팬.
-학생이 2026-12-14 23:43 KST에 결과를 승인함. 승인한 실험 두 건의 결론을 기록함.
+# 손에 든 상태 판정·REJECT 수정·ROS 1~2단계 완료, 3단계 승인 대기 중 중단 · 2026-12-15 13:37 +0900
+브랜치 hw/four-fan-bench · 노트북 ~/vad-final, Pi ~/vision-active-docking-hwp0 (git bundle로 동기화, GitHub push 안 함) · Claude Code (claude-opus-5-5).
+상세 경과와 수치는 docs/workflow/sessions/2026-12-15-*.json (prompt·incident·decision 기록)에 있음. 대화 앞부분은 요약되어 원문 일부가 세션 JSON에만 있음.
 
-## 결과와 근거
-- 사전등재 27821bd, 원본 1170415. logs/experiments/final-1m-mu.md 및 final-high-m.md 참조.
-- 1 m 팬 ON에서 M 3/3 ACCEPT, REJECT 0회. U 3/3 REJECT 출력 적용, 목표 [290, 120]. 유효 6회 종료 출력 모두 0임.
-- U2는 물체 진입 전 98.75 ms 간격으로 VOID 보존함. 학생 승인 후 U2R 1회로 대체함. U2R은 REJECT 출력 2프레임임.
-- 높은 낙하 H 5회는 학생이 팬 전원 분리를 확인함. REJECT 0/5, ACCEPT 3/5, SAFE_ACCEPT 2/5. H1 마커 미인식·착지 미기록, H4 마커 인식 4프레임이나 ACCEPT 없음.
-- 유효 U 3회 모두 안에 착지함. 외곽 유도나 착지 오차 개선을 입증하지 못함. HW-P1·P4 기류 한계 유지함.
-- Pi의 로컬 보조 도구로 U2R 순서와 관찰 보완을 처리함. 원본 등록과 제어 설정은 변경하지 않음. 완료된 시험을 다시 실행하지 않음.
+## 오늘 결과 (실물은 물체별 n=1 탐색, 결론 아님)
+- 팬 회전 재확인 PASS(1002). 판정을 손에 든 상태로 앞당김(core/held.py HeldJudge, 3857626~467f112): 마커 ACCEPT·무마커 REJECT 모두 손에 든 상태에서 판정, 사전 구동 출력 유지.
+- REJECT 방향: 고정 목표 [290,120]이 물체를 안쪽으로 밀던 문제(재생 0% 바깥쪽)를 허용 목표 반대 방향으로 변경(3f770d3), 세기를 허용 목표→경계 거리로 계산해 합력 약 100 유지(b89f4a9).
+- 손 놓는 순간 화면이 깨져도 직전 명령 최대 0.6 s 유지(8b7a1b3, 학생 동의한 보호 규칙 완화).
+- 13:32 실물: 판정·바깥 방향·놓는 순간 바람 유지 확인, 그러나 마커·무마커 모두 안쪽 착지. 학생 판단: 팬 출력 한계(기류 미측정, 한계로 기록).
+- ROS 1단계(072abbc): FrameGeometry·FourFanCommand 메시지, demo_control(기존 Demo 그대로)·geometry_replay·four_fan_sink, 노트북 재생 8파일 71,675필드 불일치 0.
+- ROS 2단계(cc0715f~9f4a476, 학생 결과 승인): Pi Podman 4.3.1 컨테이너(tools/ros_container.sh), launch 11/11, 재생 5파일 불일치 0·지연 최대 10 ms 미만·RSS 155 MB. 컨테이너 기동마다 약 4분(vfs).
+- 기존 Python 시연(tools/continuous_demo.py)은 계속 사용 가능, 실행: script -q -c "~/vad-release --live" ~/vad-final/.workflow-local/$(date +%H%M)-live.log
 
 ## 다음 작업 시퀀스
-1. 학생이 docs/meeting-notes/2026-12-14-2248-final-check.md와 AI 사용 기록을 검토하고 review로 기록함.
-2. 검토 기록을 커밋한 뒤 제출 전 감사를 진행하고, 보고서에는 분류·팬 출력과 실제 착지를 구분하여 기재함.
+1. 학생 지시로 대기 중인 세션 2026-12-15-1335-ros-live-stage3(계획 승인됨, require-plan 통과)을 학생이 진행 지시하면 1단계부터 착수: tools/ros_live_host.py(호스트 카메라·PCA9685, Unix 데이터그램 64 KiB, command_timeout 300 ms OFF), 컨테이너 geometry_bridge·four_fan_bridge·live.launch.py, ros_container.sh up/down/live. 노트북 합성+가짜 PCA9685 → Pi 장치 없이 → 학생 실물 순서, 각 단계 통과 후 다음 단계.
+2. 3단계 결과 보고·승인 후, 열린 세션들의 결과 기록(record result)·학생 approve result·close로 회의록·AI 사용 기록 생성.
 
 ## 확정 (재론 불요)
-- 학생 결정에 따라 4팬 CH0=N, CH1=S, CH2=E, CH3=W 및 기존 장착을 유지함. 목표 [189, 91]은 카메라 이동 시 재측정함.
-- 하드웨어 설정은 config/hardware-rpi-pca9685-4fan.yaml. 4팬 상한 100%, 방향 1746 관찰 기반. N 방향은 미확정임.
-- 팬 기류 부족은 한계로 기록함. 마커 보호와 실제 착지 성능을 구분함. 추가 실물 시험은 계획하지 않음.
-- 0142 미기록 원문을 이번 세션 decision으로 이관함. Assisted-by 미사용, Co-Authored-By 유지함.
+- 판정은 손에 든 상태에서 함(학생, 12-15 08:59 결정 및 10:31 계획 승인). 손이 위에서 잡고 카메라는 아래에서 보므로 손이 마커를 가린다는 가정은 근거 없음(학생 지적).
+- REJECT는 허용 목표 반대 방향·합력 최대, 놓는 순간 0.6 s 유지(학생 승인). 외곽 착지 실패는 팬 출력 한계로 기록(학생, 13:3x).
+- ROS 경로는 기존 Python 시연을 바꾸지 않고 추가만 함. 기존 시연은 비교 기준.
+- 에이전트는 실물 구동 명령을 실행하지 않음. Pi 프로세스 확인 시 pgrep -f 자기 일치 주의("[c]ontinuous_demo" 형태 사용).
 
 ## 미결 (결정할 사람)
-- 학생이 이번 회의록과 AI 사용 내역을 검토함. 실험 결과 승인은 완료함.
-- 학생 채팅 원문 입력 시각은 미확보임. JSON 기록 시각을 입력 시각으로 대체하지 않음.
+- 결과 승인·close 대기 세션(학생): 1018, 1031, 1046, 1053, 1104, 1116, 1126, 1157(결과 승인됨, close 전), 1302, 1312, 1324, 1335 및 이전의 0008-marker-association, 0859-release-gate.
+- GitHub push 여부(학생, 미답). 노트북 저장소가 origin보다 많이 앞서 있음.
+- 노트북에 잘못 설치된 podman 제거 여부(학생). Pi Podman 저장 방식(fuse-overlayfs) 변경 여부(학생, sudo 필요).
