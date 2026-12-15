@@ -7,6 +7,10 @@ find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/ActuatorStatus.msg"
+  "msg/BlobGeometry.msg"
+  "msg/TagGeometry.msg"
+  "msg/FrameGeometry.msg"
+  "msg/FourFanCommand.msg"
   "msg/DockDecision.msg"
   "msg/DockObservation.msg"
   "msg/FanCommand.msg"

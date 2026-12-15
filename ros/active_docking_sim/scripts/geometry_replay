@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Publish a recorded geometry log as FrameGeometry at the recorded frame spacing.
+
+Frame stamps are the monotonic times the frames are scheduled for, so the
+decision node sees the recorded intervals. No device is opened.
+"""
+import json
+import time
+
+import rclpy
+from active_docking_interfaces.msg import BlobGeometry, FrameGeometry, TagGeometry
+from rclpy.node import Node
+
+
+def to_message(index, stamp, blobs, tags):
+    msg = FrameGeometry()
+    msg.sequence = index
+    msg.stamp_s = stamp
+    msg.header.stamp.sec = int(stamp)
+    msg.header.stamp.nanosec = int(round((stamp - int(stamp)) * 1e9)) % 1000000000
+    for cx, cy, area, bbox, contour in blobs:
+        b = BlobGeometry()
+        b.cx, b.cy, b.area = float(cx), float(cy), float(area)
+        b.bbox = [int(v) for v in bbox]
+        b.contour = [int(v) for point in contour for v in point]
+        msg.blobs.append(b)
+    for marker_id, cx, cy, corners in tags:
+        t = TagGeometry()
+        t.marker_id, t.cx, t.cy = int(marker_id), float(cx), float(cy)
+        t.corners = [float(v) for corner in corners for v in corner]
+        msg.tags.append(t)
+    return msg
+
+
+def main():
+    rclpy.init()
+    node = Node("geometry_replay")
+    path = node.declare_parameter("file", "").value
+    wait_s = node.declare_parameter("wait_s", 10.0).value
+    with open(path) as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    pub = node.create_publisher(FrameGeometry, "dock/demo/geometry", 100)
+    deadline = time.monotonic() + wait_s
+    while pub.get_subscription_count() == 0 and time.monotonic() < deadline:
+        time.sleep(0.05)
+    time.sleep(0.5)
+    start, t0 = time.monotonic() + 0.1, rows[0][0]
+    for index, (t, blobs, tags) in enumerate(rows):
+        stamp = start + (t - t0)
+        delay = stamp - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        pub.publish(to_message(index, stamp, blobs, tags))
+    node.get_logger().info(f"Replay finished: {len(rows)} frames")
+    time.sleep(1.0)
+    node.destroy_node()
+    rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

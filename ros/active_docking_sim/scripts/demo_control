@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Four-fan demo decisions from frame detections over ROS. Never opens a device.
+
+Runs the same Demo and HeldJudge code as tools/continuous_demo.py. A malformed
+frame, a demo FAULT or a gap longer than camera.frame_stale_s latches OFF.
+"""
+import time
+
+import rclpy
+from active_docking_interfaces.msg import FourFanCommand, FrameGeometry
+from ament_index_python.packages import get_package_share_path
+from rclpy.clock import Clock, ClockType
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+from core.geometry import InjectedPipeline, to_detections
+from core.hw_config import load
+from tools.continuous_demo import Demo
+
+
+def frame_rows(msg):
+    blobs = []
+    for b in msg.blobs:
+        if len(b.contour) % 2:
+            raise ValueError("contour needs x, y pairs")
+        points = list(zip(b.contour[0::2], b.contour[1::2]))
+        blobs.append([b.cx, b.cy, b.area, list(b.bbox), points])
+    tags = [[t.marker_id, t.cx, t.cy, list(zip(t.corners[0::2], t.corners[1::2]))]
+            for t in msg.tags]
+    return blobs, tags
+
+
+class DemoControl(Node):
+    def __init__(self):
+        super().__init__("demo_control")
+        default = (get_package_share_path("active_docking_sim") / "config"
+                   / "hardware-rpi-pca9685-4fan.yaml")
+        cfg = load(self.declare_parameter("config", str(default)).value)
+        # Warm up imports and first-call setup on throwaway objects, so the
+        # first real frame is not delayed past the stale limit.
+        Demo(cfg, release=True).update_frame(
+            InjectedPipeline(cfg.vision).process([], [], 0.0), 0.0, 0.0)
+        self.pipeline = InjectedPipeline(cfg.vision)
+        self.demo = Demo(cfg, release=True)
+        self.stale_s = cfg.camera.frame_stale_s
+        self.last_rx = None
+        self.last_sequence = 0
+        self.fault = ""
+        self.commands = self.create_publisher(FourFanCommand, "dock/demo/fan_command", 100)
+        self.subscription = self.create_subscription(
+            FrameGeometry, "dock/demo/geometry", self.on_frame, 100)
+        self.watchdog = self.create_timer(
+            self.stale_s / 4, self.check_age, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.get_logger().info(f"Loaded four-fan demo configuration {cfg.source}")
+
+    def publish(self, duty, state, stamp, now, header=None):
+        msg = FourFanCommand()
+        if header is not None:
+            msg.header = header
+        msg.sequence = self.last_sequence
+        msg.north, msg.south, msg.east, msg.west = duty
+        msg.force_off = not any(duty)
+        msg.state = state
+        msg.frame_s = float(stamp)
+        msg.received_s = float(now)
+        self.commands.publish(msg)
+
+    def latch(self, reason, stamp, now, header=None):
+        if not self.fault:
+            self.get_logger().error(f"Fans latched OFF: {reason}")
+        self.fault = reason
+        self.publish((0, 0, 0, 0), "STALE" if reason == "stale" else "FAULT", stamp, now, header)
+
+    def on_frame(self, msg):
+        now = time.monotonic()
+        self.last_rx = now
+        self.last_sequence = msg.sequence
+        if self.fault:
+            self.latch(self.fault, msg.stamp_s, now, msg.header)
+            return
+        try:
+            blobs, tags = to_detections(*frame_rows(msg))
+            result = self.pipeline.process(blobs, tags, msg.stamp_s)
+            duty = self.demo.update_frame(result, msg.stamp_s, now)
+        except (ValueError, TypeError) as exc:
+            self.latch(f"bad frame: {exc}", msg.stamp_s, now, msg.header)
+            return
+        if self.demo.state == "FAULT":
+            self.latch("demo fault", msg.stamp_s, now, msg.header)
+            return
+        self.publish(duty.values(), self.demo.state, msg.stamp_s, now, msg.header)
+        # Frame lag is checked by the demo itself (now - stamp); the watchdog
+        # only looks for missing frames, counted from the end of processing.
+        self.last_rx = time.monotonic()
+
+    def check_age(self):
+        now = time.monotonic()
+        if self.last_rx is not None and now - self.last_rx > self.stale_s:
+            self.latch(self.fault or "stale", now, now)
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = DemoControl()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()
