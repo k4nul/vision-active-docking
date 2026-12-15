@@ -43,7 +43,8 @@ class Demo:
         if any(m.marker_id in self.valid_ids for m in result.markers):
             self.saw_marker = True
         if self.gate and (self.active or self.state == "READY"):
-            if not self.gate.observe(result, stamp):
+            if not self.gate.observe(result, stamp, allow_pause=(
+                    self.guide_since is None and not self.saw_marker)):
                 if self.gate.gap_at is not None:
                     self.window.append(False)
                     return self.update(obs, stamp, now, check_identity=True, collect=False)
@@ -172,7 +173,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
     previous = None
     last_print = 0.0
     last_guide = None
-    peak = 0
+    peak = max_hits = max_views = 0
+    released = False
     armed = False
     sensor = None
     print("빈 배경 학습 중 · READY 이후 물체를 하나씩 놓으세요 · Ctrl+C 종료", flush=True)
@@ -200,9 +202,18 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
                 raise RuntimeError("팬 출력 불일치 또는 watchdog 중단")
         label = "출력" if actuator else "예상 출력"
         if demo.state == "READY" and prior_state != "READY" and demo.number:
+            summary = ""
+            if release:
+                summary = (f" · 낙하 {'확인' if released else '미확정'}"
+                           f" · 최대 마커 {max_hits}장 · 최대 평가 {max_views}장")
             report(f"#{demo.number} 종료 · 마지막 유도 {last_guide or '없음 (판정 보류)'} "
-                   f"· 최대 {label} {peak}%", flush=True)
-            peak = 0
+                   f"· 최대 {label} {peak}%{summary}", flush=True)
+            peak = max_hits = max_views = 0
+            released = False
+        if release and demo.active:
+            released |= demo.gate.released_at is not None
+            max_hits = max(max_hits, sum(demo.window))
+            max_views = max(max_views, demo.control.engine.evaluable_count)
         last_guide = demo.last_guide
         peak = max(peak, *duty.values())
         obs = result.observation
@@ -216,6 +227,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
         if phase == "REMOVE" and demo.state == "REMOVE":
             detail = ("화면 덮임 · 물체를 치우고 READY를 기다리세요" if obs.frame_filling
                       else "추적 종료 · 시야를 비우세요")
+        if phase == "HOLD" and demo.gate.recovery_area is not None:
+            detail = "윤곽 면적 재확인 · 평가 제외"
         if phase == "WAIT" and not detail:
             detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
         key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)

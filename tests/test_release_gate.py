@@ -368,3 +368,50 @@ def test_tag_and_body_must_agree(case):
         d.feed(panel(w, w, side, dx))
         assert d.demo.gate.samples[-1][1].observation.marker_valid_now
     assert d.demo.gate.released_at is None
+
+
+def test_initial_bbox_reversal_retains_position_only():
+    d = Drop()
+    d.feed(scene(22, None, arm=True), 6)
+    for radius, start in [(22, 134), (23, 132), (24, 145), (26, 162)]:
+        assert d.feed(retreat(radius, start)) == "WAIT"
+        expected = {22: 0, 23: 0, 24: 1, 26: 2}[radius]
+        assert d.demo.control.engine.evaluable_count == expected
+    d.feed(retreat(27, 150))
+    assert d.demo.control.engine.evaluable_count == 0
+
+
+def deformed_frame(d, size, area, tag=False):
+    from dataclasses import replace
+    from core.vision import MarkerHit
+    d.t += .05
+    raw = d.pipeline.process(scene(size // 2, None), d.t)
+    # Model a concave canopy using a centered notch of the specified depth.
+    h = size // 2
+    depth = (size * size - area) // h
+    contour = np.int32([(0, 0), (size, 0), (size, size), (h, size),
+                        (h, size-depth), (0, size-depth)]) + 100 - h
+    blob = replace(raw.blobs[0], area=cv2.contourArea(contour), contour=contour)
+    markers = (MarkerHit(1, 100, 100),) if tag else ()
+    frame = replace(raw, blobs=(blob,), area=blob.area, markers=markers)
+    return d.demo.update_frame(frame, d.t, d.t + .015)
+
+
+@pytest.mark.parametrize("case", ["recover", "flat", "second_dip", "marker", "lost"])
+def test_deforming_body_pauses_without_credit(case):
+    d = Drop()
+    prepare_unmarked(d)
+    for size, area in [(62, 3200), (68, 3900), (74, 3700)]:
+        assert not any(deformed_frame(d, size, area).values())
+    assert d.demo.control.engine.evaluable_count == 7
+    assert not any(deformed_frame(d, 80, 3600).values())
+    assert d.demo.state == "HOLD" and d.demo.control.engine.evaluable_count == 7
+    if case == "lost":
+        d.feed(d.blank)
+        d.feed(scene(46, None))
+        assert d.demo.state == "REMOVE"
+        return
+    size, area = {"flat": (80, 4700), "second_dip": (86, 3750)}.get(case, (86, 5000))
+    duty = deformed_frame(d, size, area, case == "marker")
+    assert any(duty.values()) == (case == "recover")
+    assert d.demo.state == ("REJECT" if case == "recover" else "REMOVE")

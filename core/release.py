@@ -23,6 +23,8 @@ class ReleaseGate:
         self.samples.clear()
         self.edge_frames = 0
         self.edge_at = self.released_at = None
+        self.recovery_area = None
+        self.paused = False
         self.clean_since = None
         self.tag = None
         self.gap_at = None
@@ -71,7 +73,24 @@ class ReleaseGate:
                 and 1.04 * areas[1] <= areas[2] <= 2.25 * areas[1]
                 and areas[2] >= 1.25 * areas[0])
 
-    def observe(self, frame, stamp):
+    @staticmethod
+    def _expanding_outline(frames):
+        """Three consecutive single-body views expanding on both axes."""
+        import cv2
+        last = None
+        for f in frames:
+            if len(f.blobs) != 1 or f.markers or f.blobs[0].contour is None:
+                return False
+            hull = cv2.contourArea(cv2.convexHull(f.blobs[0].contour))
+            if hull <= 0 or f.area < .55 * hull:
+                return False
+            size = (*f.bbox[2:], hull)
+            if last and not all(1.04 * a <= b <= 1.4 * a for a, b in zip(last, size)):
+                return False
+            last = size
+        return True
+
+    def observe(self, frame, stamp, *, allow_pause=False):
         """Return whether evidence may be accumulated, never a fan command."""
         if self.phase == "REMOVE":
             return False
@@ -173,6 +192,20 @@ class ReleaseGate:
                           and (not split or area > previous_area))
             else:
                 moving = frame.area >= 1.06 * first.area
+            if self.recovery_area is not None:
+                # A paused view contributed no evidence. Require immediate
+                # recovery above the pre-dip peak, not just above the trough.
+                moving = (moving and not frame.markers and frame.area > self.recovery_area
+                          and self._expanding_outline(f for _, f in self.samples))
+                self.recovery_area = None
+            elif (not moving and allow_pause and not self.paused and self.tag is None
+                  and not frame.markers
+                  and stamp - self.released_at < .6 and .90 * first.area <= frame.area < first.area
+                  and self._expanding_outline(f for _, f in self.samples)):
+                self.paused = True
+                self.recovery_area = max(first.area, prev.area)
+                self.phase = "HOLD"
+                return False
             if frame.rim_tag or stamp - self.released_at >= .6 or not moving:
                 self.phase = "REMOVE"
                 return False

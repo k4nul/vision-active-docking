@@ -432,8 +432,9 @@ class VisionPipeline:
             return None, False
         depth = edge.bbox[2 + side % 2]
         gap = margins(target)[side] - depth
-        if gap < 0:
+        if gap < 0 and pair is None:
             return None, False
+        jitter = False
         if source is not None:
             last, parent = source
             start = t
@@ -441,15 +442,23 @@ class VisionPipeline:
                     or not .6 <= (edge.area + target.area) / parent.area <= 1.4):
                 return None, False
         else:
-            start, last, prev, _, prev_gap, prev_depth = pair
-            if (gap <= prev_gap
+            start, last, prev, _, prev_gap, prev_depth, pending = pair
+            # Before any evidence, keep localization through one small bbox
+            # reversal. Never credit that view or transfer a confirmed pair.
+            jitter = (pending and gap <= prev_gap and gap >= -self.cfg.marker_bbox_margin_px
+                      and prev_gap - gap <= self.cfg.marker_bbox_margin_px
+                      and abs(depth - prev_depth) <= self.cfg.marker_bbox_margin_px
+                      and self._near_track(prev, target))
+            if gap == prev_gap <= 0 and depth < prev_depth:
+                jitter = True  # Still blocked while the arm withdraws.
+            if ((gap <= prev_gap and not jitter)
                     or hypot(target.cx - prev.cx, target.cy - prev.cy) > .35 * min(prev.bbox[2:])
                     or not .65 <= target.area / prev.area <= 1.6):
                 return None, False
         if not 0 < t - last <= .075 or t - start > .35:
             return None, False
-        self._pair = (start, t, target, side, gap, depth)
-        if pair is None:
+        self._pair = (start, t, target, side, gap, depth, pair is None)
+        if pair is None or jitter or gap < 0:
             return target, False
         return target, depth < prev_depth and self._marker_gap(target, edge)
 
