@@ -44,7 +44,7 @@ class TestSyntheticLaunch(unittest.TestCase):
         self.node = rclpy.create_node("sim_test")
         self.addCleanup(self.node.destroy_node)
 
-    def wait_until(self, predicate, failure, timeout=12):
+    def wait_until(self, predicate, failure, timeout=40):
         deadline = monotonic() + timeout
         while not predicate() and monotonic() < deadline:
             rclpy.spin_once(self.node, timeout_sec=0.05)

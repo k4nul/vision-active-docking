@@ -39,6 +39,132 @@
       "at": "2026-12-15T11:59:47+09:00",
       "original_at": null,
       "body": "Pi에 podman 설치했어\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T12:00:44+09:00",
+      "original_at": null,
+      "body": "Pi 반영 시 \"DEMO-RUNNING\" 판정은 ssh 명령 줄 자체가 pgrep -f continuous_demo에 걸린 자기 일치로 확인됨(12:0x 확인 시 ps·pgrep 모두 실행 중 시연 없음). 오늘 Pi 반영 후 \"이전 시연이 아직 실행 중\"이라고 학생에게 안내한 판정은 이 오류였을 가능성이 높음.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:03:06+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:16:37+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:16:37+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:17:40+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:17:40+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:20:44+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:21:56+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:24:47+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:26:11+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:28:46+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:33:03+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:34:27+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:37:09+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:40:13+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:41:25+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T12:50:14+09:00",
+      "original_at": null,
+      "body": "Pi 컨테이너(cc0715f) 결과: 이미지 생성 완료(작업 1.58 GB, 기본 933 MB, 디스크 14 GB 사용). colcon build 2패키지 성공(4 min 33 s, 컨테이너 포함 12:27:28~12:36:08). launch 시험 11개 중 2 실패(EXIT 1): 기존 3팬 test_synthetic_launch.py::test_full_pipeline_moves_then_times_out \"never reported observation loss\" 및 그 exit code 검사. 로그상 synthetic_vision이 decision_control보다 약 11.7 s 늦게 카메라 설정을 로드(1797306038.8 → 050.5), 시험 대기 한도 12 s 안에 관측 소실 FAIL_SAFE까지 도달하지 못한 것으로 보임(원인 후보: Pi 3 노드 기동 지연, 제거 실험 미실시). 신규 4팬 시험(재생 동등성·잘못된 메시지 OFF)과 hardware IPC 시험은 Pi에서 통과. 컨테이너 기동마다 약 4분 소요(vfs 저장 방식 추정).\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:50:42+09:00",
+      "original_at": null,
+      "body": "대기 한도 40초로 늘려서 다시 확인해\n"
     }
   ]
 }
