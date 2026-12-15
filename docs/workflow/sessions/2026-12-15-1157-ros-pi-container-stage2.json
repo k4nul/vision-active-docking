@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-15-1157-ros-pi-container-stage2",
+  "started_at": "2026-12-15T11:57:00+09:00",
+  "base": "072abbce2e4f2c996818001bd2119fba6f6cd3d8",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T11:57:00+09:00",
+      "original_at": null,
+      "body": "# 계획: ROS 2 4팬 시연 경로 2단계 — Pi 3 Jazzy 컨테이너 구성과 재생 검증 (ros-pi-container-stage2)\n\n## 목표\n1단계(072abbc)에서 노트북 Jazzy로 검증한 4팬 ROS 경로를 Pi 3(Bookworm aarch64, RAM 905 MB, swap 512 MB, ROS·Podman 없음)에서 실행 가능하게 만들고, Pi에서 같은 재생 동등성과 처리 지연·메모리를 측정함. 학생 결정(채팅 \"ㅇㅇ 2단계 계획 작성해\"). 하드웨어(카메라·I2C·팬)는 쓰지 않음.\n\n## 단계\n1. (학생, sudo) `sudo apt install -y podman` (Bookworm 후보 4.3.1). 시스템 설정이므로 학생이 실행함. subuid(pi:100000:65536) 있음.\n2. 저장소 스크립트 `tools/ros_container.sh` 추가: rootless Podman으로 공식 이미지 `docker.io/library/ros:jazzy-ros-base`(arm64) 기반 작업 이미지 생성(python3-opencv·numpy·yaml·launch-testing 추가), 저장소를 읽기 전용, 빌드 폴더를 별도 볼륨으로 붙임, `--network none`, 장치 전달 없음. 하위 명령 build / test / replay <파일> / shell.\n3. 빌드: 메모리 부족 대비 `--executor sequential`, `MAKEFLAGS=-j1`. 실패 시 원인 보고 후 중단(swap 확대는 별도 결정).\n4. Pi 반영(git bundle) 후 이미지 생성·빌드·시험·재생은 장치 접근이 없으므로 에이전트가 SSH로 실행하고 출력 기록. 기존 Pi 시연(호스트 Python)은 변경하지 않음.\n5. 문서: docs/RPI_TESTING.md의 사라진 lab 절차를 새 스크립트 절차로 갱신.\n\n## 검증 방법\n- 컨테이너 안 colcon build 두 패키지 성공, launch 시험 11/11(노트북과 같은 수).\n- Pi 재생 동등성: 실물 기록 중 짧은 6파일(10:43·10:51·11:00·11:10·11:13·11:24)을 Pi 컨테이너에서 실시간 재생, 기존 Python Demo와 필드 단위 대조(대조 필드 수·불일치·누락·FAULT 수 보고, 목표 불일치·누락·FAULT 0). 노트북에서 1단계와 같은 양성 대조를 유지.\n- 측정(로그로 보고): 프레임별 전달·처리 지연(received_s − frame_s) 중앙값·최대, demo_control 최대 RSS, Pi 여유 메모리 최저값, 재생 중 CPU 사용률. 기준값은 정하지 않고 3단계 판단 근거로 보고함(n=1 탐색).\n- Pi 호스트 pytest(기존 시연 관련) 회귀 통과.\n\n## 범위 밖\n카메라·PCA9685 호스트 브리지, 실물 구동(3단계), Pi 시스템 설정 변경 중 podman 설치 외 항목(swap 등), 판정·팬 설정 변경.\n\n## 학생 실행 단계\napprove, `sudo apt install -y podman` 실행 후 결과 전달. 이 단계는 팬을 구동하지 않음.\n\n## 위험\nPi 3 메모리 부족으로 빌드·실행 실패 또는 swap으로 지연 증가. 이미지 다운로드·디스크 사용(약 1~2 GB, 여유 21 GB). 컨테이너 안 OpenCV 버전이 호스트(4.6)와 달라 합성 시험 결과가 다를 수 있음(시험으로 확인).\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T11:57:28+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T11:58:02+09:00",
+      "original_at": null,
+      "body": "승인했어 podman 설치했어\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T11:58:19+09:00",
+      "original_at": null,
+      "body": "11:57 podman 설치 명령이 노트북(apt history 2026-12-15 11:57:47 \"apt install -y podman\")에서 실행되어 Pi에는 미설치(dpkg에 podman 없음, Pi apt 최근 이력 12-12). 2단계 작업 미착수.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T11:59:47+09:00",
+      "original_at": null,
+      "body": "Pi에 podman 설치했어\n"
+    }
+  ]
+}
