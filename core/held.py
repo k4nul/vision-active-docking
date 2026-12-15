@@ -16,6 +16,8 @@ REJECT_SECONDS = 1.0
 HELD_OUTPUT_LIMIT_S = 5.0
 TIP_FRACTION = 0.30    # far part of the silhouette, away from the entry edge
 FRAGMENT_FRACTION = 0.25  # small detached piece of a held body, untagged run only
+SMOOTH_FRAMES = 4        # about 0.2 s of held guidance points averaged
+SMOOTH_RESET_S = 0.1     # a longer output gap restarts the average
 
 
 class HeldJudge:
@@ -44,6 +46,7 @@ class HeldJudge:
         self.point = None
         self.tag_point = None       # (t, x, y) of the last marker on the held body
         self.out = None             # (t, x, y) of the last guided point
+        self.recent = deque(maxlen=SMOOTH_FRAMES)  # (t, decision, x, y) before release
 
     def _inside(self, marker, bbox):
         x, y, w, h = bbox
@@ -168,6 +171,16 @@ class HeldJudge:
         """Remember where output was last applied, for continuity checks."""
         self.out = (stamp, *point)
 
+    def smooth(self, stamp, point):
+        """Average recent held guidance points so a swinging hand does not
+        swap fan levels frame by frame. Restarts after a gap or a new decision."""
+        if self.recent and (stamp - self.recent[-1][0] > SMOOTH_RESET_S + 1e-6
+                            or self.recent[-1][1] != self.decision):
+            self.recent.clear()
+        self.recent.append((stamp, self.decision, *point))
+        n = len(self.recent)
+        return (sum(r[2] for r in self.recent) / n, sum(r[3] for r in self.recent) / n)
+
     def follow(self, result, stamp):
         """Point for keeping a latched decision through a non-held view.
 
@@ -184,7 +197,16 @@ class HeldJudge:
         blobs = result.blobs
         rx, ry, rw, rh = self.roi
         point = None
-        if len(blobs) == 2:
+        body = self._fragment_view(result)
+        if body is not None:
+            # Held body with a small detached piece: guide from the body.
+            tags = [m for m in result.markers if self._inside(m, body.bbox)]
+            if (self.decision == "ACCEPT" and len(result.markers) == 1 and tags
+                    and tags[0].marker_id in self.valid_ids):
+                point = (tags[0].cx, tags[0].cy)
+            else:
+                point = self._tip(body)
+        elif len(blobs) == 2:
             sides = [edge_count(b.bbox, self.roi) for b in blobs]
             if sorted(sides) != [0, 1]:
                 return None

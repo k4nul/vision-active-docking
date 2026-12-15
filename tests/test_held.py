@@ -299,3 +299,49 @@ def test_fragment_views_add_no_accept_evidence():
     for _ in range(10):
         frames += run.feed(with_pieces(SMALL, tag=1)) + run.feed(held(tag=None))
     assert all(s != "ACCEPT" for s, _, _ in frames)
+
+
+def test_fragment_views_keep_held_output():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    frames = []
+    for _ in range(5):
+        frames += run.feed(with_pieces(SMALL, tag=1)) + run.feed(held())
+    assert all(on(frames))
+
+
+def test_large_or_far_piece_still_turns_off():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    assert not any(on(run.feed(with_pieces(LARGE, tag=1), 3)))
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    assert not any(on(run.feed(with_pieces(FAR, tag=1), 3)))
+
+
+def _steps(frames):
+    lit = [d.values() for _, _, d in frames if any(d.values())]
+    return max(sum(abs(a - b) for a, b in zip(u, v)) for u, v in zip(lit, lit[1:]))
+
+
+def test_swinging_hold_changes_duty_gradually():
+    from core import held as held_module
+    images = [held(x=x) for x in (80, 120) * 6]
+
+    def swing(smooth):
+        run = Run()
+        run.feed(held(x=80), 4)
+        if not smooth:
+            run.demo.held.smooth = lambda stamp, point: point
+        return _steps(run.feed(images[0]) + sum((run.feed(i) for i in images[1:]), []))
+    raw, averaged = swing(False), swing(True)
+    assert raw > 0 and averaged <= raw / 2, (raw, averaged)
+    assert held_module.SMOOTH_FRAMES == 4
+
+
+def test_average_restarts_after_output_gap():
+    run = Run()
+    run.feed(held(x=80), 8)
+    run.feed(three_regions(), 3)            # 0.15 s without output
+    run.feed(held(x=120), 1)
+    assert len(run.demo.held.recent) == 1

@@ -94,13 +94,16 @@ class Demo:
                 point = (result.markers[0].cx, result.markers[0].cy)
         if point is None:
             return duty
+        raw = point
+        if self.gate.released_at is None:
+            point = self.held.smooth(stamp, point)
         try:
             fans = compute_fans(*point, *self.control.targets[decision], self.control.control).fans
         except (ValueError, TypeError):
             return duty
         if self.held.output_since is None:
             self.held.output_since = stamp
-        self.held.guided(stamp, point)
+        self.held.guided(stamp, raw)
         self.held_on = True
         self.state = self.last_guide = decision
         return fans
