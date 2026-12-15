@@ -242,3 +242,87 @@ def test_cli_reports_original_failure_after_cleanup(monkeypatch, capsys):
     trace = capsys.readouterr().err
     assert "in failed_run" in trace and "continuous_demo.py" in trace
     assert "[Errno 5]" in trace and "RuntimeError: shutdown failed" in trace
+
+
+@pytest.mark.parametrize("delay", ["initial", "persistent", "vision", "geometry", "sensor"])
+def test_live_warmup_and_runtime_limits(monkeypatch, delay):
+    import numpy as np
+    from types import SimpleNamespace
+
+    cfg = app.hw_config.load(app.CONFIG)
+    assert cfg.camera.frame_stale_s == .2
+    blank = np.full((240, 320, 3), 90, np.uint8)
+    clock = SimpleNamespace(now=0., frames=0)
+    monkeypatch.setattr(app, "time", SimpleNamespace(monotonic=lambda: clock.now))
+    pipelines = []
+    events = []
+    messages = []
+    real_pipeline = app.VisionPipeline
+
+    def pipeline(*args, **kwargs):
+        vision = real_pipeline(*args, **kwargs)
+        warming = not pipelines
+        pipelines.append(vision)
+        process = vision.process
+
+        def timed(frame, stamp):
+            result = process(frame, stamp)
+            if result is not None:
+                if warming and (delay == "persistent" or (delay == "initial" and clock.frames == 2)):
+                    clock.now += .25
+                if not warming and delay == "vision":
+                    clock.now += .201
+            return result
+        return SimpleNamespace(process=timed)
+
+    monkeypatch.setattr(app, "VisionPipeline", pipeline)
+
+    class Source:
+        def read(self):
+            clock.frames += 1
+            if clock.frames > 80:
+                raise KeyboardInterrupt
+            clock.now += .05
+            sensor = int(clock.now * 1e9)
+            if delay == "sensor" and events:
+                sensor = 0
+            return blank, clock.now, {"sensor_ts_ns": sensor}
+
+    class Board:
+        def enable(self):
+            events.append(("enable", clock.frames))
+
+        def command(self, duty):
+            assert not any(duty.values())
+            events.append(("off", clock.frames))
+            return duty
+
+        def status(self):
+            return {"armed": True}
+
+    class Geometry:
+        def write(self, stamp, result):
+            if delay == "geometry":
+                clock.now += .201
+
+    with pytest.raises(KeyboardInterrupt if delay == "initial" else RuntimeError) as error:
+        app.run(cfg, Source(), Board(), lambda m, **kw: messages.append(m),
+                release=True, geometry=Geometry())
+    if delay == "persistent":
+        assert "영상 준비 시간 초과" in str(error.value)
+        assert len(pipelines) == 1 and not events
+        return
+    assert len(pipelines) == 2
+    if delay == "initial":
+        assert any("영상=250.0ms" in m for m in messages)
+        assert events[0] == ("off", 6 + cfg.vision.background_frames + 1)
+        enabled = [i for name, i in events if name == "enable"]
+        assert len(enabled) == 1 and enabled[0] > events[0][1]
+        assert any("#0 READY" in m for m in messages)
+    elif delay == "sensor":
+        assert "카메라 센서 시각 이상" in str(error.value)
+        assert [name for name, _ in events] == ["off"]
+    else:
+        stage = "영상" if delay == "vision" else "좌표"
+        assert f"{stage}=201.0ms" in str(error.value)
+        assert not events

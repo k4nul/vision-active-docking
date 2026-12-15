@@ -5,6 +5,7 @@ With --release, per-frame contour and marker geometry (no images) is written to
 """
 import argparse
 from contextlib import ExitStack
+from dataclasses import replace
 from datetime import datetime
 from collections import deque
 import fcntl
@@ -313,7 +314,52 @@ class GeometryLog:
         self.stream.flush()
 
 
+WARMUP_TIMEOUT_S = 5.0
+WARMUP_GOOD_FRAMES = 3
+
+
+def _timing(start, stamp, processed, now, previous):
+    gap = "-" if previous is None else f"{(stamp - previous)*1000:.1f}"
+    return (f"수신={(stamp-start)*1000:.1f}ms 영상={(processed-stamp)*1000:.1f}ms "
+            f"좌표={(now-processed)*1000:.1f}ms 경과={(now-stamp)*1000:.1f}ms "
+            f"프레임간격(ms)={gap}")
+
+
+def _warmup(cfg, source, release, report):
+    # Discard all warmup state, including the temporary one-frame background.
+    report("영상 처리 준비 중 · 팬 OFF · 시야를 비워 두세요", flush=True)
+    deadline = time.monotonic() + WARMUP_TIMEOUT_S
+    pipeline = VisionPipeline(replace(cfg.vision, background_frames=1),
+                              demo_association=True, release_association=release)
+    limit = cfg.camera.frame_stale_s
+    previous = sensor = None
+    good = 0
+    while True:
+        start = time.monotonic()
+        frame, stamp, meta = source.read()
+        result = pipeline.process(frame, stamp)
+        now = time.monotonic()
+        current = meta.get("sensor_ts_ns")
+        timing = _timing(start, stamp, now, now, previous)
+        sensor_ok = (current is None or sensor is None or 0 < current - sensor <= limit * 1e9)
+        if now >= deadline:
+            raise RuntimeError(f"영상 준비 시간 초과 · 팬 OFF · {timing} 센서정상={sensor_ok}")
+        if (result is not None and previous is not None and 0 < stamp - previous <= limit
+                and 0 <= now - stamp <= limit and sensor_ok):
+            good += 1
+        else:
+            good = 0
+            if result is not None:
+                report(f"영상 준비 대기 · {timing} 센서정상={sensor_ok}", flush=True)
+        if good >= WARMUP_GOOD_FRAMES:
+            report(f"영상 준비 완료 · 연속 {good}프레임 · {timing}", flush=True)
+            return
+        previous, sensor = stamp, current
+
+
 def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None):
+    if actuator is not None:
+        _warmup(cfg, source, release, report)
     pipeline = VisionPipeline(cfg.vision, demo_association=True, release_association=release)
     demo = Demo(cfg, release=release)
     previous = None
@@ -325,22 +371,28 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
     sensor = None
     print("빈 배경 학습 중 · READY 이후 물체를 하나씩 놓으세요 · Ctrl+C 종료", flush=True)
     while True:
+        start = time.monotonic()
         frame, stamp, meta = source.read()
         result = pipeline.process(frame, stamp)
         if result is None:
             continue
+        processed = time.monotonic()
         if geometry is not None:
             geometry.write(stamp, result)
         now = time.monotonic()
         current = meta.get("sensor_ts_ns")
         if current is not None and sensor is not None:
             if not 0 < current - sensor <= cfg.camera.frame_stale_s * 1e9:
-                raise RuntimeError("카메라 센서 시각 이상")
+                raise RuntimeError(f"카메라 센서 시각 이상 · 간격={(current-sensor)/1e6:.1f}ms · "
+                                   + _timing(start, stamp, processed, now, demo.previous))
         sensor = current
+        previous_stamp = demo.previous
         prior_state = demo.state
         duty = demo.update_frame(result, stamp, now)
         if demo.state == "FAULT":
-            raise RuntimeError("프레임 지연 또는 제어 오류")
+            timing = _timing(start, stamp, processed, now, previous_stamp)
+            reason = demo.reason or "프레임 시각 이상"
+            raise RuntimeError(f"프레임 지연 또는 제어 오류 · {reason} · {timing}")
         if actuator:
             if not armed and demo.state == "READY":
                 actuator.enable()
