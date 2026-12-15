@@ -1,0 +1,147 @@
+"""Camera-free end-to-end release tests, with actual foreground and tag detection."""
+import cv2
+import numpy as np
+import pytest
+
+from core.camera import SyntheticSource
+from tools import continuous_demo as app
+
+
+def scene(radius=25, tag=1, x=100, arm=False):
+    image = SyntheticSource(empty_frames=0, marker_id=tag, radius=radius,
+                            start=(x, 100), velocity=(0, 0)).read()[0]
+    if arm:
+        cv2.rectangle(image, (x+radius-3, 91), (319, 109), (235,)*3, -1)
+    return image
+
+
+class Drop:
+    def __init__(self):
+        cfg = app.hw_config.load(app.CONFIG)
+        self.pipeline = app.VisionPipeline(cfg.vision, demo_association=True)
+        self.demo = app.Demo(cfg, release=True)
+        self.blank = np.full((240, 320, 3), 90, np.uint8)
+        self.t = 0.
+        self.feed(self.blank, 32)
+        assert self.demo.state == "READY"
+
+    def feed(self, image, count=1, off=True):
+        for _ in range(count):
+            self.t += .05
+            r = self.pipeline.process(image, self.t)
+            if r is None:
+                continue
+            duty = self.demo.update_frame(r, self.t, self.t + .015)
+            if off:
+                assert not any(duty.values()), (self.demo.state, self.t)
+            else:
+                assert any(duty.values())
+        return self.demo.state
+
+
+def test_continuous_release_and_loss():
+    d = Drop()
+    assert d.feed(scene(arm=True), 14) == "WAIT"
+    assert d.feed(scene(), 5) == "WAIT"
+    assert d.demo.guide_since is None
+    d.feed(scene(27))
+    assert d.feed(scene(30), off=False) == "ACCEPT"
+    assert d.demo.gate.phase == "RELEASE"
+    d.feed(scene(33), off=False)
+    assert d.demo.gate.phase == "TRACK"
+    d.feed(d.blank)
+    assert d.feed(scene(37)) == "REMOVE"
+    assert d.feed(d.blank, 15) == "READY"
+    d.feed(scene(tag=None, arm=True), 6)
+    for radius in (22, 22, 22, 23, 25, 27, 29, 31):
+        d.feed(scene(radius, None))
+    assert d.demo.control.engine.evaluable_count < 8 or d.demo.state == "VERIFY"
+    assert d.feed(scene(34, None), off=False) == "REJECT"
+
+
+@pytest.mark.parametrize("case", ["static", "translate", "merged", "no_entry", "occlude",
+                                  "changed_tag", "jump", "lost_marker", "fault", "stopped"])
+def test_false_release_and_interruptions(case):
+    d = Drop()
+    if case != "no_entry":
+        d.feed(scene(arm=True), 6)
+    if case == "merged":
+        for radius in range(23, 47, 2):
+            d.feed(scene(radius, arm=True))
+    elif case in ("static", "translate", "no_entry"):
+        for i in range(16):
+            d.feed(scene(23+i if case == "no_entry" else 25,
+                         x=100+3*i if case == "translate" else 100))
+    elif case == "lost_marker":
+        for radius in range(22, 48, 2):
+            d.feed(scene(radius, None))
+        assert d.demo.saw_marker
+    else:
+        d.feed(scene(23), 4)
+        d.feed(scene(26))
+        d.feed(scene(30), off=False)
+        if case == "fault":
+            d.t += .25
+            assert d.feed(scene(34)) == "FAULT"
+            assert d.feed(d.blank, 20) == "FAULT"
+            return
+        if case == "stopped":
+            d.feed(scene(30), off=False)
+        image = {"occlude": scene(34, arm=True), "changed_tag": scene(34, 2),
+                 "jump": scene(34, x=210), "stopped": scene(30)}[case]
+        assert d.feed(image) == "REMOVE"
+        d.feed(scene(38), 4)
+
+
+def test_negative_evidence_does_not_survive_overlap():
+    d = Drop()
+    d.feed(scene(tag=None, arm=True), 6)
+    d.feed(scene(tag=None), 7)
+    assert d.demo.control.engine.evaluable_count > 0
+    d.feed(scene(tag=None, arm=True), 3)
+    assert d.demo.control.engine.evaluable_count == 0
+    for radius in (22, 25, 29, 32):
+        d.feed(scene(radius, None))
+    assert d.demo.gate.phase == "TRACK"
+
+
+def test_release_preview_status_and_no_actuator(monkeypatch, capsys, tmp_path):
+    blank = np.full((240, 320, 3), 90, np.uint8)
+    frames = iter([blank]*34 + [scene(arm=True)]*10 + [scene(22)]*4 +
+                  [scene(25), scene(29), scene(32)] + [blank]*15)
+
+    class Source:
+        t = 0.
+        closed = False
+
+        def read(self):
+            self.t += .05
+            return next(frames), self.t, {}
+
+        def close(self):
+            self.closed = True
+
+    source = Source()
+    monkeypatch.setattr(app, "time", type("Clock", (), {"monotonic": lambda: source.t + .01}))
+    monkeypatch.setattr(app, "ROOT", tmp_path)
+    monkeypatch.setattr(app, "open_source", lambda *a, **kw: source)
+    monkeypatch.setattr(app, "raise_on_sigterm", lambda: None)
+    monkeypatch.setattr(app, "build_actuator", lambda *a: pytest.fail("preview used hardware"))
+    with pytest.raises(StopIteration):
+        app.main(["--release"])
+    assert source.closed
+    out = capsys.readouterr().out
+    assert "[WAIT] #1 WAIT" in out
+    assert "[RELEASE] #1 ACCEPT" in out
+    assert "[TRACK] #1 ACCEPT" in out
+    assert "#1 READY" in out
+
+
+def test_reject_stays_blocked_after_brief_pre_release_tag():
+    d = Drop()
+    d.feed(scene(arm=True), 4)
+    d.feed(scene(22), 2)
+    for radius in range(22, 48, 2):
+        d.feed(scene(radius, None))
+    assert d.demo.saw_marker and d.demo.gate.released_at is not None
+    assert d.demo.last_guide is None

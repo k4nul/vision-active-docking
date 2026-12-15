@@ -13,6 +13,7 @@ from core import hw_config
 from core.camera import open_source
 from core.decision import Mode
 from core.vision import VisionPipeline
+from core.release import ReleaseGate
 from tools._hw import ROOT, build_actuator, confirm_live, raise_on_sigterm
 from tools.live_dock import make_controller
 
@@ -21,7 +22,8 @@ GUIDE_WINDOW = 2.0  # seconds from first guide decision, never extended by a tra
 
 
 class Demo:
-    def __init__(self, cfg):
+    def __init__(self, cfg, release=False):
+        self.gate = ReleaseGate(cfg) if release else None
         self.control = make_controller(cfg)
         self.off = self.control.off
         self.state = "CLEAR"
@@ -40,6 +42,15 @@ class Demo:
         obs = result.observation
         if any(m.marker_id in self.valid_ids for m in result.markers):
             self.saw_marker = True
+        if self.gate and (self.active or self.state == "READY"):
+            if not self.gate.observe(result, stamp):
+                # Never transfer pre-separation negative evidence across a merge.
+                # saw_marker remains sticky until a confirmed empty scene.
+                if self.gate.phase == "WAIT" and not self.control.engine.fault:
+                    self.control.engine.reset()
+                self.window.clear()
+                self.identity = None
+                return self.update(obs, stamp, now, check_identity=True, collect=False)
         hit = (obs.marker_valid_now and not obs.association_ambiguous
                and not obs.frame_filling and obs.object_count == 1)
         if hit:
@@ -50,7 +61,7 @@ class Demo:
         self.window.append(hit)
         return self.update(obs, stamp, now, check_identity=True)
 
-    def update(self, obs, stamp, now, check_identity=False):
+    def update(self, obs, stamp, now, check_identity=False, collect=True):
         self.reason = ""
         if (not math.isfinite(now) or not math.isfinite(stamp)
                 or not -0.05 <= now - stamp <= self.control.frame_stale_s
@@ -65,6 +76,8 @@ class Demo:
                 self.empty_since = stamp
             if stamp - self.empty_since > self.control.engine.missing_grace_seconds:
                 if self.state != "READY":
+                    if self.gate:
+                        self.gate.reset()
                     self.control.reset()
                     self.control.engine.update(obs, now)  # First observation is confirmed empty.
                     self.window.clear()
@@ -82,11 +95,16 @@ class Demo:
                 return self.off
             self.active = True
             self.number += 1
+        if self.gate and (not collect or not check_identity):
+            self.state = self.gate.phase
+            return self.off
         step = self.control.step(obs, stamp, now)
         mode = step.decision.mode
         self.reason = step.decision.reason
         if mode == Mode.FAIL_SAFE:
             self.state = "FAULT"
+        elif self.gate and self.gate.phase == "WAIT":
+            self.state = "WAIT"
         elif self.guide_since is not None and now - self.guide_since >= GUIDE_WINDOW:
             self.state = "REMOVE"
         elif obs.frame_filling or obs.association_ambiguous or obs.object_count != 1:
@@ -109,6 +127,7 @@ class Demo:
 
 
 MESSAGES = {
+    "WAIT": "낙하 대기 · 팬 OFF",
     "CLEAR": "시야를 비우세요", "READY": "다음 물체를 놓으세요",
     "VERIFY": "마커 확인 중", "HOLD": "판정 보류 · 팬 OFF",
     "ACCEPT": "중앙 유도", "REJECT": "외곽 유도",
@@ -132,9 +151,9 @@ REASONS = {
 }
 
 
-def run(cfg, source, actuator=None, report=print):
+def run(cfg, source, actuator=None, report=print, *, release=False):
     pipeline = VisionPipeline(cfg.vision, demo_association=True)
-    demo = Demo(cfg)
+    demo = Demo(cfg, release=release)
     previous = None
     last_print = 0.0
     last_guide = None
@@ -177,10 +196,17 @@ def run(cfg, source, actuator=None, report=print):
         if demo.last_guide == demo.state and not any(duty.values()):
             detail = "목표 근처 또는 출력 제한"
         ids = tuple(m.marker_id for m in result.markers)
-        key = (demo.state, demo.number, any(duty.values()), detail, ids, peak)
+        phase = demo.gate.phase if release and demo.active else ""
+        if phase == "REMOVE" and demo.state == "REMOVE":
+            detail = "추적 종료 · 시야를 비우세요"
+        if phase == "WAIT" and not detail:
+            detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
+        key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)
         if previous != key or (demo.active and now - last_print >= 1):
             engine = demo.control.engine
-            report(f"#{demo.number} {demo.state:<7} {MESSAGES[demo.state]} {detail} | "
+            prefix = f"[{phase}] " if phase else ""
+            message = "팬 OFF" if release and demo.state == "REMOVE" else MESSAGES[demo.state]
+            report(f"{prefix}#{demo.number} {demo.state:<7} {message} {detail} | "
                    f"영역={len(result.blobs)} 가장자리 제외={result.edge_ignored} 추적={obs.track_id} ID={ids or '-'} "
                    f"허용={sum(demo.window)}/{engine.hits_required} 평가={engine.evaluable_count}/{engine.negative_frames} "
                    f"{label} N/S/E/W={duty.values()} 최대={peak}%", flush=True)
@@ -198,6 +224,7 @@ def shutdown(actuator):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", action="store_true", help="낙하 감지 후에만 유도")
     parser.add_argument("--enable-output", action="store_true")
     args = parser.parse_args(argv)
     args.fake = False
@@ -238,7 +265,9 @@ def main(argv=None):
             actuator.open()
             actuator.start_watchdog_thread()
         report("START " + ("LIVE" if actuator else "PREVIEW"))
-        run(cfg, source, actuator, report)
+        if args.release:
+            report("낙하 모드 · READY 후 손을 화면 가장자리에서 넣고 물체를 놓은 뒤 손을 빼세요")
+        run(cfg, source, actuator, report, release=args.release)
 
 
 if __name__ == "__main__":
