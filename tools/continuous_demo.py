@@ -222,6 +222,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
         if previous != key or (demo.active and now - last_print >= 1):
             engine = demo.control.engine
             prefix = f"[{phase}] " if phase else ""
+            if release and result.tag_path_length:
+                detail += f" · 마커 이력 {result.tag_path_length}장"
             message = "팬 OFF" if release and demo.state == "REMOVE" else MESSAGES[demo.state]
             report(f"{prefix}#{demo.number} {demo.state:<7} {message} {detail} | "
                    f"영역={len(result.blobs)} 가장자리 제외={result.edge_ignored} 추적={obs.track_id} ID={ids or '-'} "

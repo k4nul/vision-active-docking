@@ -11,6 +11,7 @@ from typing import Optional
 
 from core.decision import Observation
 from core.hw_config import VisionConfig
+from core.tag_path import TagPath
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class FrameResult:
     split_tag_area: float | None = None
     tag_gap: bool = False
     rim_tag: bool = False
+    tag_path_length: int = 0
 
 
 def _gray(frame):
@@ -200,6 +202,7 @@ class VisionPipeline:
     use_markers: bool = True
     demo_association: bool = False
     release_association: bool = False
+    _tag_path: TagPath = field(default_factory=TagPath, init=False)
     _attached: tuple | None = field(default=None, init=False)
     _edge_source: tuple | None = field(default=None, init=False)
     _pair: tuple | None = field(default=None, init=False)
@@ -345,7 +348,7 @@ class VisionPipeline:
             return None
         return candidate
 
-    def _follow_tag(self, blobs, markers, t):
+    def _follow_tag(self, blobs, markers, t, relink=False):
         """Reconfirm both the tag and its enclosing contour after separation."""
         prior, self._last_split = self._last_split, None
         gap, self._gap_view = self._gap_view, None
@@ -360,6 +363,8 @@ class VisionPipeline:
         sides = edge_count(candidate.bbox, self.cfg.roi)
         if sides:
             self._attached = (t, marker, candidate.bbox) if sides <= 2 else None
+            if self._attached and len(blobs) == 1:
+                self._tag_path.attach(candidate.bbox)
             return None, None
         if gap and (not 0 < t - gap[0] <= .075 or not self._near_track(gap[1], candidate)):
             return None, None
@@ -371,10 +376,20 @@ class VisionPipeline:
                     or hypot(marker.cx - tag.cx, marker.cy - tag.cy)
                     > .25 * min(candidate.bbox[2:])):
                 return None, None
-        if len(blobs) == 1 and prior:
+        # Recovery never supplies a hit by itself: the current tag footprint,
+        # silhouette and clearance must pass the ordinary detached checks.
+        if relink and prior is None:
+            _, origin, _ = self._tag_path.anchor
+            relink = (candidate is self._tag_path.body and
+                      hypot(marker.cx - origin.cx, marker.cy - origin.cy)
+                      <= self.cfg.max_track_jump_px)
+            if relink:
+                self._attached = self._tag_path.anchor
+        linked = prior is not None or relink
+        if len(blobs) == 1 and linked:
             area = self._canopy_tag_area(candidate, marker, limit=.45)
         else:
-            area = self._split_target(blobs, marker, candidate, t, linked=prior is not None)
+            area = self._split_target(blobs, marker, candidate, t, linked=linked)
         if area is not None:
             self._last_split = (t, marker, candidate)
         return candidate, area
@@ -506,13 +521,16 @@ class VisionPipeline:
         continuing = rim = False
         bridge = None
         if self.release_association and self.demo_association:
+            self._tag_path.observe(markers, self.markers.valid_ids if self.markers else (), t)
+            interior = [b for b in blobs if not self._touches_edge(b)]
+            relink = self._tag_path.support(interior, len(blobs) - len(interior), self.cfg.roi)
             bridge = self._bridge(blobs, markers, t, self._last_split)
             provisional, separated = self._separating_pair(
                 [] if markers or bridge is not None else blobs, t)
             if bridge is not None:
                 self._gap_view = (t, bridge)
             else:
-                candidate, split_area = self._follow_tag(blobs, markers, t)
+                candidate, split_area = self._follow_tag(blobs, markers, t, relink)
                 if split_area is not None:
                     continuing = len(blobs) == 1
                     rim = self._canopy_tag_area(candidate, markers[0]) is None
@@ -571,7 +589,8 @@ class VisionPipeline:
                            bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
                            fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable),
                            edges_touched=edges_touched, split_tag_area=split_area,
-                           tag_gap=bridge is not None, rim_tag=rim)
+                           tag_gap=bridge is not None, rim_tag=rim,
+                           tag_path_length=len(self._tag_path.samples))
 
     def _touches_edge(self, blob):
         rx, ry, rw, rh = self.cfg.roi
