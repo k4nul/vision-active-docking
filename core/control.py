@@ -45,6 +45,28 @@ class ControlResult:
     note: str = ""
 
 
+def reject_away_target(px, py, accept, cfg):
+    """Frame border point on the ray from the ACCEPT target through the object.
+
+    Pushes a rejected object away from the ACCEPT landing point whichever side
+    it is on. Returns None inside the dead zone around the ACCEPT target, where
+    the direction is undefined.
+    """
+    ax, ay = accept
+    dx, dy = px - ax, py - ay
+    if abs(dx) <= cfg.dead_x and abs(dy) <= cfg.dead_y:
+        return None
+    limits = []
+    if dx:
+        limits.append(((cfg.width - 1 if dx > 0 else 0) - ax) / dx)
+    if dy:
+        limits.append(((cfg.height - 1 if dy > 0 else 0) - ay) / dy)
+    t = min(limits)
+    x = min(max(ax + t * dx, 0.0), cfg.width - 1.0)
+    y = min(max(ay + t * dy, 0.0), cfg.height - 1.0)
+    return x, y
+
+
 def compute_fans(px, py, tx, ty, cfg=None, fine=False):
     cfg = cfg or ControlConfig()
     if isinstance(cfg, VectorControlConfig):

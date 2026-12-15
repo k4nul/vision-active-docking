@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-15-1302-reject-away-from-accept",
+  "started_at": "2026-12-15T13:02:59+09:00",
+  "base": "2e28dd85c17f36c8875044fe404b52f940c69345",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T13:02:59+09:00",
+      "original_at": null,
+      "body": "# 계획: REJECT 유도 방향을 허용 목표에서 멀어지는 쪽으로 변경 (reject-away-from-accept)\n\n## 목표\n11:00·11:24 실물에서 마커 없는 물체가 REJECT 판정·출력(E 약 92~96%)에도 안쪽에 착지함. 학생 지시(채팅 \"마커 없는 물체 외곽 유도 실패 고쳐\"). 진단(좌표 재생, 실물 8파일 REJECT 낙하 8건): 손에 든 위치가 모두 화면 왼쪽 아래(x 77~124, y 168~202)이고 REJECT 목표는 고정 [290, 120](오른쪽 위)이라, 명령 방향이 허용 목표 [189, 91] 옆 52~69 px를 지나가는 쪽(안쪽으로 미는 쪽)이었음. 허용 목표는 12-14 기울기 보정으로 [160,120]→[189,91]로 옮겼으나 REJECT 목표는 초기값 그대로임. 이 진단은 명령 방향 계산이며 착지와의 인과는 실물로 확인 필요.\n\n## 단계\n1. core/control.py에 reject_away_target(px, py, accept, width, height) 추가: 허용 목표에서 물체 위치로 향하는 방향의 화면 경계점(프레임 안으로 제한)을 반환. 물체가 허용 목표 데드존(dead_x·dead_y) 안이면 None(기존 고정 목표 사용).\n2. 설정 control.reject_policy 추가(기본 \"fixed\" = 기존 동작). config/hardware-rpi-pca9685-4fan.yaml만 \"away_from_accept\"로 설정. 다른 설정 파일 동작 불변.\n3. 적용 위치: tools/continuous_demo.py의 손에 든 상태·낙하 직후 REJECT 출력, core/runtime.py DockingController의 REJECT 목표. ROS 판정 노드는 같은 코드를 쓰므로 자동 반영.\n4. 유지: ACCEPT 목표·판정 규칙·듀티 한계·보호 규칙·팬 설정.\n\n## 검증 방법\n- 같은 입력 재생(실물 8·미리보기 7파일) 수정 전·후: 판정 변화 0, ACCEPT 프레임 팬 명령 필드 단위 동일(대조 필드 수 보고), REJECT 출력 프레임 중 명령 방향이 '허용 목표→물체' 방향과 같은 쪽(내적>0)인 비율 전·후 비교, 명령 방향의 허용 목표 최근접 거리 전·후.\n- 단위 시험: 네 사분면 위치에서 경계점이 허용 목표 반대쪽·프레임 안, 데드존 안 고정 목표 사용, \"fixed\" 설정 동작 불변. 음성 대조로 방향 부호를 뒤집으면 시험 실패 확인.\n- 노트북 pytest·ROS launch 시험(1단계 동등성 유지), Pi pytest 후 Pi 반영.\n- 실물: 학생이 마커·무마커 1회씩 탐색 낙하, 착지 관찰(n=1, 결론 아님).\n\n## 범위 밖\n듀티·데드존·허용 목표 변경, 화면→실제 좌표 보정, 기구 변경.\n\n## 학생 실행 단계\napprove. Pi에서 ROS 재생 측정이 끝난 뒤 실물 낙하 실행·착지 관찰 전달.\n\n## 위험\n화면 좌표와 실제 착지면이 다름(카메라 기울기). 경계 쪽으로 밀어도 기류 부족이면 착지 개선이 없을 수 있음. 물체가 허용 목표 근처에서 들리면 고정 목표 사용.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T13:03:33+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:03:46+09:00",
+      "original_at": null,
+      "body": "승인했어 진행해\n"
+    }
+  ]
+}

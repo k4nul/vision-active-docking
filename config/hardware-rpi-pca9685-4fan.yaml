@@ -62,7 +62,8 @@ vision:
   reject_block_frame_filling: true # no REJECT while the blob touches >=3 sides or covers >=50% of the frame
 control:
   accept_target: [189, 91] # perceived point above the tilted camera, 1 m hold n=3 mean (session 2026-12-14-1838); was [160, 120]
-  reject_target: [290, 120]
+  reject_target: [290, 120] # used only near accept_target when reject_policy is away_from_accept
+  reject_policy: away_from_accept # REJECT pushes away from accept_target; fixed target crossed the centre (session 2026-12-15-1302)
   deadzone_xy: [15, 15]
   thresholds_normalized: [0.12, 0.25]
   candidate_duty: [50, 85, 100] # was [50, 65, 85]; 85% gave no airflow at the drop point (session 2026-12-14-1947)

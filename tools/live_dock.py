@@ -45,7 +45,8 @@ def make_controller(cfg, force_target=None):
                             keep_negative_evidence=v.keep_negative_evidence,
                             reject_block_frame_filling=v.reject_block_frame_filling)
     return DockingController(cfg.control, cfg.accept_target, cfg.reject_target,
-                             cfg.camera.frame_stale_s, engine, force_target)
+                             cfg.camera.frame_stale_s, engine, force_target,
+                             reject_policy=cfg.reject_policy)
 
 
 def main(argv=None):

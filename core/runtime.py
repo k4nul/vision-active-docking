@@ -8,7 +8,7 @@ from typing import Optional
 from math import isfinite
 from core.three_fan import VectorControlConfig
 
-from core.control import ControlConfig, compute_fans
+from core.control import ControlConfig, compute_fans, reject_away_target
 from core.decision import Decision, DecisionEngine, Mode, Observation
 from core.protocol import FanDuty, OFF, ThreeFanDuty
 
@@ -25,15 +25,27 @@ class StepResult:
 
 class DockingController:
     def __init__(self, control: ControlConfig | VectorControlConfig, accept_target, reject_target,
-                 frame_stale_s=0.2, engine: DecisionEngine = None, force_target=None):
+                 frame_stale_s=0.2, engine: DecisionEngine = None, force_target=None,
+                 reject_policy="fixed"):
         if force_target not in (None, "ACCEPT"):
             raise ValueError("force_target may only be ACCEPT (supervised P7 baseline)")
         self.control = control
         self.off = control.off if isinstance(control, VectorControlConfig) else OFF
         self.targets = {"ACCEPT": tuple(accept_target), "REJECT": tuple(reject_target)}
+        if reject_policy not in ("fixed", "away_from_accept"):
+            raise ValueError("reject_policy must be fixed or away_from_accept")
+        self.reject_policy = reject_policy
         self.frame_stale_s = frame_stale_s
         self.engine = engine or DecisionEngine()
         self.force_target = force_target
+
+    def target(self, name, x, y):
+        """Target point for a guidance mode at object position (x, y)."""
+        if name == "REJECT" and self.reject_policy == "away_from_accept":
+            away = reject_away_target(x, y, self.targets["ACCEPT"], self.control)
+            if away is not None:
+                return away
+        return self.targets[name]
 
     def reset(self):
         """Explicit operator reset (clears a latched FAIL_SAFE)."""
@@ -58,7 +70,7 @@ class DockingController:
             note = note or "supervised ACCEPT bypass"
         if target_name not in self.targets or obs.x is None or obs.y is None:
             return StepResult(decision, self.off, "OFF", None, age, note)
-        tx, ty = self.targets[target_name]
+        tx, ty = self.target(target_name, obs.x, obs.y)
         try:
             result = compute_fans(obs.x, obs.y, tx, ty, self.control)
         except (ValueError, TypeError) as exc:

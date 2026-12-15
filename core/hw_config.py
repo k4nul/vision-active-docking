@@ -57,6 +57,9 @@ class TargetConfig:
     control: ThreeFanControlConfig | FourFanControlConfig | None = field(default_factory=ThreeFanControlConfig)
     accept_target: tuple = (160, 120)
     reject_target: tuple = (290, 120)
+    # "fixed": push toward reject_target; "away_from_accept": push toward the
+    # frame border on the ray from accept_target through the object.
+    reject_policy: str = "fixed"
     source: str = "built-in defaults"
     bench_only: bool = False  # four-fan bench config: HW tools only, no closed loop
 
@@ -145,8 +148,11 @@ def from_dict(data: dict, source="dict") -> TargetConfig:
     for target in (accept,reject):
         if len(target)!=2 or not all(isfinite(v) for v in target) or not (0<=target[0]<camera.width and 0<=target[1]<camera.height):
             raise ValueError("Invalid target coordinates")
+    policy=str(ctl.get("reject_policy","fixed"))
+    if policy not in ("fixed","away_from_accept"):
+        raise ValueError("reject_policy must be fixed or away_from_accept")
     return TargetConfig(camera=camera,actuator=actuator,vision=vision,control=control,
-                        accept_target=accept,reject_target=reject,source=source,
+                        accept_target=accept,reject_target=reject,reject_policy=policy,source=source,
                         bench_only=bench_only)
 
 
