@@ -68,3 +68,44 @@ def test_invalid_channel_or_duty_rejected(channel, duty):
     _, pca = make()
     with pytest.raises(ValueError):
         pca.set_duty(channel, duty)
+
+
+@pytest.mark.parametrize("operation", ["select", "write", "read-pointer write", "read"])
+def test_linux_transfer_error_context(monkeypatch, operation):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from core import pca9685
+
+    failure = OSError(5, "Input/output error")
+    io = SimpleNamespace(open=Mock(return_value=99), O_RDWR=2,
+                         write=Mock(return_value=1), read=Mock())
+    monkeypatch.setattr(pca9685, "os", io)
+    bus = pca9685.LinuxI2CBus()
+    select = Mock()
+    monkeypatch.setattr(bus, "_select", select)
+    target = {"select": select, "write": io.write, "read-pointer write": io.write,
+              "read": io.read}[operation]
+    target.side_effect = failure
+    with pytest.raises(OSError) as caught:
+        if operation == "write":
+            bus.write(0x40, bytes([0xfc, 0]))
+        else:
+            bus.read_reg(0x40, 0xfc, 1)
+    assert caught.value.errno == 5
+    assert caught.value.__cause__ is failure
+    assert f"I2C {operation} /dev/i2c-1 address=0x40 register=0xfc" in str(caught.value)
+    target.assert_called_once()
+
+
+def test_short_pointer_write_stops_before_read(monkeypatch):
+    from unittest.mock import Mock
+    from core import pca9685
+
+    io = Mock()
+    io.write.return_value = 0
+    monkeypatch.setattr(pca9685, "os", io)
+    bus = pca9685.LinuxI2CBus()
+    monkeypatch.setattr(bus, "_select", Mock())
+    with pytest.raises(OSError, match="I2C read-pointer write .*register=0x06"):
+        bus.read_reg(0x40, 6, 4)
+    io.read.assert_not_called()

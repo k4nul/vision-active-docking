@@ -227,3 +227,18 @@ def test_release_main_writes_geometry_file(tmp_path, monkeypatch):
     [path] = (tmp_path / ".workflow-local").glob("live-geometry-*.jsonl")
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(rows) == 25 - 15  # background learning frames are not results
+
+
+def test_cli_reports_original_failure_after_cleanup(monkeypatch, capsys):
+    def failed_run():
+        try:
+            raise OSError(5, "Input/output error")
+        finally:
+            raise RuntimeError("shutdown failed")
+
+    monkeypatch.setattr(app, "main", failed_run)
+    with pytest.raises(SystemExit, match="시연 중단 · shutdown failed"):
+        app.cli()
+    trace = capsys.readouterr().err
+    assert "in failed_run" in trace and "continuous_demo.py" in trace
+    assert "[Errno 5]" in trace and "RuntimeError: shutdown failed" in trace

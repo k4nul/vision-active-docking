@@ -14,6 +14,7 @@ from logging.handlers import RotatingFileHandler
 import math
 import sys
 import time
+import traceback
 
 from core import hw_config
 from core.camera import open_source
@@ -462,10 +463,15 @@ def main(argv=None):
         run(cfg, source, actuator, report, release=args.release, geometry=geometry)
 
 
-if __name__ == "__main__":
+def cli():
     try:
         main()
     except KeyboardInterrupt:
         print("시연 종료")
     except Exception as exc:
+        traceback.print_exc()
         sys.exit(f"시연 중단 · {exc}")
+
+
+if __name__ == "__main__":
+    cli()
