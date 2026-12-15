@@ -18,7 +18,7 @@ import time
 from core import hw_config
 from core.camera import open_source
 from core.decision import Mode
-from core.vision import VisionPipeline
+from core.vision import VisionPipeline, edge_count
 from core.release import ReleaseGate
 from core.held import HELD_OUTPUT_LIMIT_S, HeldJudge
 from core.control import compute_fans
@@ -28,6 +28,9 @@ from tools.live_dock import make_controller
 CONFIG = ROOT / "config/hardware-rpi-pca9685-4fan.yaml"
 GEOMETRY_LIMIT_BYTES = 12_000_000  # about five minutes at 20 Hz
 GUIDE_WINDOW = 2.0  # seconds from first guide decision, never extended by a track change
+# Keep the last held command while the view breaks up at the moment of release
+# (student decision 2026-12-15, session 2026-12-15-1324-release-output-hold).
+RELEASE_HOLD_S = 0.6
 
 
 class Demo:
@@ -35,6 +38,10 @@ class Demo:
         self.gate = ReleaseGate(cfg) if release else None
         self.held = HeldJudge(cfg) if release and held else None
         self.held_on = False
+        self.release_hold_on = False
+        self.hold_fans = None       # command of the last held output frame
+        self.hold_since = None      # start of the current release hold
+        self.hold_used = False      # one hold per return to a held view
         self.control = make_controller(cfg)
         self.off = self.control.off
         self.state = "CLEAR"
@@ -66,11 +73,17 @@ class Demo:
         held body, the same object separating from the arm, or a drop that the
         release gate is following.
         """
-        self.held_on = False
-        if not self.held or not self.active or self.state == "FAULT":
+        was_on = self.held_on or self.release_hold_on
+        self.held_on = self.release_hold_on = False
+        if not self.held or self.state == "FAULT":
             return duty
+        if not self.active:
+            return self._release_hold(result, stamp, duty, None, was_on)
         decision = self.held.observe(result, stamp, self.saw_marker)
+        if self.held.held:
+            self.hold_since, self.hold_used = None, False
         if decision is None:
+            self.hold_fans = None
             return duty
         obs = result.observation
         single = (obs.object_count == 1 and not obs.frame_filling
@@ -93,7 +106,7 @@ class Demo:
             if decision == "ACCEPT" and len(result.markers) == 1:
                 point = (result.markers[0].cx, result.markers[0].cy)
         if point is None:
-            return duty
+            return self._release_hold(result, stamp, duty, decision, was_on)
         raw = point
         if self.gate.released_at is None:
             point = self.held.smooth(stamp, point)
@@ -105,7 +118,39 @@ class Demo:
             self.held.output_since = stamp
         self.held.guided(stamp, raw)
         self.held_on = True
+        self.hold_since = None
+        self.hold_fans = (decision, self.held.marker_id, fans)
         self.state = self.last_guide = decision
+        return fans
+
+    def _release_hold(self, result, stamp, duty, decision, was_on):
+        """Keep the last held command for at most RELEASE_HOLD_S while the view
+        breaks up as the object leaves the hand (three or more sides, a filled
+        frame, or several regions). Once per return to a held view; an empty
+        view, a conflicting marker or the time limit end it at once."""
+        if self.hold_fans is None or self.state == "FAULT":
+            return duty
+        held_decision, marker_id, fans = self.hold_fans
+        if self.hold_since is None:
+            if not was_on or self.hold_used:
+                return duty
+            self.hold_since, self.hold_used = stamp, True
+        blobs = result.blobs
+        roi = self.held.roi
+        broken = (result.observation.frame_filling or len(blobs) >= 2
+                  or any(edge_count(b.bbox, roi) >= 3 for b in blobs))
+        valid = [m for m in result.markers if m.marker_id in self.valid_ids]
+        conflict = (len(result.markers) > 1
+                    or (held_decision == "REJECT" and valid)
+                    or (held_decision == "ACCEPT" and valid
+                        and valid[0].marker_id != marker_id))
+        if (not blobs or not broken or conflict
+                or decision not in (None, held_decision)
+                or stamp - self.hold_since > RELEASE_HOLD_S + 1e-6
+                or self.output_expired(stamp)):
+            self.hold_fans = None
+            return duty
+        self.release_hold_on = True
         return fans
 
     def output_expired(self, stamp):

@@ -55,6 +55,17 @@ def on(frames):
     return [any(d.values()) for _, _, d in frames]
 
 
+HOLD_FRAMES = round(app.RELEASE_HOLD_S / .05) + 1   # frames inside the release hold
+
+
+def held_then_off(frames, last):
+    """A broken view keeps the last held command for at most RELEASE_HOLD_S, then OFF."""
+    lit = on(frames)
+    count = lit.index(False) if False in lit else len(lit)
+    return (count <= HOLD_FRAMES and not any(lit[count:]) and len(lit) - count >= 3
+            and all(d == last for _, _, d in frames[:count]))
+
+
 def test_marked_object_accepts_while_held_toward_centre():
     run = Run()
     frames = run.feed(held(), 8)
@@ -114,13 +125,14 @@ def test_unlisted_marker_blocks_held_reject_count():
 
 def test_extra_region_or_filling_frame_is_off():
     run = Run()
-    assert all(on(run.feed(held(), 6)[3:]))
+    frames = run.feed(held(), 6)
+    assert all(on(frames[3:]))
     extra = held()
     cv2.circle(extra, (220, 190), 22, WHITE, -1)
-    assert not any(on(run.feed(extra, 3)))
+    assert held_then_off(run.feed(extra, HOLD_FRAMES + 4), frames[-1][2])
     filling = BLANK.copy()
     cv2.rectangle(filling, (0, 0), (319, 200), WHITE, -1)
-    assert not any(on(run.feed(filling, 3)))
+    assert not any(on(run.feed(filling, 3)))   # the hold is used once per held view
 
 
 def test_object_gone_turns_off_immediately():
@@ -210,14 +222,15 @@ def three_regions():
 @pytest.mark.parametrize("image", [far_region(), three_regions()], ids=["far", "three"])
 def test_continuity_requires_nearby_single_object(image):
     run = Run()
-    assert all(on(run.feed(held(), 6)[3:]))
-    assert not any(on(run.feed(image, 3)))
+    frames = run.feed(held(), 6)
+    assert all(on(frames[3:]))
+    assert held_then_off(run.feed(image, HOLD_FRAMES + 4), frames[-1][2])
 
 
 def test_continuity_needs_recent_guidance():
     run = Run()
     assert all(on(run.feed(held(), 6)[3:]))
-    run.feed(three_regions(), 4)          # 0.2 s without output
+    run.feed(three_regions(), HOLD_FRAMES + 2)   # release hold runs out
     assert not any(on(run.feed(held(gap=25), 3)))
 
 
@@ -311,12 +324,12 @@ def test_fragment_views_keep_held_output():
 
 
 def test_large_or_far_piece_still_turns_off():
-    run = Run()
-    assert all(on(run.feed(held(), 6)[3:]))
-    assert not any(on(run.feed(with_pieces(LARGE, tag=1), 3)))
-    run = Run()
-    assert all(on(run.feed(held(), 6)[3:]))
-    assert not any(on(run.feed(with_pieces(FAR, tag=1), 3)))
+    for piece in (LARGE, FAR):
+        run = Run()
+        frames = run.feed(held(), 6)
+        assert all(on(frames[3:]))
+        assert held_then_off(run.feed(with_pieces(piece, tag=1), HOLD_FRAMES + 4),
+                             frames[-1][2])
 
 
 def _steps(frames):
