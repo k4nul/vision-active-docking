@@ -28,6 +28,49 @@ class ReleaseGate:
         self.gap_at = None
         self.phase = "WAIT"
 
+    @staticmethod
+    def _tag_area(frame):
+        """Area in pixels of a verified quadrilateral, including direct releases."""
+        if not frame.observation.marker_valid_now or len(frame.markers) != 1:
+            return None
+        if frame.split_tag_area is not None:
+            return frame.split_tag_area
+        corners = frame.markers[0].corners
+        if len(corners) != 4:
+            return None
+        return abs(sum(x*v - y*u for (x, y), (u, v)
+                       in zip(corners, corners[1:] + corners[:1]))) / 2
+
+    @staticmethod
+    def _tag_step(a, b):
+        """Require a plausible displacement for both marker and enclosing body."""
+        old, new = a.markers[0], b.markers[0]
+        dx, dy = new.cx - old.cx, new.cy - old.cy
+        body_x = b.observation.x - a.observation.x
+        body_y = b.observation.y - a.observation.y
+        span = min(b.bbox[2:])
+        return (old.marker_id == new.marker_id
+                and hypot(dx, dy) <= .25 * span
+                and hypot(dx - body_x, dy - body_y) <= .30 * span)
+
+    def _tag_approach(self, a, b, c):
+        """Use tag expansion for approach; reject conflicting foreground motion."""
+        areas = [self._tag_area(f) for f in (a, b, c)]
+        if not all(areas) or not self._tag_step(a, b) or not self._tag_step(b, c):
+            return False
+        if any(len(f.blobs) > 1 and f.split_tag_area is None for f in (a, b, c)):
+            return False
+        edge_start = sum(blob.area for blob in a.blobs) - a.area
+        edge_end = sum(blob.area for blob in c.blobs) - c.area
+        # The canopy can deform without expanding equally along both axes.
+        # A zoom of the entire scene or just an enlarged tag is not enough.
+        return (edge_end <= 1.1 * edge_start
+                and c.bbox[2] * c.bbox[3] > a.bbox[2] * a.bbox[3]
+                and c.area > a.area
+                and 1.04 * areas[0] <= areas[1] <= 2.25 * areas[0]
+                and 1.04 * areas[1] <= areas[2] <= 2.25 * areas[1]
+                and areas[2] >= 1.25 * areas[0])
+
     def observe(self, frame, stamp):
         """Return whether evidence may be accumulated, never a fan command."""
         if self.phase == "REMOVE":
@@ -107,34 +150,30 @@ class ReleaseGate:
             if len(self.samples) < 3 or (len(frame.blobs) != 1 and not split):
                 return True
             (_, a), (_, b), (_, c) = self.samples
-            if split:
-                # For a deforming silhouette, verify expansion of the rigid
-                # tag and its enclosing box together, on three detached views.
-                if any(f.split_tag_area is None for f in (a, b, c)):
-                    return True
-                areas = [f.split_tag_area for f in (a, b, c)]
-                # Reject common expansion of both regions (camera motion).
-                edge_start = sum(blob.area for blob in a.blobs) - a.area
-                edge_end = sum(blob.area for blob in c.blobs) - c.area
-                if (edge_end > 1.1 * edge_start or not all(
-                        f.observation.marker_valid_now and f.marker_id == c.marker_id
-                        for f in (a, b, c))):
-                    return True
-                if not (c.bbox[2] * c.bbox[3] >= 1.25 * a.bbox[2] * a.bbox[3]
-                        and c.area > a.area):
-                    return True
+            if obs.marker_valid_now:
+                approaching = self._tag_approach(a, b, c)
             else:
-                areas = [a.area, b.area, c.area]
-            if (areas[1] >= 1.04 * areas[0] and areas[2] >= 1.04 * areas[1]
-                    and areas[2] >= 1.25 * areas[0]
-                    and all(v >= 1.06 * u for u, v in zip(a.bbox[2:], c.bbox[2:]))):
+                # Keep the unmarked path independent of marker geometry.
+                approaching = (b.area >= 1.04 * a.area and c.area >= 1.04 * b.area
+                               and c.area >= 1.25 * a.area
+                               and all(v >= 1.06 * u for u, v in zip(a.bbox[2:], c.bbox[2:])))
+            if approaching:
                 self.released_at = stamp
                 self.phase = "RELEASE"
         else:
             # Do not keep driving a stationary, receding or landed object.
-            if (frame.rim_tag or stamp - self.released_at >= .6 or frame.area < 1.06 * self.samples[0][1].area
-                    or (split and (prev.split_tag_area is None
-                                   or frame.split_tag_area <= prev.split_tag_area))):
+            first = self.samples[0][1]
+            if obs.marker_valid_now:
+                start_area, area = self._tag_area(first), self._tag_area(frame)
+                previous_area = self._tag_area(prev)
+                moving = (start_area and area and previous_area
+                          and self._tag_step(prev, frame)
+                          and area >= 1.06 * start_area
+                          and previous_area <= area <= 2.25 * previous_area
+                          and (not split or area > previous_area))
+            else:
+                moving = frame.area >= 1.06 * first.area
+            if frame.rim_tag or stamp - self.released_at >= .6 or not moving:
                 self.phase = "REMOVE"
                 return False
             self.phase = "TRACK"

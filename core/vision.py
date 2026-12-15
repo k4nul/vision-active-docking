@@ -248,7 +248,7 @@ class VisionPipeline:
             return None, "target size or edge"
         return target, ""
 
-    def _split_target(self, blobs, marker, target, t):
+    def _split_target(self, blobs, marker, target, t, *, linked=False):
         """Associate a detached tag with a recent edge-connected silhouette.
 
         The attached observation establishes provenance only. It is never a
@@ -273,7 +273,9 @@ class VisionPipeline:
                 or other.area + target.area >= .5 * w * h
                 or not self._marker_gap(target, other)):
             return None
-        area = self._canopy_tag_area(target, marker)
+        # A continuous tag can stay near the rim during a change in shape.
+        # ReleaseGate withholds guidance until it is central again.
+        area = self._canopy_tag_area(target, marker, limit=.45 if linked else .30)
         if area is not None:
             return area
         # A tilted tag at the rim can establish motion, never enable output.
@@ -370,9 +372,9 @@ class VisionPipeline:
                     > .25 * min(candidate.bbox[2:])):
                 return None, None
         if len(blobs) == 1 and prior:
-            area = self._canopy_tag_area(candidate, marker)
+            area = self._canopy_tag_area(candidate, marker, limit=.45)
         else:
-            area = self._split_target(blobs, marker, candidate, t)
+            area = self._split_target(blobs, marker, candidate, t, linked=prior is not None)
         if area is not None:
             self._last_split = (t, marker, candidate)
         return candidate, area

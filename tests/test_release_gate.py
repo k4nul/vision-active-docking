@@ -331,3 +331,40 @@ def test_rim_tag_alone_never_authorizes_output():
         d.feed(image)
     assert d.demo.gate.samples[-1][1].rim_tag
     assert d.demo.gate.released_at is None
+
+
+def panel(width, height, side, dx=0, connected=False):
+    """Separate tag scale from silhouette scale in camera-free trials."""
+    frame = np.full((240, 320, 3), 90, np.uint8)
+    cv2.rectangle(frame, (100-width//2, 100-height//2),
+                  (100+width//2, 100+height//2), (235,)*3, -1)
+    if connected:
+        cv2.rectangle(frame, (125, 91), (319, 109), (235,)*3, -1)
+    dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+    draw = getattr(cv2.aruco, "generateImageMarker", None) or cv2.aruco.drawMarker
+    x, y = 100+dx-side//2, 100-side//2
+    frame[y:y+side, x:x+side] = draw(dictionary, 1, side)[:, :, None]
+    return frame
+
+
+def test_tag_expansion_with_deforming_canopy():
+    d = Drop()
+    d.feed(panel(74, 72, 22, connected=True), 5)
+    d.feed(panel(74, 72, 22))
+    d.feed(panel(80, 71, 25))
+    assert d.feed(panel(90, 70, 28), off=False) == "ACCEPT"
+    assert d.feed(panel(94, 69, 31), off=False) == "ACCEPT"
+    assert d.feed(panel(100, 72, 26)) == "REMOVE"
+
+
+@pytest.mark.parametrize("case", ["tag_only", "body_only", "jump", "receding"])
+def test_tag_and_body_must_agree(case):
+    d = Drop()
+    d.feed(panel(74, 72, 22, connected=True), 6)
+    for i in range(3):
+        w = 74 if case == "tag_only" else 74+12*i
+        side = {"body_only": 22, "receding": 30-3*i}.get(case, 22+3*i)
+        dx = (-12, 12, -12)[i] if case == "jump" else 0
+        d.feed(panel(w, w, side, dx))
+        assert d.demo.gate.samples[-1][1].observation.marker_valid_now
+    assert d.demo.gate.released_at is None
