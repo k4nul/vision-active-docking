@@ -46,6 +46,13 @@
       "at": "2026-12-15T16:07:43+09:00",
       "original_at": null,
       "body": "적용: commit 3bcbdce, Pi hw/four-fan-bench fast-forward 후 학생이 ~/vad-release --live 실행 (16:03:52, 16:05:17, 16:05:44, Pi demo-status.log 및 live-geometry-20261215-160352/160517/160544.jsonl).\n| 항목 | 결과 |\n| 영상 준비 | 3회 모두 완료 (4.8~5.0초, 시간 초과 없음) |\n| 낙하 전 판정 | 무마커 면 즉시 REJECT (3회), 마커 ID 1 인식 시 ACCEPT 전환 (160544), WAIT·TIMEOUT 표시 없음 |\n| 마커 놓침 | 160544에서 ID 미검출 프레임에도 ACCEPT 유지 |\n| 시야 비움 | 160352: 물체 제거 후 READY 복귀 |\n| 낙하 후 | 160517·160544: 물체가 시야에 남고 release gate 낙하 미확정, ACCEPT/REJECT와 팬 출력(최대 100%)이 계속 유지됨 → 학생 지적 \"떨어지고 나서 ACCEPT나 REJECT가 남아있어\" |\n판정: 학생 요청 3항목(WAIT 제거, 마커 ACCEPT/무마커 REJECT, TIMEOUT 제거) 동작 확인. 낙하 후 판정 유지는 미해결, 학생 결정으로 현재 버전 보존 후 V2에서 수정 (별도 세션).\n로그 PASS/VOID: 실험 사전등재 없는 개발 확인 실행이라 record-run 대상 아님.\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-15T16:11:59+09:00",
+      "original_at": null,
+      "body": "APPROVE"
     }
   ]
 }
