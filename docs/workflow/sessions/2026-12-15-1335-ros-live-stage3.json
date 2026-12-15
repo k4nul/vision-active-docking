@@ -74,6 +74,34 @@
       "at": "2026-12-15T14:03:45+09:00",
       "original_at": null,
       "body": "진행해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:05:13+09:00",
+      "original_at": null,
+      "body": "했어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:23:20+09:00",
+      "original_at": null,
+      "body": "언제되는데\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:24:02+09:00",
+      "original_at": null,
+      "body": "그럼 다음 작업\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T14:28:24+09:00",
+      "original_at": null,
+      "body": "⚠ 사고 — Pi 강제 종료 시험(14:2x, 컨테이너 새로 시작 직후) 중 종료 신호 전에 호스트가 스스로 멈춤. 경과: up 239 s, launch 소켓 준비 12 s 후 2 s 대기하고 호스트 시작. 첫 명령은 115번 프레임(약 5.7 s 동안 ROS 응답 없음, 팬 OFF 대기). 115~196번은 CLEAR·READY 명령 정상(수신 지연 16~19 ms). 197번부터 명령이 0.3 s 넘게 끊김 → 가짜 PCA9685 watchdog 만료 → 다음 명령 적용 시 호스트가 \"fan output differs from command or watchdog stopped\"로 중단(exit 1, 팬 OFF). 같은 때 demo_control은 프레임 나이 0.2 s 초과로 \"demo fault\" 잠금. 종료 신호는 호스트 중단 0.75 s 뒤라 원인 아님. 같은 파일을 이미 떠 있던 컨테이너에서 돌린 앞선 실행에서는 197번 부근 지연 20~26 ms, 최대 31 ms로 정상. 가설(미확정): 새로 시작한 컨테이너에서 물체가 있는 프레임을 처음 처리할 때의 첫 실행 비용(지연 적재·SD 읽기)으로 판정 노드가 0.2 s 넘게 멈춤. 보호 동작(팬 OFF·중단)은 설계대로 동작함. 추가 관찰: 에이전트의 ssh 세션이 끝나면 rootless 컨테이너가 Created 상태로 돌아가 사라짐(linger 미설정).\n"
     }
   ]
 }
