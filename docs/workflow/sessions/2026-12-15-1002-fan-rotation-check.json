@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-15-1002-fan-rotation-check",
+  "started_at": "2026-12-15T10:02:42+09:00",
+  "base": "10f40c0d7e88749edc718eafc5a32a4bfb0119a5",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T10:03:12+09:00",
+      "original_at": null,
+      "body": "/home/k4nul/vad-final/.workflow-local/NEXT-AI.md를 읽고 이전 작업을 이어서 진행해. 팬 출력은 100%까지 기록됐지만 실제로 회전하지 않은 문제부터 확인해.\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T10:03:12+09:00",
+      "original_at": null,
+      "body": "전원은 켜져 있었어 그럼 먼저 팬들이 전부 도는지 확인해보고 진행하는게 좋을 것 같은데\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-15T10:03:12+09:00",
+      "original_at": null,
+      "body": "학생 결정(시각 미확보, 2026-12-15 10:02 이후 채팅): 09:58~09:59 연속 시연 당시 외부 팬 5 V 전원은 켜져 있었음. 짧은 펄스 시험 전에 네 팬 전체 회전 확인을 먼저 수행하기로 함.\n"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T10:03:12+09:00",
+      "original_at": null,
+      "body": "# 계획: 네 팬 회전 양성 대조 (fan-rotation-check)\n\n## 목표\n09:59:06 연속 시연에서 E 99–100%, W 9–11% 출력이 약 0.1–0.15초 기록됐으나 회전이 관찰되지 않음. 학생 확인으로 팬 전원은 켜져 있었음. 짧은 펄스 시험 전에 N/S/E/W 네 팬이 현재 배선·전원에서 실제로 회전하는지 확인하여 드라이버·배선 이상 가설(H3)을 분리함.\n\n## 단계\n1. 사전등재 four-fan-rotation-recheck 커밋, ready 확인.\n2. 학생만 Pi에서 실행: python3 -m tools.pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel ALL --levels 0 30 0 85 0 --seconds 2 --ask --enable-output\n   팬별 단독 순차, 단계 2초, 20 Hz, --ask 응답 전 출력 OFF. 기존 기동 시험과 같은 절차이며 출력 상한은 벤치 기본 85%로 둠.\n3. 단계마다 회전/정지/이상을 --ask에 기록. 결과 표와 판정을 먼저 보고함.\n\n## 검증 방법\n로그 무결성 PASS, readback 오차 ≤0.05%p, 비대상 팬 출력 0, fault·watchdog 만료 0, 종료 시 전 채널 OFF. 네 팬 모두 30%·85%에서 회전 관찰 시 H3 기각으로 보고하고 짧은 펄스 시험 계획으로 넘어감. 회전하지 않는 팬이 있으면 즉시 중단하고 해당 채널 전원·배선 점검 계획을 따로 세움.\n\n## 범위 밖\n코드·설정·한계 상수 수정, 연속 시연 재실행, 짧은 펄스 시험, 출력 연장 또는 보호 기준 완화.\n\n## 학생 실행 단계\napprove, 장치 옆에서 수동 전원 차단 준비, 단계 2 명령 실행, 관찰 입력, 로그 전달.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T10:03:45+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    }
+  ]
+}
