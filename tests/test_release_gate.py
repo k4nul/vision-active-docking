@@ -135,6 +135,8 @@ def test_release_preview_status_and_no_actuator(monkeypatch, capsys, tmp_path):
     assert "[RELEASE] #1 ACCEPT" in out
     assert "[TRACK] #1 ACCEPT" in out
     assert "#1 READY" in out
+    assert out.count("#1 종료 ·") == 1
+    assert "#1 READY" in out.splitlines()[-1]
 
 
 def test_reject_stays_blocked_after_brief_pre_release_tag():

@@ -172,6 +172,7 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
             if not 0 < current - sensor <= cfg.camera.frame_stale_s * 1e9:
                 raise RuntimeError("카메라 센서 시각 이상")
         sensor = current
+        prior_state = demo.state
         duty = demo.update_frame(result, stamp, now)
         if demo.state == "FAULT":
             raise RuntimeError("프레임 지연 또는 제어 오류")
@@ -183,7 +184,7 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
             if applied != duty or (armed and not actuator.status()["armed"]):
                 raise RuntimeError("팬 출력 불일치 또는 watchdog 중단")
         label = "출력" if actuator else "예상 출력"
-        if demo.state == "READY" and previous and previous[0] != "READY" and demo.number:
+        if demo.state == "READY" and prior_state != "READY" and demo.number:
             report(f"#{demo.number} 종료 · 마지막 유도 {last_guide or '없음 (판정 보류)'} "
                    f"· 최대 {label} {peak}%", flush=True)
             peak = 0
@@ -198,7 +199,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
         ids = tuple(m.marker_id for m in result.markers)
         phase = demo.gate.phase if release and demo.active else ""
         if phase == "REMOVE" and demo.state == "REMOVE":
-            detail = "추적 종료 · 시야를 비우세요"
+            detail = ("화면 덮임 · 물체를 치우고 READY를 기다리세요" if obs.frame_filling
+                      else "추적 종료 · 시야를 비우세요")
         if phase == "WAIT" and not detail:
             detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
         key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)
