@@ -345,3 +345,54 @@ def test_average_restarts_after_output_gap():
     run.feed(three_regions(), 3)            # 0.15 s without output
     run.feed(held(x=120), 1)
     assert len(run.demo.held.recent) == 1
+
+
+def spanning(tag=None, also_top=False):
+    """Held object whose silhouette also reaches the side opposite the arm."""
+    image = held(tag=tag)
+    cv2.rectangle(image, (0, 95), (78, 105), WHITE, -1)
+    if also_top:
+        cv2.rectangle(image, (200, 0), (215, 100), WHITE, -1)
+    return image
+
+
+def test_spanning_views_have_the_intended_sides():
+    run = Run()
+    sides = lambda img: run.demo.held._sides(run.pipe.process(img, run.t + .05).blobs[0].bbox)
+    assert sides(held(tag=None)) == {"right"}
+    assert sides(spanning()) == {"left", "right"}
+    assert sides(held(tag=None, top=True)) == {"top", "right"}
+    assert sides(spanning(also_top=True)) == {"left", "right", "top"}
+    assert all(len(run.pipe.process(i, run.t + .05).blobs) == 1
+               for i in (spanning(), spanning(also_top=True), held(tag=None, top=True)))
+
+
+def test_spanning_unmarked_hold_rejects_after_entry_seen():
+    run = Run()
+    run.feed(held(tag=None), 2)
+    frames = run.feed(spanning(), REJECT_FRAMES + 4)
+    assert run.demo.held.decision == "REJECT" and frames[-1][1]
+    assert any(on(frames)) and not any(on(frames[:REJECT_FRAMES - 3]))
+
+
+def test_spanning_view_without_entry_is_not_held():
+    run = Run()
+    run.feed(spanning(), REJECT_FRAMES + 4)
+    assert run.demo.held.decision is None and not run.demo.held.held
+
+
+@pytest.mark.parametrize("image", [lambda: held(tag=None, top=True),
+                                   lambda: spanning(also_top=True)],
+                         ids=["adjacent-sides", "three-sides"])
+def test_other_multi_side_views_are_not_held(image):
+    run = Run()
+    run.feed(held(tag=None), 2)
+    run.feed(image(), REJECT_FRAMES + 4)
+    assert run.demo.held.decision is None
+
+
+def test_spanning_marked_hold_never_rejects_before_marker():
+    run = Run()
+    run.feed(held(tag=None), 2)
+    frames = run.feed(spanning(), 7) + run.feed(spanning(tag=1), 10)
+    assert all(s != "REJECT" for s, _, _ in frames) and frames[-1][0] == "ACCEPT"

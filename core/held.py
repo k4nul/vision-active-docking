@@ -47,24 +47,35 @@ class HeldJudge:
         self.tag_point = None       # (t, x, y) of the last marker on the held body
         self.out = None             # (t, x, y) of the last guided point
         self.recent = deque(maxlen=SMOOTH_FRAMES)  # (t, decision, x, y) before release
+        self.entry = None           # side of the last one-side held view in this try
 
     def _inside(self, marker, bbox):
         x, y, w, h = bbox
         m = self.margin
         return x - m <= marker.cx <= x + w + m and y - m <= marker.cy <= y + h + m
 
-    def _tip(self, blob):
+    def _sides(self, bbox):
+        """ROI sides the bbox touches, as names."""
+        rx, ry, rw, rh = self.roi
+        x, y, w, h = bbox
+        return {side for side, hit in (("top", y <= ry), ("bottom", y + h >= ry + rh),
+                                       ("left", x <= rx), ("right", x + w >= rx + rw)) if hit}
+
+    def _tip(self, blob, entry=None):
         """Mean of contour points in the part farthest from the entry edge."""
         rx, ry, rw, rh = self.roi
         x, y, w, h = blob.bbox
         if blob.contour is None or not len(blob.contour):
             return None
         points = blob.contour.reshape(-1, 2)
-        if y <= ry:                       # entered from the top: tip is the bottom
+        if entry is None:
+            touched = self._sides(blob.bbox)
+            entry = next((e for e in ("top", "bottom", "left") if e in touched), "right")
+        if entry == "top":                # entered from the top: tip is the bottom
             depth, extent = points[:, 1] - y, h
-        elif y + h >= ry + rh:
+        elif entry == "bottom":
             depth, extent = (y + h) - points[:, 1], h
-        elif x <= rx:
+        elif entry == "left":
             depth, extent = points[:, 0] - x, w
         else:
             depth, extent = (x + w) - points[:, 0], w
@@ -79,10 +90,17 @@ class HeldJudge:
             return None
         blob = result.blobs[0]
         rx, ry, rw, rh = self.roi
-        if (edge_count(blob.bbox, self.roi) != 1 or blob.area < self.min_area
-                or blob.area >= .5 * rw * rh):
+        if blob.area < self.min_area or blob.area >= .5 * rw * rh:
             return None
-        return blob
+        sides = self._sides(blob.bbox)
+        if len(sides) == 1:
+            self.entry = next(iter(sides))
+            return blob
+        # Arm and object spanning to the opposite side (seen 11:13): accept only
+        # when one side is where this try's hand last entered.
+        if self.entry in sides and sides in ({"top", "bottom"}, {"left", "right"}):
+            return blob
+        return None
 
     def observe(self, result, stamp, saw_marker):
         """Update evidence; return the latched decision (None, ACCEPT or REJECT)."""
@@ -165,7 +183,7 @@ class HeldJudge:
     def _point(self, blob, stamp):
         if self.decision == "ACCEPT" and self.tag_point and stamp - self.tag_point[0] <= .25:
             return self.tag_point[1:]
-        return self._tip(blob)
+        return self._tip(blob, self.entry)
 
     def guided(self, stamp, point):
         """Remember where output was last applied, for continuity checks."""
