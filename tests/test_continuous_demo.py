@@ -155,3 +155,75 @@ def test_pipeline_with_fake_board(monkeypatch, capsys, tmp_path, interrupt):
     out = capsys.readouterr().out
     for i, name in enumerate(["ACCEPT", "REJECT", "ACCEPT", "REJECT", "ACCEPT"], 1):
         assert f"#{i} {name}" in out
+
+
+def _geometry_rows(tmp_path, monkeypatch, limit=app.GEOMETRY_LIMIT_BYTES):
+    import io
+    import numpy as np
+    from core.vision import Blob, MarkerHit, VisionPipeline
+    cfg = app.hw_config.load(app.CONFIG)
+    blank = np.full((240, 320, 3), 90, np.uint8)
+    source = SyntheticSource(empty_frames=0, marker_id=1, start=(160, 120), velocity=(0, 0))
+    frames = [blank] * 20 + [source.read()[0]] * 10 + [blank] * 5
+    tick = [0.]
+
+    class Source:
+        def read(self):
+            if not frames:
+                raise KeyboardInterrupt
+            tick[0] += .05
+            return frames.pop(0), tick[0], {"sensor_ts_ns": int(1e9 * tick[0])}
+    monkeypatch.setattr(app, "time", type("Clock", (), {"monotonic": lambda: tick[0]}))
+    stream = io.StringIO()
+    log = app.GeometryLog(stream, limit)
+    with pytest.raises(KeyboardInterrupt):
+        app.run(cfg, Source(), None, lambda *a, **k: None, release=True, geometry=log)
+    rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+    # Rows must rebuild the vision inputs exactly as the preview replay does.
+    for t, blobs, tags in rows:
+        [Blob(x, y, a, tuple(b), np.int32(c).reshape(-1, 1, 2)) for x, y, a, b, c in blobs]
+        [MarkerHit(i, x, y, tuple(map(tuple, c))) for i, x, y, c in tags]
+    return rows, log
+
+
+def test_geometry_log_records_live_frames(tmp_path, monkeypatch):
+    rows, log = _geometry_rows(tmp_path, monkeypatch)
+    assert rows and not log.full
+    assert rows[0][0] == 0
+    assert all(b - a > 0 for a, b in zip([r[0] for r in rows], [r[0] for r in rows][1:]))
+    seen = [r for r in rows if r[2]]
+    assert seen and all(tag[0] == 1 and len(tag[3]) == 4 for r in seen for tag in r[2])
+    assert any(r[1] and r[1][0][4] for r in seen)  # contours retained
+    assert not rows[-1][1]  # the empty scene after the object is also kept
+
+
+def test_geometry_log_stops_at_limit(tmp_path, monkeypatch):
+    full, _ = _geometry_rows(tmp_path, monkeypatch)
+    rows, log = _geometry_rows(tmp_path, monkeypatch, limit=600)
+    assert log.full and 0 < len(rows) < len(full)
+
+
+def test_release_main_writes_geometry_file(tmp_path, monkeypatch):
+    import numpy as np
+    blank = np.full((240, 320, 3), 90, np.uint8)
+    frames = [blank] * 25
+    tick = [0.]
+
+    class Source:
+        def read(self):
+            if not frames:
+                raise KeyboardInterrupt
+            tick[0] += .05
+            return frames.pop(0), tick[0], {"sensor_ts_ns": int(1e9 * tick[0])}
+
+        def close(self):
+            pass
+    monkeypatch.setattr(app, "time", type("Clock", (), {"monotonic": lambda: tick[0]}))
+    monkeypatch.setattr(app, "open_source", lambda *a, **kw: Source())
+    monkeypatch.setattr(app, "raise_on_sigterm", lambda: None)
+    monkeypatch.setattr(app, "ROOT", tmp_path)
+    with pytest.raises(KeyboardInterrupt):
+        app.main(["--release"])
+    [path] = (tmp_path / ".workflow-local").glob("live-geometry-*.jsonl")
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert len(rows) == 25 - 15  # background learning frames are not results

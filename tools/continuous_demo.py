@@ -1,8 +1,14 @@
-"""Supervised four-fan demonstration. No camera frames or per-frame logs retained."""
+"""Supervised four-fan demonstration. No camera frames are retained.
+
+With --release, per-frame contour and marker geometry (no images) is written to
+.workflow-local/live-geometry-*.jsonl so a live drop can be replayed offline.
+"""
 import argparse
 from contextlib import ExitStack
+from datetime import datetime
 from collections import deque
 import fcntl
+import json
 import logging
 from logging.handlers import RotatingFileHandler
 import math
@@ -18,6 +24,7 @@ from tools._hw import ROOT, build_actuator, confirm_live, raise_on_sigterm
 from tools.live_dock import make_controller
 
 CONFIG = ROOT / "config/hardware-rpi-pca9685-4fan.yaml"
+GEOMETRY_LIMIT_BYTES = 12_000_000  # about five minutes at 20 Hz
 GUIDE_WINDOW = 2.0  # seconds from first guide decision, never extended by a track change
 
 
@@ -167,7 +174,33 @@ REASONS = {
 }
 
 
-def run(cfg, source, actuator=None, report=print, *, release=False):
+class GeometryLog:
+    """Rows of [t, blobs, markers] in the format of the release preview capture."""
+    def __init__(self, stream, limit=GEOMETRY_LIMIT_BYTES):
+        self.stream, self.limit = stream, limit
+        self.start = None
+        self.full = False
+
+    def write(self, stamp, result):
+        if self.full:
+            return
+        if self.start is None:
+            self.start = stamp
+        blobs = [[b.cx, b.cy, b.area, list(b.bbox),
+                  [] if b.contour is None else b.contour.reshape(-1, 2).tolist()]
+                 for b in result.blobs]
+        tags = [[m.marker_id, m.cx, m.cy, [list(c) for c in m.corners]] for m in result.markers]
+        line = json.dumps([round(stamp - self.start, 5), blobs, tags],
+                          separators=(",", ":"), default=float) + "\n"
+        if self.stream.tell() + len(line) > self.limit:
+            self.full = True
+            print("좌표 기록 용량 도달 · 이후 좌표는 저장하지 않음", flush=True)
+            return
+        self.stream.write(line)
+        self.stream.flush()
+
+
+def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None):
     pipeline = VisionPipeline(cfg.vision, demo_association=True, release_association=release)
     demo = Demo(cfg, release=release)
     previous = None
@@ -183,6 +216,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False):
         result = pipeline.process(frame, stamp)
         if result is None:
             continue
+        if geometry is not None:
+            geometry.write(stamp, result)
         now = time.monotonic()
         current = meta.get("sensor_ts_ns")
         if current is not None and sensor is not None:
@@ -290,6 +325,11 @@ def main(argv=None):
         source = open_source("picamera", camera.width, camera.height, camera.fps_target,
                              exposure_us=3000, gain=8)
         cleanup.callback(source.close)
+        # Opened before the actuator so that fans are switched off first on exit.
+        geometry = path = None
+        if args.release:
+            path = lockpath.with_name(datetime.now().strftime("live-geometry-%Y%m%d-%H%M%S.jsonl"))
+            geometry = GeometryLog(cleanup.enter_context(path.open("w", encoding="utf-8")))
         if args.enable_output:
             actuator, bus = build_actuator(args, cfg)
             cleanup.callback(bus.close)
@@ -299,7 +339,8 @@ def main(argv=None):
         report("START " + ("LIVE" if actuator else "PREVIEW"))
         if args.release:
             report("낙하 모드 · READY 후 손을 화면 가장자리에서 넣고 물체를 놓은 뒤 손을 빼세요")
-        run(cfg, source, actuator, report, release=args.release)
+            report(f"좌표 기록 {path.name} · 시각은 첫 프레임 기준 초")
+        run(cfg, source, actuator, report, release=args.release, geometry=geometry)
 
 
 if __name__ == "__main__":

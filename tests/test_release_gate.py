@@ -137,6 +137,38 @@ def test_release_preview_status_and_no_actuator(monkeypatch, capsys, tmp_path):
     assert "#1 READY" in out
     assert out.count("#1 종료 ·") == 1
     assert "#1 READY" in out.splitlines()[-1]
+    # Positive control: the recorded geometry alone reproduces the decisions.
+    import json
+    from core.vision import Blob, MarkerHit, VisionPipeline
+    [path] = (tmp_path / ".workflow-local").glob("live-geometry-*.jsonl")
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    cfg = app.hw_config.load(app.CONFIG)
+
+    class Feed:
+        ready, blobs, hits = True, [], []
+        valid_ids = set(cfg.vision.valid_marker_ids)
+
+        def detect(self, gray):
+            return self.blobs
+
+    class Tags(Feed):
+        def detect(self, gray):
+            return self.hits
+    feed, tags = Feed(), Tags()
+    pipe = VisionPipeline(cfg.vision, detector=feed, markers=tags,
+                          demo_association=True, release_association=True)
+    demo = app.Demo(cfg, release=True)
+    states = []
+    for t, blobs, marks in rows:
+        feed.blobs = [Blob(x, y, a, tuple(b), np.int32(c).reshape(-1, 1, 2))
+                      for x, y, a, b, c in blobs]
+        tags.hits = [MarkerHit(i, x, y, tuple(map(tuple, c))) for i, x, y, c in marks]
+        result = pipe.process(blank, t)
+        duty = demo.update_frame(result, t, t + .01)
+        states.append((demo.state, any(duty.values())))
+    assert ("ACCEPT", True) in states and states[-1] == ("READY", False)
+    live = [line.split()[1] for line in out.splitlines() if line.startswith("[RELEASE]")]
+    assert live == ["#1"]
 
 
 def test_reject_stays_blocked_after_brief_pre_release_tag():
