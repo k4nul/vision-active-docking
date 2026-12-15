@@ -15,6 +15,7 @@ REJECT_FRAMES = 20     # marked drops showed at most 9 untagged held frames befo
 REJECT_SECONDS = 1.0
 HELD_OUTPUT_LIMIT_S = 5.0
 TIP_FRACTION = 0.30    # far part of the silhouette, away from the entry edge
+FRAGMENT_FRACTION = 0.25  # small detached piece of a held body, untagged run only
 
 
 class HeldJudge:
@@ -83,16 +84,23 @@ class HeldJudge:
     def observe(self, result, stamp, saw_marker):
         """Update evidence; return the latched decision (None, ACCEPT or REJECT)."""
         blob = self._held_view(result)
-        if blob is not None and self.last is not None:
+        body = blob if blob is not None else self._fragment_view(result)
+        if body is not None and self.last is not None:
             t, old = self.last
             if (not 0 < stamp - t <= self.max_gap
-                    or hypot(blob.cx - old.cx, blob.cy - old.cy) > self.jump):
+                    or hypot(body.cx - old.cx, body.cy - old.cy) > self.jump):
                 self._break()
         self.held = blob is not None
         if saw_marker and self.decision == "REJECT":
             self.decision = None        # never keep REJECT after a valid marker
-        if blob is None:
+        if body is None:
             self._break()
+            return self.decision
+        if blob is None:
+            # A fragment view only extends the untagged run (REJECT evidence).
+            # It never adds ACCEPT evidence or a guidance point.
+            self.last = (stamp, body)
+            self._count_empty(result.markers, stamp, saw_marker)
             return self.decision
         self.last = (stamp, blob)
         self.last_held_at = stamp
@@ -108,20 +116,48 @@ class HeldJudge:
             self.window.clear()          # another ID or several tags: no association
             self.marker_id = None
         self.window.append(valid)
-        if markers:
-            self.empty_since, self.empty_frames = None, 0
-        else:
-            if self.empty_since is None:
-                self.empty_since = stamp
-            self.empty_frames += 1
         if valid and sum(self.window) >= self.hits_required:
             self.decision = "ACCEPT"
-        elif (self.decision is None and not saw_marker
-              and self.empty_frames >= REJECT_FRAMES
-              and stamp - self.empty_since >= REJECT_SECONDS):
-            self.decision = "REJECT"
+        self._count_empty(markers, stamp, saw_marker)
         self.point = self._point(blob, stamp)
         return self.decision
+
+    def _count_empty(self, markers, stamp, saw_marker):
+        if markers:
+            self.empty_since, self.empty_frames = None, 0
+            return
+        if self.empty_since is None:
+            self.empty_since = stamp
+        self.empty_frames += 1
+        if (self.decision is None and not saw_marker
+                and self.empty_frames >= REJECT_FRAMES
+                and stamp - self.empty_since >= REJECT_SECONDS):
+            self.decision = "REJECT"
+
+    def _fragment_view(self, result):
+        """The held body plus one small detached piece next to it.
+
+        Recorded unmarked drops showed such pieces while held (session
+        2026-12-15-1053); they must be under a quarter of the body and lie
+        within the body's box enlarged by the marker margin.
+        """
+        if len(result.blobs) != 2 or result.observation.frame_filling:
+            return None
+        sides = [edge_count(b.bbox, self.roi) for b in result.blobs]
+        if sorted(sides) != [0, 1]:
+            return None
+        body = result.blobs[sides.index(1)]
+        piece = result.blobs[sides.index(0)]
+        rx, ry, rw, rh = self.roi
+        if (body.area < self.min_area or body.area >= .5 * rw * rh
+                or piece.area >= FRAGMENT_FRACTION * body.area):
+            return None
+        x, y, w, h = body.bbox
+        u, v, a, c = piece.bbox
+        m = self.margin
+        if u > x + w + m or u + a < x - m or v > y + h + m or v + c < y - m:
+            return None
+        return body
 
     def _point(self, blob, stamp):
         if self.decision == "ACCEPT" and self.tag_point and stamp - self.tag_point[0] <= .25:

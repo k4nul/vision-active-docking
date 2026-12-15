@@ -231,3 +231,71 @@ def test_synthetic_views_have_the_intended_regions():
     assert sides(held(tag=None, top=True)) == [2]
     assert sides(far_region()) == [0, 1]
     assert sides(three_regions()) == [0, 0, 1]
+
+
+def with_pieces(*pieces, tag=None):
+    image = held(tag=tag)
+    for x, y, r in pieces:
+        cv2.circle(image, (x, y), r, WHITE, -1)
+    return image
+
+
+SMALL = (100, 143, 12)      # under a quarter of the held body, next to it
+LARGE = (100, 160, 26)      # a quarter of the body or more, also next to it
+FAR = (40, 200, 12)         # outside the body's box plus margin
+
+
+def test_fragment_views_have_the_intended_regions():
+    from core.vision import edge_count
+    run = Run()
+    roi = run.demo.held.roi
+    blobs = lambda img: run.pipe.process(img, run.t + .05).blobs
+    body = max(blobs(held(tag=None)), key=lambda b: b.area).area
+    for piece, ratio in ((SMALL, (0, .25)), (LARGE, (.25, 1)), (FAR, (0, .25))):
+        found = blobs(with_pieces(piece))
+        assert sorted(edge_count(b.bbox, roi) for b in found) == [0, 1]
+        small = min(found, key=lambda b: b.area).area
+        assert ratio[0] <= small / body < ratio[1]
+
+
+def test_small_fragment_views_extend_untagged_run():
+    run = Run()
+    count = 0
+    while run.demo.held.decision is None and count < 2 * REJECT_FRAMES:
+        run.feed(held(tag=None) if count % 2 == 0 else with_pieces(SMALL))
+        count += 1
+    # Alternating views: a held-only run would never pass two frames.
+    assert run.demo.held.decision == "REJECT" and count <= REJECT_FRAMES + 2
+    assert any(on(run.feed(held(tag=None), 2)))
+
+
+@pytest.mark.parametrize("piece", [LARGE, FAR], ids=["large", "far"])
+def test_other_pieces_reset_untagged_run(piece):
+    run = Run()
+    for _ in range(REJECT_FRAMES):
+        run.feed(held(tag=None), 3)
+        run.feed(with_pieces(piece))
+    assert run.demo.held.decision is None
+
+
+def test_two_pieces_reset_untagged_run():
+    run = Run()
+    for _ in range(REJECT_FRAMES):
+        run.feed(held(tag=None), 3)
+        run.feed(with_pieces(SMALL, (160, 150, 12)))
+    assert run.demo.held.decision is None
+
+
+def test_fragment_views_never_reject_a_late_marker():
+    run = Run()
+    frames = run.feed(with_pieces(SMALL), 5) + run.feed(held(tag=None), 4)
+    frames += run.feed(held(), 25)
+    assert all(s != "REJECT" for s, _, _ in frames) and frames[-1][0] == "ACCEPT"
+
+
+def test_fragment_views_add_no_accept_evidence():
+    run = Run()
+    frames = []
+    for _ in range(10):
+        frames += run.feed(with_pieces(SMALL, tag=1)) + run.feed(held(tag=None))
+    assert all(s != "ACCEPT" for s, _, _ in frames)
