@@ -47,6 +47,19 @@ class DockingController:
                 return away
         return self.targets[name]
 
+    def guidance(self, name, x, y):
+        """(ControlResult, target) for a guidance mode at object position (x, y).
+
+        An away-from-accept REJECT is sized from the ACCEPT target to the
+        border point, so a rejected object near the border still gets the full
+        push; the direction is the same ray.
+        """
+        tx, ty = self.target(name, x, y)
+        if (name == "REJECT" and self.reject_policy == "away_from_accept"
+                and (tx, ty) != self.targets["REJECT"]):
+            return compute_fans(*self.targets["ACCEPT"], tx, ty, self.control), (tx, ty)
+        return compute_fans(x, y, tx, ty, self.control), (tx, ty)
+
     def reset(self):
         """Explicit operator reset (clears a latched FAIL_SAFE)."""
         self.engine.reset()
@@ -72,7 +85,7 @@ class DockingController:
             return StepResult(decision, self.off, "OFF", None, age, note)
         tx, ty = self.target(target_name, obs.x, obs.y)
         try:
-            result = compute_fans(obs.x, obs.y, tx, ty, self.control)
+            result, (tx, ty) = self.guidance(target_name, obs.x, obs.y)
         except (ValueError, TypeError) as exc:
             decision = self.engine.update(obs, now, healthy=False)
             return StepResult(decision, self.off, "OFF", (tx, ty), age, f"control error: {exc}")

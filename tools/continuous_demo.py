@@ -98,8 +98,7 @@ class Demo:
         if self.gate.released_at is None:
             point = self.held.smooth(stamp, point)
         try:
-            fans = compute_fans(*point, *self.control.target(decision, *point),
-                                self.control.control).fans
+            fans = self.control.guidance(decision, *point)[0].fans
         except (ValueError, TypeError):
             return duty
         if self.held.output_since is None:

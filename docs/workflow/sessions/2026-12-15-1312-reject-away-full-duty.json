@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-15-1312-reject-away-full-duty",
+  "started_at": "2026-12-15T13:12:56+09:00",
+  "base": "223858518e047f6c59e74113cf75bbbb323a94a4",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T13:12:56+09:00",
+      "original_at": null,
+      "body": "# 계획: 바깥쪽 REJECT 유도 세기 복원 (reject-away-full-duty)\n\n## 목표\n3f770d3에서 REJECT 방향은 허용 목표 반대쪽으로 바뀌었으나, 13:11 실물에서 세기가 E 92~96%(수정 전)에서 N 44~49%·S 26~33%(최대 74%)로 낮아짐. 원인: 목표(화면 경계점)가 물체에서 40~50 px라 거리 비례 듀티와 fine_limit 55% 제한이 걸림. 학생 결정(채팅 \"ㅇㅇ 계획 작성해\").\n\n## 단계\n1. reject_policy away_from_accept일 때 REJECT 팬 명령을 compute_fans(허용 목표 → 경계점)으로 계산(방향은 같은 직선이라 동일, 크기는 허용 목표에서 경계까지 거리 기준). 손에 든 상태·낙하 직후(continuous_demo)와 DockingController.step 모두 같은 함수 사용. 데드존 안(경계점 없음)이면 기존 고정 목표·물체 위치 계산 유지.\n2. 유지: ACCEPT, 판정 규칙, 듀티 단계·상한(100%)·보호 규칙, 팬 설정, reject_policy fixed 동작.\n\n## 검증 방법\n- 같은 입력 재생(실물 9·미리보기 7파일) 3f770d3 대비: 판정 변화 0, ACCEPT 명령 필드 동일, REJECT 출력 프레임의 방향(허용 목표 반대쪽 비율 100% 유지)과 세기(최대 듀티 분포)를 수정 전(3f770d3 이전 고정 목표)·3f770d3·수정 후 3열로 보고. 목표: 바깥쪽 100%, 최대 듀티 중앙값이 고정 목표 시절 이상.\n- 단위 시험: 물체가 경계 근처여도 REJECT 최대 듀티 = far_duty, 방향이 허용 목표 반대쪽, 데드존 처리, fixed 불변. 음성 대조(물체 위치 기준 계산으로 되돌리면 세기 시험 실패).\n- 노트북 pytest·ROS launch 시험, Pi pytest 후 Pi 반영.\n- 실물: 학생 마커·무마커 1회씩 탐색 낙하, 팬 회전·착지 관찰(n=1).\n\n## 범위 밖\n듀티 단계·상한·데드존·목표 좌표 변경, 화면→실제 좌표 보정.\n\n## 학생 실행 단계\napprove, Pi 반영 후 실물 낙하·관찰 전달.\n\n## 위험\n경계 근처 물체에도 항상 최대 세기로 밀게 됨(REJECT 목적상 의도). 기류 부족이면 착지 개선이 없을 수 있음.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T13:14:00+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:14:50+09:00",
+      "original_at": null,
+      "body": "승인했어 진행해 근데 ROS쪽은 어떻게 됐어?\n"
+    }
+  ]
+}

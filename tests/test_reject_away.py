@@ -81,3 +81,24 @@ def test_held_unmarked_object_is_pushed_away_from_accept():
     point = run.demo.held.out[1:]
     px, py = push(frames[-1][2])
     assert px * (point[0] - ACCEPT[0]) + py * (point[1] - ACCEPT[1]) > 0
+
+
+@pytest.mark.parametrize("point", [(100, 230), (20, 150), (300, 20), (189, 225)])
+def test_reject_near_the_border_still_pushes_with_full_duty(point):
+    ctl = app.make_controller(CFG)
+    result, target = ctl.guidance("REJECT", *point)
+    px, py = push(result.fans)
+    ox, oy = point[0] - ACCEPT[0], point[1] - ACCEPT[1]
+    outward = (px * ox + py * oy) / math.hypot(ox, oy)
+    # The object-sized command would be weak this close to the border.
+    weak = app.compute_fans(*point, *target, CTL)
+    assert math.hypot(*push(weak.fans)) < 0.9 * CTL.far_duty
+    assert outward >= 0.99 * CTL.far_duty
+
+
+def test_controller_step_uses_full_duty_away_command():
+    ctl = app.make_controller(CFG)
+    assert ctl.guidance("ACCEPT", 100, 230)[0] == app.compute_fans(100, 230, *ACCEPT, CTL)
+    fixed = DockingController(CTL, ACCEPT, CFG.reject_target, engine=DecisionEngine())
+    assert fixed.guidance("REJECT", 100, 230)[0] == app.compute_fans(
+        100, 230, *CFG.reject_target, CTL)
