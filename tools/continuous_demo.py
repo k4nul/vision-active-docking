@@ -36,7 +36,8 @@ RELEASE_HOLD_S = 0.6
 
 
 class Demo:
-    def __init__(self, cfg, release=False, held=True, marked_only=False):
+    def __init__(self, cfg, release=False, held=True, marked_only=False, direct=False):
+        self.direct = direct and release and held and not marked_only
         self.marked_only = marked_only
         self.gate = ReleaseGate(cfg) if release else None
         self.held = HeldJudge(cfg) if release and held else None
@@ -66,8 +67,75 @@ class Demo:
     def update_frame(self, result, stamp, now):
         if any(m.marker_id in self.valid_ids for m in result.markers):
             self.saw_marker = True
+        if self.direct and result.markers:
+            self.saw_marker = True
         duty = self._update_frame(result, stamp, now)
+        if self.direct:
+            return self._direct_output(result, stamp, duty)
         return self._held_output(result, stamp, duty)
+
+    def _direct_output(self, result, stamp, duty):
+        """Classify the current target, never carry a command over an ambiguous view."""
+        self.held_on = False
+        if not self.active or self.state == "FAULT":
+            return self.off
+        tags, blobs = result.markers, result.blobs
+        obs = result.observation
+        if self.gate.released_at is not None:
+            if (len(blobs) != 1 or len(tags) > 1 or obs.frame_filling
+                    or obs.association_ambiguous or (self.state == "REJECT" and self.saw_marker)):
+                return self.off
+            return duty
+        self.state = "WAIT"
+        self.reason = "단일 물체 위치 확인 중"
+        if self.output_expired(stamp):
+            self.reason = "5초 종료 · 시야를 비우고 READY 확인"
+            return self.off
+        if not blobs or obs.frame_filling or len(tags) > 1 or self.gate.phase != "WAIT":
+            return self.off
+        held = self.held
+        if tags:
+            tag = tags[0]
+            if tag.marker_id not in self.valid_ids:
+                self.reason = "허용되지 않은 마커 ID"
+                return self.off
+            matches = [b for b in blobs if held._inside(tag, b.bbox)]
+            if len(matches) != 1:
+                self.reason = "마커와 물체 위치 불일치"
+                return self.off
+            body = matches[0]
+            point = tag.cx, tag.cy
+            decision = "ACCEPT"
+        else:
+            if self.saw_marker:
+                self.reason = "마커 재확인 중 · 마커 면을 렌즈 쪽으로"
+                return self.off
+            if len(blobs) != 1 or obs.association_ambiguous:
+                self.reason = "윤곽 분리 · 물체를 잡은 채 배경을 정리하세요"
+                return self.off
+            body = blobs[0]
+            point = (held._tip(body) if edge_count(body.bbox, held.roi) == 1
+                     else (body.cx, body.cy))
+            decision = "REJECT"
+        _, _, width, height = held.roi
+        if (not held.min_area <= body.area < width * height / 2
+                or edge_count(body.bbox, held.roi) >= 3 or point is None):
+            return self.off
+        # Only disregard small, separated edge clutter away from the marked target.
+        x, y, w, h = body.bbox
+        for other in blobs:
+            if other is body:
+                continue
+            u, v, a, b = other.bbox
+            if (not edge_count(other.bbox, held.roi) or other.area >= body.area / 2
+                    or max(u-x-w, x-u-a, v-y-h, y-v-b) <= held.margin):
+                return self.off
+        fans = self.control.guidance(decision, *point)[0].fans
+        if held.output_since is None:
+            held.output_since = stamp
+        self.held_on = True
+        self.state = self.last_guide = decision
+        return fans
 
     def _held_output(self, result, stamp, duty):
         """Guide from a decision taken while the object was still held.
@@ -261,7 +329,7 @@ class Demo:
 
 MESSAGES = {
     "WAIT": "낙하 대기 · 팬 OFF",
-    "CLEAR": "시야를 비우세요", "READY": "다음 물체를 놓으세요",
+    "CLEAR": "시야를 비우세요", "READY": "다음 물체를 보여 주세요",
     "VERIFY": "마커 확인 중", "HOLD": "판정 보류 · 팬 OFF",
     "ACCEPT": "중앙 유도", "REJECT": "외곽 유도",
     "REMOVE": "출력 시간 종료 · 물체를 치우세요", "FAULT": "이상 감지 · 중단",
@@ -394,11 +462,11 @@ def wait_hint(demo, result, stamp):
             f"{elapsed:.1f}/{REJECT_SECONDS:.1f}초 · 마커가 있다면 즉시 빼세요")
 
 
-def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None, marked_only=False):
+def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None, marked_only=False, direct=False):
     if actuator is not None:
         _warmup(cfg, source, release, report)
     pipeline = VisionPipeline(cfg.vision, demo_association=True, release_association=release)
-    demo = Demo(cfg, release=release, marked_only=marked_only)
+    demo = Demo(cfg, release=release, marked_only=marked_only, direct=direct)
     previous = None
     last_print = 0.0
     last_guide = None
@@ -406,7 +474,7 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
     released = False
     armed = False
     sensor = None
-    print("빈 배경 학습 중 · READY 이후 물체를 하나씩 놓으세요 · Ctrl+C 종료", flush=True)
+    print("빈 배경 학습 중 · READY 이후 물체를 하나씩 보여 주세요 · Ctrl+C 종료", flush=True)
     while True:
         start = time.monotonic()
         frame, stamp, meta = source.read()
@@ -480,7 +548,9 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
             phase = "KEEP"
             detail = "직전 출력 유지 중"
         elif phase == "WAIT" and demo.state == "WAIT" and demo.held and not demo.held.decision:
-            detail = wait_hint(demo, result, stamp)
+            detail = demo.reason if demo.direct else wait_hint(demo, result, stamp)
+            if demo.direct and len(ids) == 1 and ids[0] in demo.valid_ids:
+                detail = "마커 인식 · " + detail
         if phase == "WAIT" and not detail:
             detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
         key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)
@@ -521,7 +591,10 @@ def main(argv=None):
     parser.add_argument("--release", action="store_true", help="낙하 감지 후에만 유도")
     parser.add_argument("--enable-output", action="store_true")
     parser.add_argument("--marked-only", action="store_true", help="마커 ACCEPT만 허용하고 외곽 유도 차단")
+    parser.add_argument("--direct", action="store_true", help="단일 물체에서 마커 유무 즉시 판정")
     args = parser.parse_args(argv)
+    if args.direct and (not args.release or args.marked_only):
+        parser.error("--direct requires --release without --marked-only")
     if args.marked_only and not args.release:
         parser.error("--marked-only requires --release")
     args.fake = False
@@ -534,6 +607,8 @@ def main(argv=None):
     with lockpath.open("a") as lock, ExitStack() as cleanup:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         actuator = None
+        if args.direct:
+            print("즉시 판정 · 마커를 처음에 못 읽으면 즉시 REJECT됩니다")
         if args.enable_output:
             print("실물 팬 사용 · 전원 차단 수단을 손 닿는 곳에 두세요. 무인 운전 금지.")
             if not confirm_live(args, "continuous demonstration, up to 2 seconds of guidance per object"):
@@ -570,10 +645,10 @@ def main(argv=None):
         if args.marked_only:
             report("마커 전용 · REJECT 출력 차단")
         if args.release:
-            report("낙하 모드 · READY 후 손을 화면 가장자리에서 넣고 물체를 놓은 뒤 손을 빼세요")
+            report("낙하 모드 · READY 후 물체를 잡은 채 판정을 확인하세요")
             report(f"좌표 기록 {path.name} · 시각은 첫 프레임 기준 초")
         run(cfg, source, actuator, report, release=args.release, geometry=geometry,
-            marked_only=args.marked_only)
+            marked_only=args.marked_only, direct=args.direct)
 
 
 def cli():
