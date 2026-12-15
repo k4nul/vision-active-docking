@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Carry four-fan demo traffic between the Pi host process and ROS. Opens no device.
+
+Host frames arrive as Unix datagrams on SOCKET_DIR/frames.sock and are published
+as FrameGeometry; every FourFanCommand is sent back to SOCKET_DIR/command.sock.
+A packet that cannot be read is answered with a FAULT command, which the host
+treats as a reason to switch the fans OFF and stop.
+"""
+import json
+import socket
+import threading
+
+import rclpy
+from active_docking_interfaces.msg import FourFanCommand, FrameGeometry
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+from core.ipc import close_receiver, directory, receiver, send
+from tools.ros_geometry import command_packet, to_message
+from tools.ros_live_host import FRAME_LIMIT
+
+
+class IpcBridge(Node):
+    def __init__(self):
+        super().__init__("ipc_bridge")
+        folder = directory(self.declare_parameter("socket_dir", "/ipc").value)
+        self.frames_path, self.command_path = folder / "frames.sock", folder / "command.sock"
+        self.rx = receiver(self.frames_path, replace=True)
+        self.rx.setblocking(True)
+        self.rx.settimeout(0.2)
+        self.tx = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.tx.setblocking(False)
+        self.frames = self.create_publisher(FrameGeometry, "dock/demo/geometry", 100)
+        self.create_subscription(FourFanCommand, "dock/demo/fan_command", self.on_command, 100)
+        self.running = True
+        self.thread = threading.Thread(target=self.receive_frames, name="ipc-frames", daemon=True)
+        self.thread.start()
+        self.get_logger().info(f"Waiting for host frames on {self.frames_path}")
+
+    def receive_frames(self):
+        while self.running:
+            try:
+                raw = self.rx.recv(FRAME_LIMIT + 1)
+            except socket.timeout:
+                continue
+            except OSError:
+                return
+            try:
+                if len(raw) > FRAME_LIMIT:
+                    raise ValueError("oversized frame packet")
+                data = json.loads(raw)
+                self.frames.publish(to_message(int(data["sequence"]), float(data["t"]),
+                                               data["blobs"], data["tags"]))
+            except (ValueError, TypeError, KeyError, AssertionError, OverflowError) as exc:
+                self.get_logger().error(f"Host frame rejected: {exc}")
+                send(self.tx, self.command_path, {"state": "FAULT", "error": str(exc)[:200]})
+
+    def on_command(self, msg):
+        if not send(self.tx, self.command_path, command_packet(msg)):
+            self.get_logger().warning("Host command socket not reachable", throttle_duration_sec=2.0)
+
+    def destroy_node(self):
+        self.running = False
+        self.thread.join(timeout=1.0)
+        close_receiver(self.rx, self.frames_path)
+        self.tx.close()
+        return super().destroy_node()
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = IpcBridge()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

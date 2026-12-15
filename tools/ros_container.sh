@@ -10,12 +10,20 @@
 #   tools/ros_container.sh test                   # colcon launch tests
 #   tools/ros_container.sh replay GEOMETRY OUTPUT # replay a geometry log, record commands
 #   tools/ros_container.sh shell
+#   tools/ros_container.sh up                     # keep a container running (IPC dir mounted)
+#   tools/ros_container.sh live                   # run live.launch.py in it (frames from the host)
+#   tools/ros_container.sh down
+#
+# The live path shares only the private socket directory .workflow-local/ros-ipc
+# (0700) with the container; tools/ros_live_host.py on the host owns camera and fans.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 IMAGE=${VAD_ROS_IMAGE:-localhost/vad-ros:jazzy}
 VOLUME=${VAD_ROS_VOLUME:-vad-ros-ws}
 BASE=${VAD_ROS_BASE:-docker.io/library/ros:jazzy-ros-base}
+NAME=${VAD_ROS_NAME:-vad-ros-live}
+IPC=${VAD_ROS_IPC:-$ROOT/.workflow-local/ros-ipc}
 
 SETUP='source /opt/ros/jazzy/setup.bash
 unset ROS_DISCOVERY_SERVER ROS_SUPER_CLIENT
@@ -60,8 +68,21 @@ timeout $seconds ros2 launch active_docking_sim demo_replay.launch.py \
 shell)
     run -it "$IMAGE" bash
     ;;
+up)
+    mkdir -p "$IPC"; chmod 700 "$IPC"
+    podman run -d --name "$NAME" --network none -v "$ROOT:/src:ro" -v "$VOLUME:/ws" \
+        -v "$IPC:/ipc" "$IMAGE" sleep infinity
+    ;;
+live)
+    podman exec -it "$NAME" bash -c "$SETUP
+source /ws/install/local_setup.bash
+exec ros2 launch active_docking_sim live.launch.py socket_dir:=/ipc"
+    ;;
+down)
+    podman rm -f -t 2 "$NAME"
+    ;;
 *)
-    sed -n '2,13p' "$0" >&2
+    sed -n '2,19p' "$0" >&2
     exit 2
     ;;
 esac

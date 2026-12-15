@@ -53,6 +53,27 @@
       "at": "2026-12-15T13:39:33+09:00",
       "original_at": null,
       "body": "이 컴퓨터에서 이어간다면 그냥 세션만 켜서 하면 되는거지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:54:41+09:00",
+      "original_at": null,
+      "body": "진행해 지금\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:02:59+09:00",
+      "original_at": null,
+      "body": "시간 얼마나 소요돼?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:03:45+09:00",
+      "original_at": null,
+      "body": "진행해\n"
     }
   ]
 }

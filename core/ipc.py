@@ -23,8 +23,11 @@ def directory(path):
         raise ValueError("IPC directory must be private (0700) and owned by the current user")
     return p
 
-def receiver(path):
+def receiver(path,replace=False):
+    """Bind a datagram socket; replace=True first removes a leftover socket file."""
     p=Path(path)
+    if replace and p.is_socket():
+        p.unlink()
     s=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM)
     try:
         s.bind(str(p))
@@ -39,9 +42,9 @@ def close_receiver(s,path):
     s.close()
     Path(path).unlink(missing_ok=True)
 
-def send(s,path,data):
+def send(s,path,data,limit=MAX_PACKET):
     raw=json.dumps(data,allow_nan=False,separators=(",",":")).encode()
-    if len(raw)>MAX_PACKET:
+    if len(raw)>limit:
         raise ValueError("Oversized IPC packet")
     try:
         s.sendto(raw,str(path))
@@ -49,12 +52,12 @@ def send(s,path,data):
     except (FileNotFoundError,ConnectionRefusedError,BlockingIOError):
         return False
 
-def receive(s):
+def receive(s,limit=MAX_PACKET):
     try:
-        raw=s.recv(MAX_PACKET+1)
+        raw=s.recv(limit+1)
     except BlockingIOError:
         return None
-    if len(raw)>MAX_PACKET:
+    if len(raw)>limit:
         raise ValueError("Oversized IPC packet")
     data=json.loads(raw)
     if not isinstance(data,dict):

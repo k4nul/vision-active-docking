@@ -14,6 +14,7 @@ install(PROGRAMS
   scripts/demo_control
   scripts/geometry_replay
   scripts/four_fan_sink
+  scripts/ipc_bridge
   DESTINATION lib/${PROJECT_NAME}
 )
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
@@ -27,6 +28,7 @@ if(BUILD_TESTING)
   add_launch_test(test/test_synthetic_launch.py TIMEOUT 60)
   add_launch_test(test/test_hardware_ipc_launch.py TIMEOUT 60)
   add_launch_test(test/test_demo_replay_launch.py TIMEOUT 120)
+  add_launch_test(test/test_live_ipc_launch.py TIMEOUT 120)
 endif()
 
 ament_package()
