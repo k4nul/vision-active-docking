@@ -326,3 +326,24 @@ def test_live_warmup_and_runtime_limits(monkeypatch, delay):
         stage = "영상" if delay == "vision" else "좌표"
         assert f"{stage}=201.0ms" in str(error.value)
         assert not events
+
+
+def test_warmup_timer_starts_at_first_frame(monkeypatch):
+    # Camera start-up took ~4.6 s on the Pi, which used up the whole 5 s warm-up budget.
+    import numpy as np
+    from types import SimpleNamespace
+
+    cfg = app.hw_config.load(app.CONFIG)
+    blank = np.full((240, 320, 3), 90, np.uint8)
+    clock = SimpleNamespace(now=0., frames=0)
+    monkeypatch.setattr(app, "time", SimpleNamespace(monotonic=lambda: clock.now))
+
+    class Source:
+        def read(self):
+            clock.frames += 1
+            clock.now += 6.0 if clock.frames == 1 else .05
+            return blank, clock.now, {"sensor_ts_ns": int(clock.now * 1e9)}
+
+    messages = []
+    app._warmup(cfg, Source(), True, lambda m, flush=True: messages.append(m))
+    assert messages[-1].startswith("영상 준비 완료")

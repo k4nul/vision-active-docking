@@ -58,6 +58,7 @@ class Demo:
         self.window = deque(maxlen=cfg.vision.marker_history)
         self.identity = None
         self.saw_marker = False
+        self.direct_tag = None      # last valid marker of the current object (direct mode)
         self.reason = ""
 
     # Notes of a view in which the pipeline follows one object leaving the arm.
@@ -70,7 +71,9 @@ class Demo:
         if self.direct and result.markers:
             self.saw_marker = True
         duty = self._update_frame(result, stamp, now)
-        if ((self.direct or self.marked_only) and self.held and self.active
+        if self.direct:
+            return self._direct_output(result, stamp, duty)
+        if (self.marked_only and self.held and self.active
                 and self.state == "WAIT" and self.gate.phase == "WAIT" and self.gate.released_at is None
                 and not self.output_expired(stamp)):
             tag = self.held.isolated_tag(result)
@@ -79,13 +82,13 @@ class Demo:
                 self.hold_fans = None
                 self.release_hold_on = False
                 return self._guide_current("ACCEPT", (tag.cx, tag.cy), stamp)
-        if self.direct:
-            return self._direct_output(result, stamp, duty)
         return self._held_output(result, stamp, duty)
 
     def _direct_output(self, result, stamp, duty):
         """Classify the current target, never carry a command over an ambiguous view."""
         self.held_on = False
+        if not self.active:
+            self.direct_tag = None
         if not self.active or self.state == "FAULT":
             return self.off
         tags, blobs = result.markers, result.blobs
@@ -95,56 +98,33 @@ class Demo:
                     or obs.association_ambiguous or (self.state == "REJECT" and self.saw_marker)):
                 return self.off
             return duty
-        self.state = "WAIT"
-        self.reason = "단일 물체 위치 확인 중"
-        if self.output_expired(stamp):
-            self.reason = "5초 종료 · 시야를 비우고 READY 확인"
+        # Student decision 2026-12-15: before release, a visible marker means ACCEPT,
+        # no marker means REJECT, decided on every frame. No wait, no time limit.
+        # Once a valid marker was seen for this object it stays ACCEPT until the view
+        # is empty, so a missed detection never flips it to REJECT.
+        if not blobs:
             return self.off
-        if not blobs or obs.frame_filling or len(tags) > 1 or self.gate.phase != "WAIT":
-            return self.off
+        valid = [m for m in tags if m.marker_id in self.valid_ids]
+        if valid:
+            self.direct_tag = (valid[0].cx, valid[0].cy)
+            return self._guide_current("ACCEPT", self.direct_tag, stamp)
+        if self.direct_tag is not None:
+            tx, ty = self.direct_tag
+            body = min(blobs, key=lambda b: (b.cx - tx) ** 2 + (b.cy - ty) ** 2)
+            return self._guide_current("ACCEPT", (body.cx, body.cy), stamp)
         held = self.held
-        if tags:
-            tag = tags[0]
-            if tag.marker_id not in self.valid_ids:
-                self.reason = "허용되지 않은 마커 ID"
-                return self.off
-            matches = [b for b in blobs if held._inside(tag, b.bbox)]
-            if len(matches) != 1:
-                self.reason = "마커와 물체 위치 불일치"
-                return self.off
-            body = matches[0]
-            point = tag.cx, tag.cy
-            decision = "ACCEPT"
-        else:
-            if self.saw_marker:
-                self.reason = "마커 재확인 중 · 마커 면을 렌즈 쪽으로"
-                return self.off
-            if len(blobs) != 1 or obs.association_ambiguous:
-                self.reason = "윤곽 분리 · 물체를 잡은 채 배경을 정리하세요"
-                return self.off
-            body = blobs[0]
-            point = (held._tip(body) if edge_count(body.bbox, held.roi) == 1
-                     else (body.cx, body.cy))
-            decision = "REJECT"
-        _, _, width, height = held.roi
-        if (not held.min_area <= body.area < width * height / 2
-                or edge_count(body.bbox, held.roi) >= 3 or point is None):
-            return self.off
-        # Only disregard small, separated edge clutter away from the marked target.
-        x, y, w, h = body.bbox
-        for other in blobs:
-            if other is body:
-                continue
-            u, v, a, b = other.bbox
-            self.reason = "다른 윤곽과 분리 확인 중"
-            if (not edge_count(other.bbox, held.roi) or other.area >= body.area / 2
-                    or max(u-x-w, x-u-a, v-y-h, y-v-b) <= held.margin):
-                return self.off
-        return self._guide_current(decision, point, stamp)
+        body = max(blobs, key=lambda b: b.area)
+        point = (held._tip(body) if edge_count(body.bbox, held.roi) == 1 else None)
+        if point is None:
+            point = body.cx, body.cy
+        return self._guide_current("REJECT", point, stamp)
 
     def _guide_current(self, decision, point, stamp):
         held = self.held
-        fans = self.control.guidance(decision, *point)[0].fans
+        try:
+            fans = self.control.guidance(decision, *point)[0].fans
+        except (ValueError, TypeError):
+            return self.off
         if held.output_since is None:
             held.output_since = stamp
         self.held_on = True
@@ -413,7 +393,7 @@ def _timing(start, stamp, processed, now, previous):
 def _warmup(cfg, source, release, report):
     # Discard all warmup state, including the temporary one-frame background.
     report("영상 처리 준비 중 · 팬 OFF · 시야를 비워 두세요", flush=True)
-    deadline = time.monotonic() + WARMUP_TIMEOUT_S
+    deadline = None  # started at the first frame: camera start-up (~4.6 s) is not counted
     pipeline = VisionPipeline(replace(cfg.vision, background_frames=1),
                               demo_association=True, release_association=release)
     limit = cfg.camera.frame_stale_s
@@ -427,8 +407,8 @@ def _warmup(cfg, source, release, report):
         current = meta.get("sensor_ts_ns")
         timing = _timing(start, stamp, now, now, previous)
         sensor_ok = (current is None or sensor is None or 0 < current - sensor <= limit * 1e9)
-        if now >= deadline:
-            raise RuntimeError(f"영상 준비 시간 초과 · 팬 OFF · {timing} 센서정상={sensor_ok}")
+        if deadline is None:
+            deadline = stamp + WARMUP_TIMEOUT_S
         if (result is not None and previous is not None and 0 < stamp - previous <= limit
                 and 0 <= now - stamp <= limit and sensor_ok):
             good += 1
@@ -439,6 +419,8 @@ def _warmup(cfg, source, release, report):
         if good >= WARMUP_GOOD_FRAMES:
             report(f"영상 준비 완료 · 연속 {good}프레임 · {timing}", flush=True)
             return
+        if now >= deadline:
+            raise RuntimeError(f"영상 준비 시간 초과 · 팬 OFF · {timing} 센서정상={sensor_ok}")
         previous, sensor = stamp, current
 
 
@@ -580,7 +562,7 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
             if phase == "KEEP":
                 message = "팬 출력 유지"
             if waiting:
-                status = "TIMEOUT" if demo.direct and demo.output_expired(stamp) else "WAIT"
+                status = "WAIT"
                 report(f"[{status}] #{demo.number} {status} · 팬 OFF · {detail} | "
                        f"영역={len(result.blobs)} ID={ids or '-'}", flush=True)
                 last_print, previous = now, key
