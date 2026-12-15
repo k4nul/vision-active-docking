@@ -165,6 +165,62 @@
       "at": "2026-12-15T12:50:42+09:00",
       "original_at": null,
       "body": "대기 한도 40초로 늘려서 다시 확인해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:51:51+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:52:57+09:00",
+      "original_at": null,
+      "body": "됐어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:53:16+09:00",
+      "original_at": null,
+      "body": "ㅇㅇ 끝나면 알려줘\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T12:58:09+09:00",
+      "original_at": null,
+      "body": "근데 뭘 하는거지? 얼마나 더 해야하는거지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:00:13+09:00",
+      "original_at": null,
+      "body": "기존 ROS없이 진행한것은 그대로 남아있지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:01:01+09:00",
+      "original_at": null,
+      "body": "그럼 ROS쪽은 오래걸리니까 이거 하면서 기존에 하면거 수정좀 하자\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:01:48+09:00",
+      "original_at": null,
+      "body": "마커 없는 물체 외곽 유도 실패 고쳐\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:01:48+09:00",
+      "original_at": null,
+      "body": "그리고 하면서 ROS쪽 다 되면 알려주고\n"
     }
   ]
 }
