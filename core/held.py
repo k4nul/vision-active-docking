@@ -42,6 +42,7 @@ class HeldJudge:
         self.output_since = None
         self.point = None
         self.tag_point = None       # (t, x, y) of the last marker on the held body
+        self.out = None             # (t, x, y) of the last guided point
 
     def _inside(self, marker, bbox):
         x, y, w, h = bbox
@@ -126,6 +127,47 @@ class HeldJudge:
         if self.decision == "ACCEPT" and self.tag_point and stamp - self.tag_point[0] <= .25:
             return self.tag_point[1:]
         return self._tip(blob)
+
+    def guided(self, stamp, point):
+        """Remember where output was last applied, for continuity checks."""
+        self.out = (stamp, *point)
+
+    def follow(self, result, stamp):
+        """Point for keeping a latched decision through a non-held view.
+
+        Supplies no evidence. Accepts only (A) the arm and the object as two
+        regions, one touching one edge and one touching none, or (B) one region
+        crossing a corner (two edges) without filling the frame; the object must
+        stay near the last guided point.
+        """
+        if self.decision is None or self.out is None:
+            return None
+        t, ox, oy = self.out
+        if not 0 < stamp - t <= 2 * self.max_gap or result.observation.frame_filling:
+            return None
+        blobs = result.blobs
+        rx, ry, rw, rh = self.roi
+        point = None
+        if len(blobs) == 2:
+            sides = [edge_count(b.bbox, self.roi) for b in blobs]
+            if sorted(sides) != [0, 1]:
+                return None
+            body = blobs[sides.index(0)]
+            if body.area < self.min_area:
+                return None
+            point = (body.cx, body.cy)
+            tags = [m for m in result.markers if self._inside(m, body.bbox)]
+            if (self.decision == "ACCEPT" and len(result.markers) == 1 and tags
+                    and tags[0].marker_id in self.valid_ids):
+                point = (tags[0].cx, tags[0].cy)
+        elif len(blobs) == 1:
+            blob = blobs[0]
+            if edge_count(blob.bbox, self.roi) != 2 or blob.area >= .5 * rw * rh:
+                return None
+            point = self._tip(blob)
+        if point is None or hypot(point[0] - ox, point[1] - oy) > self.jump:
+            return None
+        return point
 
     def _break(self):
         self.window.clear()

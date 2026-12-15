@@ -11,12 +11,15 @@ BLANK = np.full((240, 320, 3), 90, np.uint8)
 WHITE = (235,) * 3
 
 
-def held(tag=1, radius=25, x=100, arm=True, second_tag=None, top=False):
-    """Object hanging from an arm that enters from the right edge only."""
+def held(tag=1, radius=25, x=100, arm=True, second_tag=None, top=False, gap=0):
+    """Object hanging from an arm that enters from the right edge only.
+
+    With gap > 0 the arm and the object appear as two separate regions.
+    """
     image = SyntheticSource(empty_frames=0, marker_id=tag, radius=radius,
                             start=(x, 100), velocity=(0, 0)).read()[0]
     if arm:
-        cv2.rectangle(image, (x + radius - 3, 91), (319, 109), WHITE, -1)
+        cv2.rectangle(image, (x + radius - 3 + gap, 91), (319, 109), WHITE, -1)
     if top:
         cv2.rectangle(image, (200, 0), (215, 100), WHITE, -1)
     if second_tag is not None:
@@ -163,3 +166,68 @@ def test_status_line_shows_held_guidance(monkeypatch):
     held_lines = [l for l in lines if l.startswith("[HELD] #1 ACCEPT")]
     assert held_lines and "손에 든 상태 판정" in held_lines[0]
     assert any(l.startswith("#1 종료 · 마지막 유도 ACCEPT") for l in lines)
+
+
+def test_decision_continues_with_arm_and_object_apart():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    frames = run.feed(held(gap=25), 6)
+    assert all(on(frames))
+    assert all(s == "ACCEPT" for s, _, _ in frames)
+
+
+def test_decision_continues_across_corner():
+    run = Run()
+    assert all(on(run.feed(held(tag=None), 24)[-3:]))
+    assert all(on(run.feed(held(tag=None, top=True), 6)))
+
+
+def test_two_regions_never_decide():
+    run = Run()
+    assert not any(on(run.feed(held(gap=25), 30)))
+    assert run.demo.held.decision is None
+
+
+def test_corner_view_never_decides():
+    run = Run()
+    assert not any(on(run.feed(held(tag=None, top=True), 30)))
+    assert run.demo.held.decision is None
+
+
+def far_region():
+    image = BLANK.copy()
+    cv2.rectangle(image, (170, 91), (319, 109), WHITE, -1)
+    cv2.circle(image, (60, 200), 25, WHITE, -1)
+    return image
+
+
+def three_regions():
+    image = held(gap=25)
+    cv2.circle(image, (240, 200), 20, WHITE, -1)
+    return image
+
+
+@pytest.mark.parametrize("image", [far_region(), three_regions()], ids=["far", "three"])
+def test_continuity_requires_nearby_single_object(image):
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    assert not any(on(run.feed(image, 3)))
+
+
+def test_continuity_needs_recent_guidance():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    run.feed(three_regions(), 4)          # 0.2 s without output
+    assert not any(on(run.feed(held(gap=25), 3)))
+
+
+def test_synthetic_views_have_the_intended_regions():
+    from core.vision import edge_count
+    run = Run()
+    roi = run.demo.held.roi
+    sides = lambda img: sorted(edge_count(b.bbox, roi) for b in run.pipe.process(img, run.t + .05).blobs)
+    assert sides(held()) == [1]
+    assert sides(held(gap=25)) == [0, 1]
+    assert sides(held(tag=None, top=True)) == [2]
+    assert sides(far_region()) == [0, 1]
+    assert sides(three_regions()) == [0, 0, 1]

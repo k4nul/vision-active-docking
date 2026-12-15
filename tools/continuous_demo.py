@@ -85,6 +85,8 @@ class Demo:
                   and self.held.last_held_at is not None
                   and stamp - self.held.last_held_at <= .4):
                 point = (obs.x, obs.y)
+            else:
+                point = self.held.follow(result, stamp)
         elif (self.gate.phase in ("RELEASE", "TRACK") and single
               and stamp - self.gate.released_at < GUIDE_WINDOW):
             point = (obs.x, obs.y)
@@ -98,6 +100,7 @@ class Demo:
             return duty
         if self.held.output_since is None:
             self.held.output_since = stamp
+        self.held.guided(stamp, point)
         self.held_on = True
         self.state = self.last_guide = decision
         return fans
