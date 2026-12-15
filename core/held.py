@@ -102,6 +102,54 @@ class HeldJudge:
             return blob
         return None
 
+    def isolated_tag(self, result):
+        """Allow a continuous, uniquely enclosed tag beside distant edge strips."""
+        if (len(result.markers) != 1 or len(result.blobs) < 2
+                or result.tag_path_length < self.hits_required
+                or result.observation.frame_filling):
+            return None
+        tag = result.markers[0]
+        if tag.marker_id not in self.valid_ids or len(tag.corners) != 4:
+            return None
+        import cv2
+        rx, ry, rw, rh = self.roi
+        center = (tag.cx-rx, tag.cy-ry)
+        matches = [b for b in result.blobs if b.contour is not None
+                   and cv2.pointPolygonTest(b.contour, center, False) > 0]
+        if len(matches) != 1:
+            return None
+        body = matches[0]
+        if (not self.min_area <= body.area < rw*rh/2 or edge_count(body.bbox, self.roi) >= 3
+                or any(cv2.pointPolygonTest(body.contour, (x-rx, y-ry), False) < 0
+                       for x, y in tag.corners)):
+            return None
+        x, y, w, h = body.bbox
+        peripheral = False
+        for other in result.blobs:
+            if other is body:
+                continue
+            u, v, a, b = other.bbox
+            # A small border fragment may have an overlapping bounding box.
+            # Use clearance from the entire tag, not from the arm's bounding box.
+            gap = min(u-rx, v-ry, rx+rw-u-a, ry+rh-v-b)
+            if gap > 0:
+                if (peripheral or gap > self.margin or other.area >= .1*body.area
+                        or not (max(px for px, _ in tag.corners) + self.margin < u
+                                or min(px for px, _ in tag.corners) > u+a+self.margin
+                                or max(py for _, py in tag.corners) + self.margin < v
+                                or min(py for _, py in tag.corners) > v+b+self.margin)):
+                    return None
+                peripheral = True
+                continue
+            if max(u-x-w, x-u-a, v-y-h, y-v-b) <= self.margin:
+                return None
+            # A large compact region could be another object. Only long, thin
+            # regions spanning most of a frame dimension qualify as edge strips.
+            strip = (a >= .6*rw and a >= 3*b) or (b >= .6*rh and b >= 3*a)
+            if other.area >= body.area/2 and not strip:
+                return None
+        return tag
+
     def _marked_edge_gap(self, result, stamp):
         """Keep a decoded tag across a brief loss of contact with the entry edge."""
         if (self.last is None or not self.held or self.tag_point is None

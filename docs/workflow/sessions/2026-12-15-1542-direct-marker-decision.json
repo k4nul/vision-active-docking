@@ -32,6 +32,20 @@
       "at": "2026-12-15T15:43:57+09:00",
       "original_at": null,
       "body": "했어 빨리"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:50:43+09:00",
+      "original_at": null,
+      "body": "왜 또 마커인식 했는데 WAIT가나오ㅏ"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:50:43+09:00",
+      "original_at": null,
+      "body": "변경해"
     }
   ]
 }

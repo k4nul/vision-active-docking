@@ -70,6 +70,15 @@ class Demo:
         if self.direct and result.markers:
             self.saw_marker = True
         duty = self._update_frame(result, stamp, now)
+        if ((self.direct or self.marked_only) and self.held and self.active
+                and self.state == "WAIT" and self.gate.phase == "WAIT" and self.gate.released_at is None
+                and not self.output_expired(stamp)):
+            tag = self.held.isolated_tag(result)
+            if tag is not None:
+                # This path never latches or carries a command through marker loss.
+                self.hold_fans = None
+                self.release_hold_on = False
+                return self._guide_current("ACCEPT", (tag.cx, tag.cy), stamp)
         if self.direct:
             return self._direct_output(result, stamp, duty)
         return self._held_output(result, stamp, duty)
@@ -127,9 +136,14 @@ class Demo:
             if other is body:
                 continue
             u, v, a, b = other.bbox
+            self.reason = "다른 윤곽과 분리 확인 중"
             if (not edge_count(other.bbox, held.roi) or other.area >= body.area / 2
                     or max(u-x-w, x-u-a, v-y-h, y-v-b) <= held.margin):
                 return self.off
+        return self._guide_current(decision, point, stamp)
+
+    def _guide_current(self, decision, point, stamp):
+        held = self.held
         fans = self.control.guidance(decision, *point)[0].fans
         if held.output_since is None:
             held.output_since = stamp
@@ -431,7 +445,7 @@ def _warmup(cfg, source, release, report):
 def wait_hint(demo, result, stamp):
     held = demo.held
     if result.observation.frame_filling:
-        return "화면 덮임 · 팔을 빼고 물체를 카메라에서 멀리"
+        return "화면 덮임 · 물체를 잡은 채 카메라에서 멀리"
     if len(result.markers) > 1:
         return "마커 여러 개 · 하나만 보여 주세요"
     if not result.blobs:
@@ -440,7 +454,7 @@ def wait_hint(demo, result, stamp):
         return "판정 완료 · 윤곽을 다시 확인 중"
     if held.last is None:
         if len(result.blobs) > 1:
-            return "윤곽 분리 · 다른 손을 빼고 물체를 위에서 잡으세요"
+            return "윤곽 분리 · 물체를 잡은 채 마커 면을 렌즈 쪽으로"
         blob = result.blobs[0]
         if blob.area < held.min_area:
             return "윤곽이 작아요 · 물체를 더 보여 주세요"
@@ -566,7 +580,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
             if phase == "KEEP":
                 message = "팬 출력 유지"
             if waiting:
-                report(f"{prefix}#{demo.number} WAIT · 팬 OFF · {detail} | "
+                status = "TIMEOUT" if demo.direct and demo.output_expired(stamp) else "WAIT"
+                report(f"[{status}] #{demo.number} {status} · 팬 OFF · {detail} | "
                        f"영역={len(result.blobs)} ID={ids or '-'}", flush=True)
                 last_print, previous = now, key
                 continue
