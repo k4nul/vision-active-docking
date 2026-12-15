@@ -102,6 +102,62 @@
       "at": "2026-12-15T15:22:01+09:00",
       "original_at": null,
       "body": "학생이 마커 물체의 REJECT 오판을 보고함. 15:11 기록 #19에서 REJECT 뒤 ID 1이 보이나 좌표 용량 초과로 해당 프레임을 재생할 수 없음. 단일 물체의 동일성 미확인. 마커 전용 외곽 출력 차단 옵션을 별도 제공하며 자동 모드에서 무마커 조건을 완화하지 않음."
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "아니 손을 빼면 떨어지는 동안 마커도 인식 못하면서 무슨 손을빼래"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "아니 고치지마 애초에 마커도 인식못하고 REJECT되는데"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "마커가 멀리있으면 인식을 못하나?"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "대략 1M 인데인식 못함"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "마지막에 REJECT에서 바람이 안불어"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "아니 이해가 안되는게 마커 인식 했잖아 근데 왜 손때문에 ACCEPT를 안하는건데?"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:41:26+09:00",
+      "original_at": null,
+      "body": "개선해 빠르게 최대한"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T15:42:10+09:00",
+      "original_at": null,
+      "body": "아니 무마커면 무조건 REJECT걸어"
     }
   ]
 }
