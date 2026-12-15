@@ -1,0 +1,81 @@
+{
+  "collected_at": "2026-12-13T01:38:51+09:00",
+  "operator_replies_chat": [
+    "돌렸어 로그 확인해봐",
+    "1번으로 진행해 카메라는 위로 향하는 게 맞아"
+  ],
+  "actual_configuration": {
+    "tool": "camera-check",
+    "revision": "ce01d0f",
+    "wall_time": "2026-12-13T01:36:11",
+    "argv": [
+      "--seconds",
+      "10",
+      "--save",
+      "40"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "source": {
+      "camera": "imx708",
+      "size": [
+        320,
+        240
+      ],
+      "fps_request": 20.0
+    }
+  },
+  "summary": {
+    "type": "summary",
+    "frames": 194,
+    "shape": [
+      240,
+      320,
+      3
+    ],
+    "fps": 19.3,
+    "host_interval": {
+      "mean_ms": 51.8,
+      "p95_ms": 50.77,
+      "max_ms": 426.77
+    },
+    "sensor_interval": {
+      "mean_ms": 51.8,
+      "p95_ms": 49.99,
+      "max_ms": 399.9
+    },
+    "fps_target": 20.0,
+    "camera": "imx708"
+  },
+  "tool_printed": "CAMERA CHECK PASS (tool checks frame shape only)",
+  "interval_outlier": {
+    "between_frames": [
+      1,
+      2
+    ],
+    "host_ms": 426.8,
+    "sensor_ms": 399.9
+  },
+  "excluding_first_interval_post_hoc": {
+    "host_max_ms": 53.1,
+    "sensor_max_ms": 50.0,
+    "fps": 20.06,
+    "note": "post-hoc, not a preregistered criterion"
+  },
+  "exposure_us_range": [
+    10756,
+    10885
+  ],
+  "lens_position": [
+    1.0
+  ],
+  "frames_saved": 40,
+  "frames_committed": [
+    "frame-00001.png",
+    "frame-00002.png",
+    "frame-00040.png"
+  ],
+  "frames_manifest": "logs/raw/hwp3-camera-check-20261213-frames-sha256.txt",
+  "frames_full_set_location": "Pi captures/hw/20261213-013611-camera-check-frames (not committed; assumption by agent to limit repo size)",
+  "visual_check": "agent viewed frames 1, 2, 40: ceiling tiles, focus and exposure readable; student confirmed camera faces up by design",
+  "throttled": "0x0"
+}

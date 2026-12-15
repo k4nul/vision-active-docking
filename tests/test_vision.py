@@ -57,3 +57,28 @@ def test_two_objects_are_ambiguous():
         result = pipeline.process(frame, t) or result
     assert result.observation.object_count == 2
     assert result.observation.association_ambiguous
+
+
+def _run_with_extra(extra_center, extra_radius, main_center=(160, 120)):
+    cfg = VisionConfig()
+    pipeline = VisionPipeline(cfg, use_markers=False)
+    source = SyntheticSource(frames=20, marker_id=None)
+    result = None
+    for _ in range(20):
+        frame, t, _ = source.read()
+        if source.index > source.empty_frames:
+            cv2.circle(frame, extra_center, extra_radius, (20, 20, 20), -1)
+        result = pipeline.process(frame, t) or result
+    return result
+
+
+def test_edge_blob_ignored_while_tracked_object_is_clear():
+    result = _run_with_extra((315, 200), 25)
+    assert result.edge_ignored >= 1
+    assert not result.observation.association_ambiguous
+
+
+def test_inner_second_object_stays_ambiguous():
+    result = _run_with_extra((280, 200), 20)
+    assert result.edge_ignored == 0
+    assert result.observation.association_ambiguous

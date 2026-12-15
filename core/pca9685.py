@@ -42,21 +42,40 @@ class LinuxI2CBus:
             fcntl.ioctl(self.fd, self.I2C_SLAVE, address)
             self._selected = address
 
+    def _transfer_error(self, exc, operation, address, register):
+        reg = f"0x{register:02x}" if register is not None else "unknown"
+        context = f"I2C {operation} {self.path} address=0x{address:02X} register={reg}"
+        if exc.errno is None:
+            return OSError(f"{context}: {exc}")
+        return OSError(exc.errno, f"{context}: {exc.strerror or exc}")
+
     def write(self, address, data):
         with self.lock:
-            self._select(address)
             payload = bytes(data)
-            if os.write(self.fd, payload) != len(payload):
-                raise OSError(f"Short I2C write to 0x{address:02X}")
+            operation = "select"
+            try:
+                self._select(address)
+                operation = "write"
+                if os.write(self.fd, payload) != len(payload):
+                    raise OSError("Short I2C write")
+            except OSError as exc:
+                raise self._transfer_error(exc, operation, address, payload[0] if payload else None) from exc
 
     def read_reg(self, address, register, length):
         with self.lock:
-            self._select(address)
-            os.write(self.fd, bytes([register]))
-            data = os.read(self.fd, length)
-            if len(data) != length:
-                raise OSError(f"Short I2C read from 0x{address:02X}")
-            return data
+            operation = "select"
+            try:
+                self._select(address)
+                operation = "read-pointer write"
+                if os.write(self.fd, bytes([register])) != 1:
+                    raise OSError("Short I2C register pointer write")
+                operation = "read"
+                data = os.read(self.fd, length)
+                if len(data) != length:
+                    raise OSError("Short I2C read")
+                return data
+            except OSError as exc:
+                raise self._transfer_error(exc, operation, address, register) from exc
 
     def probe(self, address):
         """Bare one-byte read (like i2cdetect -r); writes nothing to the device."""
@@ -210,8 +229,12 @@ class PCA9685:
     def get_duty(self, channel):
         if type(channel) is not int or not 0 <= channel < CHANNELS:
             raise ValueError("PCA9685 channel must be 0..15")
-        return _duty_from_registers(
-            self.bus.read_reg(self.address, LED0_ON_L + 4 * channel, 4))
+        register = LED0_ON_L + 4 * channel
+        if self.read(MODE1) & MODE1_AI:
+            raw = self.bus.read_reg(self.address, register, 4)
+        else:
+            raw = bytes(self.read(register + offset) for offset in range(4))
+        return _duty_from_registers(raw)
 
     def snapshot(self):
         return {

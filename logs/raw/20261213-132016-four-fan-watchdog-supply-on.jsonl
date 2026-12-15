@@ -1,0 +1,18 @@
+{"type": "header", "tool": "actuator-watchdog-check", "revision": "bfd5f29+dirty", "wall_time": "2026-12-13T13:20:16", "argv": ["--config", "config/hardware-rpi-pca9685-4fan.yaml", "--channel", "W", "--duty", "20", "--expiry-only", "--enable-output"], "config": "config/hardware-rpi-pca9685-4fan.yaml", "fake": false, "channel": "W", "duty": 20, "timeout_s": 0.3, "rate_hz": 20, "actuator": {"bus": 1, "address": 64, "pwm_frequency_hz": 200.0, "channel_map": {"N": 0, "S": 1, "E": 2, "W": 3}, "max_duty": 85, "command_timeout_s": 0.3, "verify_readback": true, "oe_gpio": null, "four_fan_bench": true}, "t_mono": 3636.5176}
+{"type": "check", "name": "open leaves outputs OFF", "pass": true, "outputs": {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}, "frequency_hz": 196.88760080645162, "t_mono": 3636.5708}
+{"type": "check", "name": "command before enable held OFF", "pass": true, "outputs": {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}, "t_mono": 3636.6104}
+{"type": "refresh", "tick": 0, "t": 3636.662713646, "t_mono": 3636.6627}
+{"type": "refresh", "tick": 1, "t": 3636.712681359, "t_mono": 3636.7127}
+{"type": "refresh", "tick": 2, "t": 3636.762623864, "t_mono": 3636.7627}
+{"type": "refresh", "tick": 3, "t": 3636.812607462, "t_mono": 3636.8126}
+{"type": "refresh", "tick": 4, "t": 3636.862623872, "t_mono": 3636.8627}
+{"type": "refresh", "tick": 5, "t": 3636.912621012, "t_mono": 3636.9126}
+{"type": "refresh", "tick": 6, "t": 3636.962599766, "t_mono": 3636.9626}
+{"type": "refresh", "tick": 7, "t": 3637.012597791, "t_mono": 3637.0126}
+{"type": "refresh", "tick": 8, "t": 3637.062594253, "t_mono": 3637.0626}
+{"type": "refresh", "tick": 9, "t": 3637.112608684, "t_mono": 3637.1126}
+{"type": "check", "name": "enabled command reaches channel", "pass": true, "outputs": {"N": 0.0, "S": 0.0, "E": 0.0, "W": 20.0}, "t_mono": 3637.1178}
+{"type": "check", "name": "watchdog turns outputs OFF", "pass": true, "last_command_at": 3637.112608684, "read_at": 3637.446886747, "outputs": {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}, "watchdog_expired": true, "latency_ms": 334.3, "limit_ms": 400.0, "t_mono": 3637.4472}
+{"type": "check", "name": "no output after expiry without enable", "pass": true, "status": "Nonzero command while not enabled; held OFF", "t_mono": 3637.482}
+{"type": "check", "name": "close leaves outputs OFF", "pass": true, "t_mono": 3637.5462}
+{"type": "summary", "exit_code": 0, "outputs": {"N": 0.0, "S": 0.0, "E": 0.0, "W": 0.0}, "t_mono": 3637.5464}

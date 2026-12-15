@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Translate same-host IPC observations into the existing ROS observation contract."""
+import math
+import time
+import rclpy
+from active_docking_interfaces.msg import DockObservation
+from ament_index_python.packages import get_package_share_path
+from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
+from core.hw_config import load
+from core.ipc import directory,receiver,close_receiver,receive,fresh_stamp
+
+class VisionBridge(Node):
+    def __init__(self):
+        super().__init__("vision_bridge")
+        default=get_package_share_path("active_docking_sim")/"config"/"hardware-rpi-pca9685.yaml"
+        self.cfg=load(self.declare_parameter("config",str(default)).value)
+        self.path=directory(self.declare_parameter("socket_dir","/tmp/active-docking-ipc").value)/"observation.sock"
+        self.sock=receiver(self.path)
+        self.pub=self.create_publisher(DockObservation,"dock/observation",1)
+        self.last=None
+        self.timer=self.create_timer(.01,self.tick)
+
+    def tick(self):
+        try:
+            data=receive(self.sock)
+            if data is None:
+                return
+            now=time.monotonic()
+            stamp=fresh_stamp(data,now,self.cfg.camera.frame_stale_s)
+            if self.last is not None and stamp<=self.last:
+                raise ValueError("Replayed observation")
+            msg=DockObservation()
+            for name in ("track_id","object_present","object_count","marker_visible","marker_id","marker_valid_now","marker_roi_evaluable","tracking_stable","association_ambiguous"):
+                setattr(msg,name,data[name])
+            for name in ("cx","cy","vx","vy","area"):
+                setattr(msg,name,float(data[name]) if data[name] is not None else math.nan)
+            x,y,w,h=self.cfg.vision.roi
+            msg.inside_control_zone=msg.object_present and x<=msg.cx<x+w and y<=msg.cy<y+h
+            from rclpy.duration import Duration
+            msg.header.stamp=(self.get_clock().now()-Duration(seconds=now-stamp)).to_msg()
+            msg.header.frame_id="pi_camera"
+            self.last=stamp
+            self.pub.publish(msg)
+        except (ValueError,TypeError,KeyError,AssertionError,OverflowError) as exc:
+            self.get_logger().error(f"Observation rejected: {exc}")
+            # Invalid data is not published; downstream freshness watchdog inhibits output.
+
+    def destroy_node(self):
+        close_receiver(self.sock,self.path)
+        return super().destroy_node()
+
+def main():
+    rclpy.init();node=None
+    try:
+        node=VisionBridge();rclpy.spin(node)
+    except (KeyboardInterrupt,ExternalShutdownException):
+        pass
+    finally:
+        if node is not None: node.destroy_node()
+        rclpy.try_shutdown()
+
+if __name__=="__main__":
+    main()

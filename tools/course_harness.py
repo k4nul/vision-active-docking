@@ -233,7 +233,7 @@ def audit(base=None, strict=False, allow_open=False):
                     problems,summary = [str(ex)],{}
                 if ("VOID" if problems or not summary.get("tick_checked") else "PASS") != r["integrity"]:
                     raise ValueError("log integrity differs")
-                committed = json.loads(git("show",r["registration"]+":"+str(p.relative_to(ROOT))))
+                committed = json.loads(git("show",r["registration"]+":"+p.relative_to(ROOT).as_posix()))
                 if committed["plan"] != e["plan"]:
                     raise ValueError("preregistration changed after run")
             if strict and (not e["runs"] or not e.get("conclusion") or e["session"] not in sessions):

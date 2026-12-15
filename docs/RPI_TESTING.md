@@ -1,40 +1,52 @@
 # Raspberry Pi test runbook
 
-Run Raspberry Pi tests over the configured SSH target. From the Windows development machine, the canonical command is `ssh rpi-docking`. The alias uses public-key authentication for `the locally configured Pi account/address` with host-key checking enabled. Keep private keys and credentials in the workstation's SSH configuration and key store.
+Run Raspberry Pi tests over SSH from the laptop. Since the 2026-12-12 reinstall the Pi is reached over the laptop's shared wired link; keep the address and keys in the local SSH configuration, not in the repository. The `rpi-docking` alias and the old `~/vision-active-docking-lab` layout no longer exist.
 
 | Item | Value |
 | --- | --- |
-| SSH alias | `rpi-docking` |
 | Expected host name | `k4nul` |
-| Board | Raspberry Pi 3 Model B Rev 1.2 |
-| Host | Raspberry Pi OS Trixie armhf userland, ARM64 kernel |
-| ROS runtime | ROS 2 Jazzy ARM64 in rootless Podman |
-| Lab root | `/home/pi/vision-active-docking-lab` |
-| Pi checkout | `/home/pi/vision-active-docking-lab/src/vision-active-docking` |
+| Board | Raspberry Pi 3 Model B Rev 1.2 (RAM 905 MB, swap 512 MB) |
+| Host | Raspberry Pi OS Bookworm 64-bit (aarch64) |
+| ROS runtime | ROS 2 Jazzy in rootless Podman 4.3.1 (`tools/ros_container.sh`) |
+| Pi checkout | `~/vision-active-docking-hwp0` (updated from laptop git bundles) |
+
+## Four-fan configuration
+
+Pass `--config config/hardware-rpi-pca9685-4fan.yaml` to the Pi hardware tools to select CH0=N, CH1=S, CH2=E, and CH3=W. To exercise the closed loop with synthetic frames and a fake PCA9685:
+
+```bash
+python3 -m tools.live_dock --config config/hardware-rpi-pca9685-4fan.yaml --source synthetic --actuator pca9685 --fake --enable-output
+python3 -m tools.actuator_watchdog_check --config config/hardware-rpi-pca9685-4fan.yaml --channel W --fake --enable-output
+```
+
+Physical testing follows the approved and preregistered hardware steps. The student runs output-enabled tests at the bench with the manual cutoff in reach.
 
 ## Establish the software baseline
 
-From Windows:
-
-```powershell
-ssh rpi-docking
-```
-
-On the Pi:
+On the Pi, in the checkout:
 
 ```bash
-id -un
 hostname
-cd ~/vision-active-docking-lab
-git -C src/vision-active-docking rev-parse --short HEAD
-git -C src/vision-active-docking status --short
-./lab build
-./lab verify
+git rev-parse --short HEAD
+git status --short
+python3 -m pytest -q
 ```
 
-Check that the Pi checkout contains the revision and local edits under test. The lab build uses the Pi checkout, so transfer the relevant changes before testing and preserve any Pi-side work. Record the revision, local edits and output in the [handoff](../handoff.md) or a linked test record.
+Check that the checkout contains the revision under test and preserve any Pi-side work. Record the revision and output in the [handoff](../handoff.md) or a linked test record.
 
-`./lab verify` runs the Python tests and integration dry run, then checks local ROS 2 delivery of a zero-duty `FanCommand`. The lab container has an isolated network namespace and uses no camera, GPIO or Serial devices. Local PC tests and isolated ROS smoke tests provide software evidence. Use the hardware gates for device acceptance.
+## ROS 2 container (four-fan demo path)
+
+`tools/ros_container.sh` runs ROS 2 Jazzy in rootless Podman with no camera, I2C, GPIO or serial device and no network (`--network none`, discovery on loopback). The repository is mounted read-only and build output stays in the `vad-ros-ws` volume. Installing Podman needs `sudo apt install -y podman`, which the student runs.
+
+```bash
+tools/ros_container.sh image    # once; pulls docker.io/library/ros:jazzy-ros-base (needs internet)
+tools/ros_container.sh build    # colcon build of interfaces and ros, one job at a time
+tools/ros_container.sh test     # launch tests
+tools/ros_container.sh replay .workflow-local/live-geometry-YYYYmmdd-HHMMSS.jsonl /tmp/cmd.jsonl
+python3 -m tools.demo_replay_compare .workflow-local/live-geometry-YYYYmmdd-HHMMSS.jsonl /tmp/cmd.jsonl
+```
+
+`replay` sends a recorded geometry log through `demo_control`; `demo_replay_compare` checks the recorded commands field by field against the Python demo. Measured on 2026-12-15 (session `2026-12-15-1157-ros-pi-container-stage2`): build 4 min 33 s, launch tests 11/11, five live logs replayed with no mismatch, drop or FAULT, per-frame delay under 10 ms, `demo_control` at most 155 MB. Podman uses the `vfs` storage driver here, so each container start takes about 4 minutes and the images use about 2.5 GB.
 
 ## Check connected hardware on the Pi host
 
@@ -46,7 +58,7 @@ ls -l /dev/i2c-1
 When a camera is listed, run the P3 capture diagnostic on the Raspberry Pi OS host:
 
 ```bash
-cd ~/vision-active-docking-lab/src/vision-active-docking
+cd ~/vision-active-docking-hwp0
 python3 -m tools.camera_smoke
 ```
 
@@ -75,10 +87,4 @@ Use `--freq` to compare PWM frequencies in HW-P0 and `--address` when the jumper
 
 ## External downloads
 
-When package downloads need Windows internet access, keep the following command running in a separate Windows terminal:
-
-```powershell
-ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -R 127.0.0.1:10880 rpi-docking
-```
-
-In the Pi shell, run `source ~/vision-active-docking-lab/proxy-env.sh` for that session. For APT use the proxy flags in the lab's `README.md`. The cached ROS image, build and verification commands can run offline. Close the Windows tunnel after downloads finish.
+On 2026-12-15 the Pi reached Debian and Docker Hub directly through the laptop's shared link, so the Windows reverse-proxy tunnel of the old lab is not needed. Once the image is built, build, test and replay run offline.

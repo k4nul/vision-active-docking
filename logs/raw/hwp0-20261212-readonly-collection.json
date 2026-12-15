@@ -1,0 +1,9 @@
+{
+  "collector_started_at": "2026-12-12T15:33:38+09:00",
+  "collector_finished_at": "2026-12-12T15:33:41+09:00",
+  "source_revision": "c51871ff43126fb8de7e10de9499cc01da8d1ba9",
+  "exit_code": 0,
+  "command": "logs/raw/hwp0-20261212-readonly-command.sh",
+  "output": "logs/raw/hwp0-20261212-readonly-output.txt",
+  "device_clock_is_unsynchronized": true
+}

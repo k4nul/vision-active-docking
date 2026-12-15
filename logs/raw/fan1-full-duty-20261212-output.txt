@@ -1,0 +1,5 @@
+FAN 1 / CH0: 100% for 1 second; CH1-15 OFF
+READBACK: [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+FAN 1 OFF
+FINAL ALL 16 OFF: True
+log: /home/pi/vision-active-docking-hwp0/captures/hw/20261111-071225-fan1-100-percent-1s.jsonl

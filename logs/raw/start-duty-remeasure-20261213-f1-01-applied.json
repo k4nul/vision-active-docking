@@ -1,0 +1,228 @@
+{
+  "collected_at": "2026-12-13T01:16:39+09:00",
+  "original_user_timestamp": null,
+  "operator_replies_chat": [
+    "F1 팬이 지금 빨간선이 빠졌는데 어카지?",
+    "선은 팬 쪽 커넥터가 빠졌고 런 도중에 선이 팬에 걸려서 살짝 들었는데 빠졌어"
+  ],
+  "reply_source": "student chat (log operator fields empty)",
+  "physical": "NOT VERIFIED: F1 red (+5V) lead pulled out of the fan-side connector during the run after the lead caught on the rotating fan; time of disconnection unknown; no per-step observations",
+  "repair": "Not possible this session (no solder/iron); external fan supply to stay off",
+  "channels_3_to_15_during_steps": "NOT VERIFIED (tool logs F1-F3 only)",
+  "baseline_log": "logs/raw/start-duty-remeasure-20261213-baseline-readonly.jsonl",
+  "post_run_readonly_16ch_zero": true,
+  "throttled": "0x0",
+  "actual_configuration": {
+    "tool": "pca-fan-sweep",
+    "revision": "7c6c577",
+    "wall_time": "2026-12-13T01:01:54",
+    "argv": [
+      "--channel",
+      "F1",
+      "--levels",
+      "0",
+      "10",
+      "0",
+      "20",
+      "0",
+      "30",
+      "0",
+      "40",
+      "0",
+      "50",
+      "0",
+      "--seconds",
+      "2",
+      "--ask",
+      "--enable-output"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 85,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 1,
+      "duty": {
+        "F1": 10,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 10.01,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 2,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 3,
+      "duty": {
+        "F1": 20,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 20.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 4,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 5,
+      "duty": {
+        "F1": 30,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 30.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 6,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 7,
+      "duty": {
+        "F1": 40,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 39.99,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 8,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 9,
+      "duty": {
+        "F1": 50,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 50.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 10,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    }
+  ],
+  "close_outputs": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+  }
+}

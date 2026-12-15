@@ -1,0 +1,160 @@
+{
+  "id": "fan-direction-confirm",
+  "session": "2026-12-14-0912-fan-direction-confirm",
+  "plan": {
+    "hypothesis": "팬 조준 후 단일 팬 100%에서 N/S/E/W 각 팬은 팬 OFF 대비 놓은 직후 마커를 화면에서 서로 다른 일정한 방향으로 이동시킴.",
+    "baseline": "같은 세션의 팬 OFF 낙하 3회(camera_check --config config/hardware-rpi-pca9685-4fan.yaml --seconds 25 --save 500 --defer-save --exposure-us 3000 --gain 8).",
+    "comparison": "pca_fan_sweep --config config/hardware-rpi-pca9685-4fan.yaml --channel N/S/E/W 각 3회, --levels 0 100 0 --seconds 4 --allow-full-duty --capture-camera --camera-exposure-us 3000 --camera-gain 8 --enable-output. 100% 구간 중에 놓음.",
+    "matched_inputs": "같은 물체·캐노피·ID 1 마커, 같은 카메라 위치, 학생이 2026-12-14 조준한 같은 팬 배치, 출발 위치 확인 3회차와 같은 손 위치·높이(마커 한 변 약 43 px, 중심 약 (150,202)), 조건당 3회 낙하, 런 사이 착지 물체 제거, 같은 노출 3 ms·게인 8.",
+    "common_config": "config/hardware-rpi-pca9685-4fan.yaml(N0/S1/E2/W3, PWM 200 Hz, timeout 300 ms, readback ON), 벤치 전용 max 100(--allow-full-duty, 단일 팬, 단계 4 s), 카메라 320x240 20 Hz, 25초 500 PNG 후저장.",
+    "metric": "PNG 육안 놓기 프레임, 놓은 뒤 마커 중심 3프레임 변위 Δ(px), ΔON−mean(ΔOFF), 조건별 mean ± sd, 놓기가 100% 구간 안인지, 학생 현장 관찰(낙하 방향), 대상 readback·비대상 0%·fault·watchdog·종료 OFF, check_log.",
+    "acceptance": "confirm 조건당 n=3. 런 유효: 로그 PASS, 대상 readback 100% ±0.05%p, 비대상 0%, watchdog·fault 없음, 종료 전 채널 OFF, 놓은 뒤 마커 3프레임 이상 검출, 놓기가 100% 구간 안(팬 조건). 방향 확정: 유효 3런 모두에서 ΔON−mean(ΔOFF)의 같은 주축 성분 부호가 같고, 주축 평균 절대값 3 px 이상이며 직교 성분 평균 절대값 이상. 미충족 팬은 방향 미확정으로 보고함.",
+    "stop": "비대상 팬 회전, 이상 소음·진동·냄새·연기, readback 이상 시 Ctrl+C 후 플러그 분리. 같은 조건에서 무효 런 2회 연속이면 그 조건을 멈추고 보고함.",
+    "stage": "confirm",
+    "replicates": 3
+  },
+  "runs": [
+    {
+      "id": "r1-off",
+      "condition": "OFF-interrupted-invalid",
+      "log": "logs/raw/20261214-093007-dirconfirm-r1-off.jsonl",
+      "sha256": "784742b9355f945c76ef465c3d8824493abcb70120b67fc7f82a11bba6abfeb8",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s(--announce-ready 없음). 98프레임 저장 후 요약 없이 중단, 학생 관찰 없음. 측정 무효.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:55+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary"
+      ],
+      "summary": {
+        "n": 503,
+        "expected": 500.833,
+        "duration_s": 24.991660000000138,
+        "mean_rate_hz": 20.086700923427944,
+        "max_gap_s": 0.05615000000011605,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r2-off",
+      "condition": "OFF-release-before-capture-invalid",
+      "log": "logs/raw/20261214-093046-dirconfirm-r2-off.jsonl",
+      "sha256": "fa0aff9244a40118e3149639ead0096c6e181c0f30b13ceb6bdf691e532f4d7b",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: 명령 실행 약 2 s 뒤 놓음, W쪽 낙하. 카메라 첫 프레임은 실행 후 약 3.3–3.4 s(에이전트 실측 2회)라 낙하가 촬영 전에 끝남. 25 s 내내 천장만 보임, 마커 검출 0. 측정 무효.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:55+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.828,
+        "duration_s": 24.991420000000062,
+        "mean_rate_hz": 20.086893821959645,
+        "max_gap_s": 0.05706000000009226,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r3-off",
+      "condition": "OFF-release-before-capture-invalid",
+      "log": "logs/raw/20261214-093145-dirconfirm-r3-off.jsonl",
+      "sha256": "3d4669aa73d92e7d0fdf78666ec2182b009a4af30c0ef0c0a29eb508e9c8b097",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: N쪽 낙하. 25 s 내내 천장만 보임, 마커 검출 0. 측정 무효(촬영 전 낙하).\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:55+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.89,
+        "duration_s": 24.99449000000004,
+        "mean_rate_hz": 20.084426607624287,
+        "max_gap_s": 0.05541999999991276,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r4-off",
+      "condition": "OFF-release-before-capture-invalid",
+      "log": "logs/raw/20261214-093242-dirconfirm-r4-off.jsonl",
+      "sha256": "bcccdbacd323171dea13559ac7f026d8fe897fc8fd79a7a7cbcd7039020dee86",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8, 500 PNG. 학생 보고: 중앙 낙하. 프레임 21–50에 손·팔과 캐노피 일부만 보임, 마커 검출 0. 측정 무효.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:56+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.893,
+        "duration_s": 24.99465999999984,
+        "mean_rate_hz": 20.084290004345057,
+        "max_gap_s": 0.0557099999998627,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r5-off",
+      "condition": "OFF-side-hold",
+      "log": "logs/raw/20261214-094516-dirconfirm-r5-off.jsonl",
+      "sha256": "db283e2be3ad8f9d67597e61f50c267f667019a9be15c7eea727757dca1bbb22",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 한 손으로 상자 옆을 잡음. 육안 놓기 프레임 122, 놓기 전 마커 (193,196) 한 변 약 28 px, 놓은 뒤 8프레임 검출, 3프레임 변위 (−14.4,−24.0) px. 학생 보고: 중앙. 다른 두 런과 드는 방법이 달라 기준에서 제외 권고.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:56+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.874,
+        "duration_s": 24.993700000000445,
+        "mean_rate_hz": 20.085061435481386,
+        "max_gap_s": 0.05265000000008513,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r6-off",
+      "condition": "OFF-marker-left-frame-invalid",
+      "log": "logs/raw/20261214-094702-dirconfirm-r6-off.jsonl",
+      "sha256": "61fef189b5ae79b75c771efc4834111e370c274de277e397392ba58275973613",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 두 손으로 캐노피·상자를 잡음. 육안 놓기 약 100–101, 놓기 전 마커 (153,211), 놓은 뒤 0–1프레임 검출(아래 가장자리 이탈). 학생 보고: 중앙. 측정 무효.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:57+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.887,
+        "duration_s": 24.99436999999989,
+        "mean_rate_hz": 20.084523034587477,
+        "max_gap_s": 0.0533900000000358,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "r7-off",
+      "condition": "OFF-marker-left-frame-invalid",
+      "log": "logs/raw/20261214-094758-dirconfirm-r7-off.jsonl",
+      "sha256": "e8af0a5d4b7ca6bc72d0ceba4599b2b58469d9863feac047fcd74a26d936e9d7",
+      "rate": 20.0,
+      "applied": "팬 OFF camera_check 25 s 3 ms·게인 8 --announce-ready, 500 PNG. 두 손으로 캐노피·상자를 잡음. 육안 놓기 약 91–92, 놓기 전 마커 (147,209), 놓은 뒤 0–1프레임 검출. 학생 보고: E와 S 사이. 측정 무효.\n",
+      "registration": "d4d74cf4d4ad35ad4f8532a972b9c1681934822e",
+      "at": "2026-12-14T10:21:57+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 503,
+        "expected": 500.879,
+        "duration_s": 24.99395000000004,
+        "mean_rate_hz": 20.08486053624974,
+        "max_gap_s": 0.05544000000008964,
+        "tick_checked": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eu
+cd "$HOME/vad-final"
+python3 -c '
+from tools import course_harness as h
+sid = "2026-12-14-2248-final-check"
+s = h.load(h.session_path(sid))
+if h.state(s) == list(h.PHASES[:3]):
+    if h.main(["approve",sid,"result"]): raise SystemExit(1)
+s=h.load(h.session_path(sid))
+if h.state(s)!=list(h.PHASES) or s.get("closed_at"): raise SystemExit("승인 상태 확인 필요")
+report=next(e["body"] for e in s["events"] if e["kind"]=="result")
+path=h.path(".workflow-local/HW-P5-approved.md")
+path.write_text(report.replace("학생 검토용","학생 승인 완료"))
+for eid in ("final-1m-mu","final-high-m"):
+    if not h.load(h.experiment_path(eid)).get("conclusion"):
+        if h.main(["conclude",eid,"--file",str(path)]): raise SystemExit(1)
+'
+python3 -m tools.course_harness audit --allow-open

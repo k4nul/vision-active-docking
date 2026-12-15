@@ -1,0 +1,378 @@
+{
+  "id": "hwp1-landing-third",
+  "session": "2026-12-14-1738-hwp1-landing-third-start",
+  "plan": {
+    "hypothesis": "받기용 마커 상자 낙하에서 팬 ON이 팬 OFF보다 착지를 프레임 안(카메라 쪽)으로 더 자주 들여보냄, 낙하 높이 약 1 m와 최대 높이 모두에서(1447 중단분 재시작).",
+    "baseline": "OFF: live_dock --actuator none(같은 판정·로그, 팬 구동 없음).",
+    "comparison": "ON: live_dock --config config/hardware-rpi-pca9685-4fan.yaml --actuator pca9685 --enable-output --seconds 40 --exposure-us 3000 --gain 8. OFF는 같은 명령에서 --actuator none, --enable-output 없음.",
+    "matched_inputs": "같은 마커 상자·캐노피·막대·노출·설정, 높이별 OFF·ON 교대(OFF, ON, OFF, ON, OFF, ON), 실행 직후 화면 비움, 프레임 출력 시작 뒤 마커가 카메라를 향하게 막대로 듦, 위치는 학생 체감 카메라 바로 위, OFF는 든 뒤 약 3 s, ON은 학생이 팬 구동을 본 뒤 1–2 s에 놓음(5 s 안에 안 보이면 놓지 않음).",
+    "common_config": "config/hardware-rpi-pca9685-4fan.yaml(fan_geometry N90·S180·E0·W270, max 85, accept (160,120), ambiguity_clear_frames 20), 코드 02ac58b 이후.",
+    "metric": "학생 보고 착지 프레임 안·밖과 방위, 조건·높이별 프레임 안 비율, ON 런 놓기 전 팬 구동 학생 보고, ACCEPT_GUIDE·REJECT_GUIDE·팬 ON 프레임·팬 ON 구간 목표 거리 변화, 로그 fault·watchdog·종료 OFF.",
+    "acceptance": "scout 조건·높이당 n=3. 런 유효: 로그 20 Hz 기준 충족, fault·watchdog 없음, 종료 OFF, 학생 착지 보고 있음, ON은 놓기 전 팬 구동 학생 확인과 ACCEPT_GUIDE 1프레임 이상(아니면 팬 미동작 런으로 따로 보고). OFF 대비 ON 프레임 안 비율 차이를 보고하되 결론 근거로 쓰지 않음.",
+    "stop": "상자 없이 팬 지속 회전, 이상 소음·진동·냄새·연기, ACTUATOR FAULT·ALL-OFF FAILED 시 Ctrl+C 후 플러그 분리. ON에서 팬 명령이 있는데 학생이 팬 미구동을 보면 낙하 중단, 배선을 건드리지 않고 pca_fan_sweep --combo S=50,W=50 --seconds 3 1회로 전원 경로 확인. 높은 높이에서 학생이 불안정하면 그 높이 중단.",
+    "stage": "scout",
+    "replicates": 3
+  },
+  "runs": [
+    {
+      "id": "l-off1",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-174125-hwp1t-l-off1-live-dock.jsonl",
+      "sha256": "27a0b64baa9e468566656fef4df4b025ff790cc7a82177e6f6a023b8fb40548f",
+      "rate": 20.0,
+      "applied": "안 NW (배경 학습 중 상자가 화면에 있었음, 착지 뒤 유령 물체 34 s ACCEPT_GUIDE, 높이 약 1 m)\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:46+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.775,
+        "duration_s": 38.938750000001164,
+        "mean_rate_hz": 20.00577830567177,
+        "max_gap_s": 0.05477999999857275,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on1",
+      "condition": "ON-low",
+      "log": "logs/raw/20261214-174447-hwp1t-l-on1-live-dock.jsonl",
+      "sha256": "7dece83b446021f1012ac4b34b927f2397b0969f2e021ba984244e00b4b0abc5",
+      "rate": 20.0,
+      "applied": "밖 N, 놓기 전 팬 돎(학생), 높이 약 1 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:46+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.823,
+        "duration_s": 38.99115999999776,
+        "mean_rate_hz": 20.004534361123003,
+        "max_gap_s": 0.07229000000006636,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-off2",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-174713-hwp1t-l-off2-live-dock.jsonl",
+      "sha256": "94a7eb05db72edd80c0fe3bf4374bc2a21ee5fa94eeb3ab0553a8a2778cc26ef",
+      "rate": 20.0,
+      "applied": "안 중앙, 높이 약 1 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:46+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.888,
+        "duration_s": 38.94441000000006,
+        "mean_rate_hz": 20.00287075860178,
+        "max_gap_s": 0.05364000000190572,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on2",
+      "condition": "ON-low",
+      "log": "logs/raw/20261214-174921-hwp1t-l-on2-live-dock.jsonl",
+      "sha256": "1c03ef7d6537534cb3fc211b40b8cae5c54cc7259f5ae08ee3825f5449bd6dba",
+      "rate": 20.0,
+      "applied": "안 NW, 놓기 전 S 팬 돎(학생), 높이 약 1 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:47+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.785,
+        "duration_s": 38.989229999999225,
+        "mean_rate_hz": 20.00552460256372,
+        "max_gap_s": 0.07048999999824446,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-off3",
+      "condition": "OFF-low",
+      "log": "logs/raw/20261214-175131-hwp1t-l-off3-live-dock.jsonl",
+      "sha256": "641aa4478bccf7551ad51419895e0e11b69b3b434c878142d8d1bb81b6c1cab7",
+      "rate": 20.0,
+      "applied": "안 중앙(튕겨 이동, 첫 착지 기준), 착지 뒤 모서리 정지 물체가 받기 판정 승계 약 30 s, 높이 약 1 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:47+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.818,
+        "duration_s": 38.94090000000142,
+        "mean_rate_hz": 20.00467374919356,
+        "max_gap_s": 0.05274999999892316,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "l-on3",
+      "condition": "ON-low",
+      "log": "logs/raw/20261214-175550-hwp1t-l-on3-live-dock.jsonl",
+      "sha256": "6adc451ae6e5664fdf42486637e8f0604809cec17b6bf30fad42514ac4cc3cbe",
+      "rate": 20.0,
+      "applied": "중앙쪽(안/밖 미보고, 중앙이므로 안으로 해석, 가정), 놓기 전 팬 확인 미보고, 높이 약 1 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:48+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.829,
+        "duration_s": 38.99142999999822,
+        "mean_rate_hz": 20.004395837752952,
+        "max_gap_s": 0.07182999999713502,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "x-unrep1",
+      "condition": "OFF-high-excluded",
+      "log": "logs/raw/20261214-175803-hwp1t-excluded-h-off-unreported-live-dock.jsonl",
+      "sha256": "a33767f2c918294f2088acc577fbcb0f9158e3ee8c2ec3b909434fa80690ccf3",
+      "rate": 20.0,
+      "applied": "제외: 착지 미보고\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:48+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.788,
+        "duration_s": 38.93942000000243,
+        "mean_rate_hz": 20.00543408196505,
+        "max_gap_s": 0.05426000000079512,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "x-unrep2",
+      "condition": "OFF-high-excluded",
+      "log": "logs/raw/20261214-175914-hwp1t-excluded-h-off-unreported-live-dock.jsonl",
+      "sha256": "9be3a16352805ec9a3bf68ea827fc4bbb9953eebdb9a4e273cc701487a33ade9",
+      "rate": 20.0,
+      "applied": "제외: 착지 미보고\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:48+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.792,
+        "duration_s": 38.93960999999763,
+        "mean_rate_hz": 20.00533646844556,
+        "max_gap_s": 0.05503999999928055,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "x-unrep3",
+      "condition": "OFF-high-excluded",
+      "log": "logs/raw/20261214-180011-hwp1t-excluded-h-off-unreported-live-dock.jsonl",
+      "sha256": "1c9a7d0c8af4ad9ee511fc1497fdfb1794ec257e2f522f24093c0f3b34956120",
+      "rate": 20.0,
+      "applied": "제외: 착지 미보고\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:49+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.786,
+        "duration_s": 38.93930000000182,
+        "mean_rate_hz": 20.00549573310161,
+        "max_gap_s": 0.053970000000845175,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off1",
+      "condition": "OFF-high",
+      "log": "logs/raw/20261214-180139-hwp1t-h-off1-live-dock.jsonl",
+      "sha256": "6777fb39dfb1ec7b32cb6e634a9cd3ab00e4909f10c70536e338d5a98e3231dc",
+      "rate": 20.0,
+      "applied": "NE, 안/밖 미확보(학생: OFF 6회에 안·밖 모두 있었음), 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:49+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.897,
+        "duration_s": 38.94484000000011,
+        "mean_rate_hz": 20.002649901758428,
+        "max_gap_s": 0.05369000000064261,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off2",
+      "condition": "OFF-high",
+      "log": "logs/raw/20261214-180248-hwp1t-h-off2-live-dock.jsonl",
+      "sha256": "bcb6f4c8f8e4a58b6f54a3a7f28b3f76d6e9a5d108a10a50a032431b1b859452",
+      "rate": 20.0,
+      "applied": "S, 안/밖 미확보, 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:50+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.789,
+        "duration_s": 38.93945000000167,
+        "mean_rate_hz": 20.005418669240747,
+        "max_gap_s": 0.054039999999076826,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off3",
+      "condition": "OFF-high",
+      "log": "logs/raw/20261214-180346-hwp1t-h-off3-live-dock.jsonl",
+      "sha256": "9f9b63f76426fa76ec4fa8ce608138d1c8d05a9b3370ee1841b93f33aa9dc7ee",
+      "rate": 20.0,
+      "applied": "W, 안/밖 미확보, 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:50+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.807,
+        "duration_s": 38.94035000000076,
+        "mean_rate_hz": 20.004956298543405,
+        "max_gap_s": 0.05483000000094762,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off-x1",
+      "condition": "OFF-high-extra",
+      "log": "logs/raw/20261214-180450-hwp1t-h-off-extra1-live-dock.jsonl",
+      "sha256": "6eb7c98c64b978a8d29c70e43fab38ba337c7ed3ffc1e9e4c85ed4aa88ef680e",
+      "rate": 20.0,
+      "applied": "W, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:51+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.81,
+        "duration_s": 38.940490000000864,
+        "mean_rate_hz": 20.004884376133496,
+        "max_gap_s": 0.05481999999756226,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off-x2",
+      "condition": "OFF-high-extra",
+      "log": "logs/raw/20261214-180551-hwp1t-h-off-extra2-live-dock.jsonl",
+      "sha256": "04c0b17cde36a8825b328535421bb59ac53ea61d6373e8967a0405cc808e4eeb",
+      "rate": 20.0,
+      "applied": "N, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:51+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.79,
+        "duration_s": 38.93949000000066,
+        "mean_rate_hz": 20.00539811897862,
+        "max_gap_s": 0.05392999999821768,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-off-x3",
+      "condition": "OFF-high-extra",
+      "log": "logs/raw/20261214-180654-hwp1t-h-off-extra3-live-dock.jsonl",
+      "sha256": "925e29ef44d4f1515570649601be81d61f6e398eb38c86c8790094777991abad",
+      "rate": 20.0,
+      "applied": "N, 안/밖 미확보, 높이 약 2 m, 계획 외 추가 OFF\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:51+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 780,
+        "expected": 779.795,
+        "duration_s": 38.93975000000137,
+        "mean_rate_hz": 20.005264543300164,
+        "max_gap_s": 0.05544000000008964,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-on1",
+      "condition": "ON-high",
+      "log": "logs/raw/20261214-180922-hwp1t-h-on1-live-dock.jsonl",
+      "sha256": "3a849ac959b537d04c957890f994076994f96d3e212e7f22b51ed88b71ccd802",
+      "rate": 20.0,
+      "applied": "밖 W, 놓기 전 팬 확인 미보고, 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:52+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.802,
+        "duration_s": 38.990099999999074,
+        "mean_rate_hz": 20.005078212162022,
+        "max_gap_s": 0.07211000000097556,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-on2",
+      "condition": "ON-high",
+      "log": "logs/raw/20261214-181028-hwp1t-h-on2-live-dock.jsonl",
+      "sha256": "9410e772548319554c39c7fdeafb2e3ffc4ae89124672f908cfbaf0aeaa701b9",
+      "rate": 20.0,
+      "applied": "안 N, 놓기 전 팬 확인 미보고, 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:52+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.809,
+        "duration_s": 38.99047000000064,
+        "mean_rate_hz": 20.00488837400491,
+        "max_gap_s": 0.07176000000254135,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "h-on3",
+      "condition": "ON-high",
+      "log": "logs/raw/20261214-181132-hwp1t-h-on3-live-dock.jsonl",
+      "sha256": "3467a6a5dddb1ce581e29a32e002d7bbb677d2f4a7c96863af0a85b3e8f01986",
+      "rate": 20.0,
+      "applied": "안 중앙, 놓기 전 팬 확인 미보고, 높이 약 2 m\n",
+      "registration": "2164ffec5917b3624e9e72a7cbac2b0f9c500926",
+      "at": "2026-12-14T18:13:53+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 781,
+        "expected": 780.793,
+        "duration_s": 38.989659999999276,
+        "mean_rate_hz": 20.00530397033507,
+        "max_gap_s": 0.07245999999940977,
+        "tick_checked": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "f3-85-stopstart-20261213",
+  "session": "2026-12-13-0036-f3-85-stopstart",
+  "plan": {
+    "hypothesis": "이전 F3 85% 미기동 관찰은 70% 구간 직후 감속 중에 85% 구간이 시작된 관찰 타이밍 때문이며, 정지 상태에서 시작하면 F3는 70%와 85% 모두에서 기동함.",
+    "baseline": "시험 전 pca9685_check --read-only로 16채널 0%를 읽고 학생이 모든 팬 정지를 확인함. 비영점이면 실행하지 않음. 이전 세션 F3 20–70% 기동 관찰(n=1)이 있음.",
+    "comparison": "F3: --levels 0 70 0 85 0 --seconds 2 --ask를 실행하고 각 구간 후 팬 완전 정지를 확인한 뒤 관찰을 입력함. 같은 런에서 정지 상태 70%(대조)와 85%를 비교함. 이상이 없으면 비교용 F2를 동일 조건으로 별도 실행함. 동시 구동은 하지 않음.",
+    "matched_inputs": "동일 5V3A 외부 공급, DFR0457 V1.0 세 개, 5V0.2A 팬 세 개, CH0=F1/CH1=F2/CH2=F3, 팬 방향·고정·부하를 유지하고 사전등재 commit 리비전을 Pi에서 사용함.",
+    "common_config": "config/hardware-rpi-pca9685.yaml 기본값(PWM 후보 200Hz, 최대 85%, command timeout 300ms, readback 검증), --config/--freq 재정의 없음, 구간 2초, --ask로 각 구간 후 OFF. 학생이 ENABLE을 직접 입력함.",
+    "metric": "각 구간 readback, 학생 operator 입력(기동/미기동/정지), 구간 간 t_mono 간격(OFF 후 입력까지 시간), 다른 팬 동작, 이상 소음·열·냄새, close 출력과 종료 후 16채널 0%를 기록함.",
+    "acceptance": "OFF 후 다음 구간 시작까지 3 s 이상이고 학생이 정지를 입력한 구간만 정지 기동 판정 대상으로 함(미달 시 NOT VERIFIED). F3가 정지 상태 85%에서 기동하면 이전 이상을 관찰 타이밍으로 정리함. F3가 정지 상태 70%는 기동하고 85%는 기동하지 않으면 실제 미구동 후보로 보고함. 레지스터는 readback 일치, 다른 팬 채널 0%, 종료 16채널 0%일 때만 PASS임. n=1 진단이며 확증으로 확대하지 않음.",
+    "stop": "이상 회전·정지 실패·과열·냄새·합선·공급 이상의 첫 건에서 학생이 즉시 외부 팬 전원을 차단하고 다음 명령으로 넘어가지 않음. FAULT/ALL-OFF FAILED 출력 시 즉시 차단함. F3 85% 미기동이 재현되면 F2 비교 전 결과를 보고함.",
+    "stage": "diagnostic",
+    "replicates": 1
+  },
+  "runs": [
+    {
+      "id": "f3-01",
+      "condition": "f3-0-70-0-85-0",
+      "log": "logs/raw/f3-85-stopstart-20261213-f3-01-device.jsonl",
+      "sha256": "f8cafc81bda85b3de42d4b4db7edf1feaefb1b2ae4163dfa3ae426de362ddfcd",
+      "rate": 20.0,
+      "applied": "{\n  \"collected_at\": \"2026-12-13T00:54:27+09:00\",\n  \"original_user_timestamp\": null,\n  \"operator_replies_chat\": [\n    \"이상없음\"\n  ],\n  \"reply_source\": \"student chat (log operator fields empty)\",\n  \"observation_mapping_note\": \"Chat observations may be aligned to the line printed above the observation prompt (the step that just finished); the fan actually runs during the step started by pressing Enter.\",\n  \"physical\": \"70% and 85% started from stop (student: 이상없음); step mapping may be shifted by one, alternating pattern unaffected\",\n  \"stop_gap_before_85_s\": \"~14\",\n  \"channels_3_to_15_during_steps\": \"NOT VERIFIED (tool logs F1-F3 only)\",\n  \"baseline_log\": \"logs/raw/f3-85-stopstart-20261213-baseline-readonly.jsonl\",\n  \"actual_configuration\": {\n    \"tool\": \"pca-fan-sweep\",\n    \"revision\": \"5b64bbc\",\n    \"wall_time\": \"2026-12-13T00:42:07\",\n    \"argv\": [\n      \"--channel\",\n      \"F3\",\n      \"--levels\",\n      \"0\",\n      \"70\",\n      \"0\",\n      \"85\",\n      \"0\",\n      \"--seconds\",\n      \"2\",\n      \"--ask\",\n      \"--enable-output\"\n    ],\n    \"config\": \"/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml\",\n    \"fake\": false,\n    \"actuator\": {\n      \"bus\": 1,\n      \"address\": 64,\n      \"pwm_frequency_hz\": 200.0,\n      \"channel_map\": {\n        \"F1\": 0,\n        \"F2\": 1,\n        \"F3\": 2\n      },\n      \"max_duty\": 85,\n      \"command_timeout_s\": 0.3,\n      \"verify_readback\": true,\n      \"oe_gpio\": null\n    }\n  },\n  \"open_frequency_hz\": 196.88760080645162,\n  \"steps\": [\n    {\n      \"index\": 0,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": null\n    },\n    {\n      \"index\": 1,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 70\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 70.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 10.52\n    },\n    {\n      \"index\": 2,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 5.89\n    },\n    {\n      \"index\": 3,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 85\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 85.01\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 4.69\n    },\n    {\n      \"index\": 4,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 2.92\n    }\n  ],\n  \"close_outputs\": {\n    \"F1\": 0.0,\n    \"F2\": 0.0,\n    \"F3\": 0.0\n  }\n}\n",
+      "registration": "5b64bbc32ad9188f36e7a7e295c2c7305d3f2e0e",
+      "at": "2026-12-13T00:54:27+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    },
+    {
+      "id": "f3-02",
+      "condition": "f3-0-70-0-85-0",
+      "log": "logs/raw/f3-85-stopstart-20261213-f3-02-device.jsonl",
+      "sha256": "5b1fc6869e2c0ff660823dacc8238b75eda8e18d8d14cc312bc584bb958f76a4",
+      "rate": 20.0,
+      "applied": "{\n  \"collected_at\": \"2026-12-13T00:54:27+09:00\",\n  \"original_user_timestamp\": null,\n  \"operator_replies_chat\": [],\n  \"reply_source\": \"student chat (log operator fields empty)\",\n  \"observation_mapping_note\": \"Chat observations may be aligned to the line printed above the observation prompt (the step that just finished); the fan actually runs during the step started by pressing Enter.\",\n  \"physical\": \"NOT VERIFIED (run not reported in chat; discovered in logs)\",\n  \"stop_gap_before_85_s\": null,\n  \"channels_3_to_15_during_steps\": \"NOT VERIFIED (tool logs F1-F3 only)\",\n  \"baseline_log\": \"logs/raw/f3-85-stopstart-20261213-baseline-readonly.jsonl\",\n  \"actual_configuration\": {\n    \"tool\": \"pca-fan-sweep\",\n    \"revision\": \"5b64bbc\",\n    \"wall_time\": \"2026-12-13T00:45:01\",\n    \"argv\": [\n      \"--channel\",\n      \"F3\",\n      \"--levels\",\n      \"0\",\n      \"70\",\n      \"0\",\n      \"85\",\n      \"0\",\n      \"--seconds\",\n      \"2\",\n      \"--ask\",\n      \"--enable-output\"\n    ],\n    \"config\": \"/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml\",\n    \"fake\": false,\n    \"actuator\": {\n      \"bus\": 1,\n      \"address\": 64,\n      \"pwm_frequency_hz\": 200.0,\n      \"channel_map\": {\n        \"F1\": 0,\n        \"F2\": 1,\n        \"F3\": 2\n      },\n      \"max_duty\": 85,\n      \"command_timeout_s\": 0.3,\n      \"verify_readback\": true,\n      \"oe_gpio\": null\n    }\n  },\n  \"open_frequency_hz\": 196.88760080645162,\n  \"steps\": [\n    {\n      \"index\": 0,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": null\n    },\n    {\n      \"index\": 1,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 70\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 70.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.25\n    },\n    {\n      \"index\": 2,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 2.16\n    },\n    {\n      \"index\": 3,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 85\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 85.01\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.35\n    },\n    {\n      \"index\": 4,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 2.53\n    }\n  ],\n  \"close_outputs\": {\n    \"F1\": 0.0,\n    \"F2\": 0.0,\n    \"F3\": 0.0\n  }\n}\n",
+      "registration": "5b64bbc32ad9188f36e7a7e295c2c7305d3f2e0e",
+      "at": "2026-12-13T00:54:27+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    },
+    {
+      "id": "f2-01",
+      "condition": "f2-0-70-0-85-0",
+      "log": "logs/raw/f3-85-stopstart-20261213-f2-01-device.jsonl",
+      "sha256": "550678618ecec550a2535fec93d770faeb9ed0f5b6b64e92bc2870e272e4b6b8",
+      "rate": 20.0,
+      "applied": "{\n  \"collected_at\": \"2026-12-13T00:54:27+09:00\",\n  \"original_user_timestamp\": null,\n  \"operator_replies_chat\": [\n    \"F2 돌렸어 로그 확인해봐 니 말대로 0, 0, 0 일때 돌고 0, 70, 0 일때 안돌아 85도 마찬가지고\",\n    \"지금은 다 멈춰 있어 F2 맞아\"\n  ],\n  \"reply_source\": \"student chat (log operator fields empty)\",\n  \"observation_mapping_note\": \"Chat observations may be aligned to the line printed above the observation prompt (the step that just finished); the fan actually runs during the step started by pressing Enter.\",\n  \"physical\": \"Reported inverted relative to printed lines; after mapping correction: spins in 70%/85% steps, not in 0% steps\",\n  \"stop_gap_before_85_s\": null,\n  \"channels_3_to_15_during_steps\": \"NOT VERIFIED (tool logs F1-F3 only)\",\n  \"baseline_log\": \"logs/raw/f3-85-stopstart-20261213-baseline-readonly.jsonl\",\n  \"actual_configuration\": {\n    \"tool\": \"pca-fan-sweep\",\n    \"revision\": \"5b64bbc\",\n    \"wall_time\": \"2026-12-13T00:45:50\",\n    \"argv\": [\n      \"--channel\",\n      \"F2\",\n      \"--levels\",\n      \"0\",\n      \"70\",\n      \"0\",\n      \"85\",\n      \"0\",\n      \"--seconds\",\n      \"2\",\n      \"--ask\",\n      \"--enable-output\"\n    ],\n    \"config\": \"/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml\",\n    \"fake\": false,\n    \"actuator\": {\n      \"bus\": 1,\n      \"address\": 64,\n      \"pwm_frequency_hz\": 200.0,\n      \"channel_map\": {\n        \"F1\": 0,\n        \"F2\": 1,\n        \"F3\": 2\n      },\n      \"max_duty\": 85,\n      \"command_timeout_s\": 0.3,\n      \"verify_readback\": true,\n      \"oe_gpio\": null\n    }\n  },\n  \"open_frequency_hz\": 196.88760080645162,\n  \"steps\": [\n    {\n      \"index\": 0,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": null\n    },\n    {\n      \"index\": 1,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 70,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 70.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 6.77\n    },\n    {\n      \"index\": 2,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 4.15\n    },\n    {\n      \"index\": 3,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 85,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 85.01,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.32\n    },\n    {\n      \"index\": 4,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.13\n    }\n  ],\n  \"close_outputs\": {\n    \"F1\": 0.0,\n    \"F2\": 0.0,\n    \"F3\": 0.0\n  }\n}\n",
+      "registration": "5b64bbc32ad9188f36e7a7e295c2c7305d3f2e0e",
+      "at": "2026-12-13T00:54:27+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    },
+    {
+      "id": "f2-02",
+      "condition": "f2-0-70-0-85-0",
+      "log": "logs/raw/f3-85-stopstart-20261213-f2-02-device.jsonl",
+      "sha256": "5a026d7330c25fa08b7c5a5e29ad35a117e55a993cad36588f3fb77df07efa7f",
+      "rate": 20.0,
+      "applied": "{\n  \"collected_at\": \"2026-12-13T00:54:27+09:00\",\n  \"original_user_timestamp\": null,\n  \"operator_replies_chat\": [\n    \"step 0: F2 (0, 0, 0) readback ... observation ...: 이때 엔터 누르면 돌고 그다음꺼 엔터 누르면 안돌고 그 뒤도 마찬가지\"\n  ],\n  \"reply_source\": \"student chat (log operator fields empty)\",\n  \"observation_mapping_note\": \"Chat observations may be aligned to the line printed above the observation prompt (the step that just finished); the fan actually runs during the step started by pressing Enter.\",\n  \"physical\": \"Enter after step-0 line starts 70% step -> spins; next Enter starts 0% -> no spin; repeated for 85%/0%. Normal.\",\n  \"stop_gap_before_85_s\": null,\n  \"channels_3_to_15_during_steps\": \"NOT VERIFIED (tool logs F1-F3 only)\",\n  \"baseline_log\": \"logs/raw/f3-85-stopstart-20261213-baseline-readonly.jsonl\",\n  \"actual_configuration\": {\n    \"tool\": \"pca-fan-sweep\",\n    \"revision\": \"5b64bbc\",\n    \"wall_time\": \"2026-12-13T00:49:13\",\n    \"argv\": [\n      \"--channel\",\n      \"F2\",\n      \"--levels\",\n      \"0\",\n      \"70\",\n      \"0\",\n      \"85\",\n      \"0\",\n      \"--seconds\",\n      \"2\",\n      \"--ask\",\n      \"--enable-output\"\n    ],\n    \"config\": \"/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml\",\n    \"fake\": false,\n    \"actuator\": {\n      \"bus\": 1,\n      \"address\": 64,\n      \"pwm_frequency_hz\": 200.0,\n      \"channel_map\": {\n        \"F1\": 0,\n        \"F2\": 1,\n        \"F3\": 2\n      },\n      \"max_duty\": 85,\n      \"command_timeout_s\": 0.3,\n      \"verify_readback\": true,\n      \"oe_gpio\": null\n    }\n  },\n  \"open_frequency_hz\": 196.88760080645162,\n  \"steps\": [\n    {\n      \"index\": 0,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": null\n    },\n    {\n      \"index\": 1,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 70,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 70.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.92\n    },\n    {\n      \"index\": 2,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.08\n    },\n    {\n      \"index\": 3,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 85,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 85.01,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.91\n    },\n    {\n      \"index\": 4,\n      \"duty\": {\n        \"F1\": 0,\n        \"F2\": 0,\n        \"F3\": 0\n      },\n      \"readback\": {\n        \"F1\": 0.0,\n        \"F2\": 0.0,\n        \"F3\": 0.0\n      },\n      \"faulted\": false,\n      \"operator\": \"\",\n      \"seconds_since_previous_record\": 3.89\n    }\n  ],\n  \"close_outputs\": {\n    \"F1\": 0.0,\n    \"F2\": 0.0,\n    \"F3\": 0.0\n  }\n}\n",
+      "registration": "5b64bbc32ad9188f36e7a7e295c2c7305d3f2e0e",
+      "at": "2026-12-13T00:54:27+09:00",
+      "integrity": "VOID",
+      "problems": [
+        "missing or unsuccessful final summary",
+        "fewer than two samples",
+        "tick not checked"
+      ],
+      "summary": {
+        "n": 0
+      }
+    }
+  ],
+  "conclusion": "# 결과: f3-85-stopstart-20261213 (diagnostic, n=1 + 추가 런)\n\n## 조건\n리비전 5b64bbc, fake=false, `--levels 0 70 0 85 0 --seconds 2 --ask --enable-output`, max_duty 85, timeout 0.3 s, 실제 PWM 196.89 Hz. baseline 00:38 read-only 16채널 0%.\n\n## raw 표\n| 런 | 시각 | 채널 | readback 70/85 | 다른 팬 | 종료 | fault | 학생 관찰(채팅 원문) | 무결성 |\n|---|---|---|---|---|---|---|---|---|\n| f3-01 | 00:42 | F3 | 70.0/85.01 | 0% | 0% | 없음 | \"이상없음\" | VOID |\n| f3-02 | 00:45:01 | F3 | 70.0/85.01 | 0% | 0% | 없음 | 보고 없음(로그에서 발견) | VOID |\n| f2-01 | 00:45:50 | F2 | 70.0/85.01 | 0% | 0% | 없음 | \"니 말대로 0, 0, 0 일때 돌고 0, 70, 0 일때 안돌아 85도 마찬가지고\" | VOID |\n| f2-02 | 00:49 | F2 | 70.0/85.01 | 0% | 0% | 없음 | \"이때 엔터 누르면 돌고 그다음꺼 엔터 누르면 안돌고 그 뒤도 마찬가지\" | VOID |\n\n## 판정\n- 레지스터: 4런 모두 readback 일치, 다른 팬 채널 0%, 종료 16채널 0%로 PASS.\n- F3 정지 상태 85% 기동: f3-01에서 85% 시작 전 정지 약 14 s, 학생 \"이상없음\" 보고로 기동으로 판정함. 사전 판정 규칙에 따라 이전 F3 85% 이상은 관찰 타이밍으로 정리함.\n- F2: f2-01 보고는 화면 줄 기준으로 반전되어 있었으나, f2-02 학생 설명으로 관찰이 직전 구간 줄에 대응되었음을 확인함. 대응을 정정하면 70%/85% 회전, 0% 정지로 정상임. 0% 상태에서 현재 정지 확인으로 출력 반전 후보는 배제함.\n- f3-02 물리 관찰은 NOT VERIFIED임.\n- 원인: 관찰-구간 대응의 절차 문제이며 PCA9685·드라이버·팬 이상은 발견하지 않음. n=1 진단이며 확증으로 확대하지 않음.\n- 영향: 이전 세션의 채팅 기반 구간별 관찰(F2/F3 기동 \"20% 이하\", F1 20% 기동)은 한 구간 밀렸을 수 있으므로 기동 최저 Duty를 재측정함.\n\n## 다음\n- 새 세션: F1–F3 기동 최저 Duty 재측정(정지 사이 OFF 구간 포함 격자), \"Enter 직후 회전 여부\"를 operator 입력으로 직접 기록. 구간 시작/종료 표시 개선 검토.\n"
+}

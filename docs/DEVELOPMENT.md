@@ -11,4 +11,21 @@ python -m pytest -q
 python -m tools.integration_dry_run
 ```
 
+## ROS 2 Jazzy simulation
+
+From the repository root, run the build and test in a subshell with local ROS discovery. The simulation uses synthetic camera frames and records fan commands in memory.
+
+```bash
+(
+    source /opt/ros/jazzy/setup.bash
+    unset ROS_DISCOVERY_SERVER ROS_SUPER_CLIENT
+    export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+    colcon build --base-paths interfaces ros --executor sequential
+    colcon test --base-paths interfaces ros --packages-select active_docking_sim
+    colcon test-result --verbose
+)
+```
+
+To inspect the command changes, source `install/local_setup.bash` after the build and run `ros2 launch active_docking_sim synthetic.launch.py` in the same local-discovery environment. The launch accepts `marker_id:=-1` to generate frames without a marker.
+
 See [handoff](../handoff.md) for current state. Preserve verified raw evidence under `logs/raw/`; local bulky captures remain ignored.

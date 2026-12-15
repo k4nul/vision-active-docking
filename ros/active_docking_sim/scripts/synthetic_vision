@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Publish tracked observations from synthetic images."""
+
+from math import nan
+from time import monotonic
+
+import rclpy
+from active_docking_interfaces.msg import DockObservation
+from ament_index_python.packages import get_package_share_path
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+from core.camera import SyntheticSource
+from core.hw_config import load
+from core.vision import VisionPipeline
+
+
+class SyntheticVision(Node):
+    def __init__(self):
+        super().__init__("synthetic_vision")
+        default_config = (get_package_share_path("active_docking_sim") / "config"
+                          / "hardware-rpi-pca9685.yaml")
+        cfg = load(self.declare_parameter("config", str(default_config)).value)
+        marker_id = self.declare_parameter("marker_id", 1).value
+        self.roi = cfg.vision.roi
+        self.pipeline = VisionPipeline(cfg.vision)
+        self.source = SyntheticSource(
+            width=cfg.camera.width, height=cfg.camera.height,
+            fps=cfg.camera.fps_target, empty_frames=cfg.vision.background_frames,
+            frames=cfg.vision.background_frames + 45,
+            marker_id=None if marker_id == -1 else marker_id,
+            dictionary=cfg.vision.aruco_dictionary,
+        )
+        self.publisher = self.create_publisher(DockObservation, "dock/sim/observation", 1)
+        self.timer = self.create_timer(1 / cfg.camera.fps_target, self.publish_frame)
+        self.get_logger().info(f"Loaded camera configuration {cfg.source}, source=synthetic")
+
+    def publish_frame(self):
+        captured = self.get_clock().now()
+        try:
+            image, _, _ = self.source.read()
+        except StopIteration:
+            self.timer.cancel()
+            self.get_logger().info("Synthetic frame stream complete")
+            return
+
+        result = self.pipeline.process(image, monotonic())
+        if result is None:
+            return
+
+        obs = result.observation
+        msg = DockObservation()
+        msg.header.stamp = captured.to_msg()
+        msg.header.frame_id = "synthetic_camera"
+        msg.object_present = obs.object_count > 0
+        msg.object_count = min(obs.object_count, 255)
+        msg.track_id = obs.track_id or 0
+        msg.cx = float(obs.x) if obs.x is not None else nan
+        msg.cy = float(obs.y) if obs.y is not None else nan
+        msg.vx = float(result.vx)
+        msg.vy = float(result.vy)
+        msg.marker_id = result.marker_id
+        msg.marker_visible = result.marker_id >= 0
+        msg.marker_valid_now = obs.marker_valid_now
+        msg.marker_roi_evaluable = obs.marker_roi_evaluable
+        msg.tracking_stable = obs.tracking_stable
+        msg.association_ambiguous = obs.association_ambiguous
+        if msg.object_present:
+            msg.area = float(next(blob.area for blob in result.blobs
+                                  if (blob.cx, blob.cy) == (obs.x, obs.y)))
+            x, y, width, height = self.roi
+            msg.inside_control_zone = x <= msg.cx < x + width and y <= msg.cy < y + height
+        self.publisher.publish(msg)
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = SyntheticVision()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.source.close()
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

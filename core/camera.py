@@ -8,19 +8,37 @@ import time
 from pathlib import Path
 
 
+def manual_exposure_controls(fps, exposure_us=None, gain=None):
+    """Optional fixed exposure/gain controls; empty when both are unset (auto exposure)."""
+    frame_us = int(1_000_000 / fps)
+    controls = {}
+    if exposure_us is not None:
+        if not 0 < exposure_us <= frame_us:
+            raise ValueError(f"exposure_us must be in (0, {frame_us}]")
+        controls["ExposureTime"] = int(exposure_us)
+    if gain is not None:
+        if not 1.0 <= gain <= 16.0:
+            raise ValueError("gain must be in [1, 16]")
+        controls["AnalogueGain"] = float(gain)
+    return controls
+
+
 class PicameraSource:
-    def __init__(self, width=320, height=240, fps=20.0):
+    def __init__(self, width=320, height=240, fps=20.0, exposure_us=None, gain=None):
+        manual = manual_exposure_controls(fps, exposure_us, gain)
         from picamera2 import Picamera2
         self.camera = Picamera2()
         frame_us = int(1_000_000 / fps)
         config = self.camera.create_video_configuration(
             main={"size": (width, height), "format": "RGB888"},
             buffer_count=4,
-            controls={"FrameDurationLimits": (frame_us, frame_us)})
+            controls={"FrameDurationLimits": (frame_us, frame_us), **manual})
         self.camera.configure(config)
         self.camera.start()
         self.info = {"camera": str(self.camera.camera_properties.get("Model", "unknown")),
-                     "size": (width, height), "fps_request": fps}
+                     "size": (width, height), "fps_request": fps,
+                     "exposure_request_us": manual.get("ExposureTime"),
+                     "gain_request": manual.get("AnalogueGain")}
 
     def read(self):
         request = self.camera.capture_request()
@@ -33,6 +51,7 @@ class PicameraSource:
         return frame, now, {
             "sensor_ts_ns": meta.get("SensorTimestamp"),
             "exposure_us": meta.get("ExposureTime"),
+            "analogue_gain": meta.get("AnalogueGain"),
             "frame_duration_us": meta.get("FrameDuration"),
             "lens_position": meta.get("LensPosition"),
         }
@@ -139,10 +158,12 @@ class SyntheticSource:
         pass
 
 
-def open_source(spec, width, height, fps, realtime=False):
+def open_source(spec, width, height, fps, realtime=False, exposure_us=None, gain=None):
     """spec: 'picamera', 'synthetic', 'synthetic:none' (no tag) or 'folder:<dir>'."""
     if spec == "picamera":
-        return PicameraSource(width, height, fps)
+        return PicameraSource(width, height, fps, exposure_us, gain)
+    if exposure_us is not None or gain is not None:
+        raise ValueError("exposure/gain apply only to the picamera source")
     if spec.startswith("synthetic"):
         marker = None if spec == "synthetic:none" else int(spec.split(":")[1]) if ":" in spec else 1
         return SyntheticSource(width, height, fps, marker_id=marker, realtime=realtime)

@@ -1,0 +1,96 @@
+{
+  "id": "2026-12-13-0132-hwp3-camera-check",
+  "started_at": "2026-12-13T01:32:11+09:00",
+  "base": "9f0f51a03196a8c362d5844355736bc95ad1ae01",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:32:39+09:00",
+      "original_at": null,
+      "body": "선빠질떄 그냥 전원 꺼서 타지도 않았고 그냥 전선 납땜한 부분이 약해서 빠진듯 함"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:32:39+09:00",
+      "original_at": null,
+      "body": "push 했어 리뷰도 했어 커밋하고 카메라 진행해"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-13T01:32:39+09:00",
+      "original_at": null,
+      "body": "# 계획: HW-P3 카메라 캡처 진단 (팬 전원 OFF)\n\n## 배경\n- 학생 결정(2026-12-13 01:1x 세션 P6 \"일단 납이랑 인두기 없어서 지금 복구 불가능하니까 카메라 부터 진행해\"): F1 복구 전까지 카메라 HW-P3를 먼저 진행함.\n- 학생 보고(P1): F1 이탈 시 바로 전원을 꺼 탄 흔적 없음, 원인은 약한 납땜부로 판단. 이전 세션 미결 항목을 해소함.\n- 시작 점검: rpicam-hello가 imx708을 인식함. config 카메라 목표 320x240, fps_target 20, frame_stale_ms 200.\n\n## 목표\n- docs/RPI_TESTING.md 순서 7·8: Camera Module 3를 프로젝트 설정으로 캡처할 때 프레임 크기, FPS, 프레임 간격 지터를 기록하고, 비전 루프(구동기 없음)가 프레임을 처리하는지 확인함.\n\n## 단계\n1. (에이전트) 사전등재 `hwp3-camera-check-20261213` 작성·commit, 학생 push.\n2. (에이전트) Pi pull, pytest, rpicam-hello 인식, 미리보기(`--source synthetic`) 확인.\n3. (학생) `python3 -m tools.camera_check --seconds 10 --save 40` 실행(팬 외부 전원 OFF 유지).\n4. (에이전트) 로그·저장 프레임 확인, 결과 독립 보고. 이상 없으면\n5. (학생) `python3 -m tools.live_dock --source picamera --seconds 30` 실행(구동기 none, 처음 15프레임 낙하 영역 비움).\n6. (에이전트) raw 보존, record-run, 결과 독립 보고.\n\n## 검증 방법 / 판정 규칙(사전 지정)\n- camera_check: 프레임 크기 320x240, 평균 FPS ≥ 18(목표 20의 90%), 프레임 간격 최대 < 200 ms(frame_stale_ms), 드롭/에러 0. 저장 프레임 40장을 노트북에서 육안 확인(초점·노출·시야).\n- live_dock: 오류 없이 30 s 완주, 처리 프레임 수와 루프 FPS 기록, 구동 명령은 로그만(실제 PWM 없음).\n- n=1 진단. 마커 인식·낙하 추적 성능 평가는 범위 밖.\n\n## 범위 밖\n- 팬 구동, --actuator pca9685, 마커/낙하 성능 평가, 카메라 설정 변경.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-13T01:33:18+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:33:55+09:00",
+      "original_at": null,
+      "body": "승인했어 사전등재 진행해"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:34:23+09:00",
+      "original_at": null,
+      "body": "push 했어 다음 진행해"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:36:56+09:00",
+      "original_at": null,
+      "body": "돌렸어 로그 확인해봐"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:38:37+09:00",
+      "original_at": null,
+      "body": "1번으로 진행해 카메라는 위로 향하는 게 맞아"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-13T01:39:04+09:00",
+      "original_at": null,
+      "body": "# 결과: hwp3-camera-check-20261213 (diagnostic, n=1) — 1단계 FAIL, live_dock 미실행\n\n## 조건\n리비전 ce01d0f, `python3 -m tools.camera_check --seconds 10 --save 40`, config 카메라 320x240 · fps_target 20, imx708, 외부 팬 전원 OFF. 실행 01:36:11.\n\n| 항목 | 측정 | 기준 | 판정 |\n|---|---|---|---|\n| 프레임 크기 | 320x240 | 320x240 | PASS |\n| 프레임 수 / 평균 FPS | 194 / 19.3 | ≥ 18 | PASS |\n| host 간격 평균/p95/최대 | 51.8 / 50.77 / 426.77 ms | 최대 < 200 ms | FAIL |\n| sensor 간격 평균/p95/최대 | 51.8 / 49.99 / 399.9 ms | 최대 < 200 ms | FAIL |\n| 캡처 오류 | 없음 | 0 | PASS |\n| 저장 프레임 | 40장(1·2·40 육안 확인) | 판독 가능 | PASS |\n| throttled | 0x0 | 0 | PASS |\n\n## 판정\n- 사전등재 기준 1단계 FAIL. 200 ms 초과 간격은 프레임 1→2 한 번(host 426.8 ms, sensor 399.9 ms)이며 센서 타임스탬프로도 약 7프레임이 공급되지 않음. 원인 후보는 시작 직후 AE/AF 안정화이며 확인되지 않음.\n- 사후 참고값(기준 아님): 첫 간격을 제외하면 host 최대 53.1 ms, sensor 최대 50.0 ms, FPS 20.06.\n- 도구 출력 `CAMERA CHECK PASS`는 프레임 크기만 검사하므로 사전등재 PASS와 다름.\n- 육안: 천장 타일, 초점·노출 판독 가능, 노출 10.76–10.89 ms, lens_position 1.0. 학생 확인: 카메라는 위를 향하는 것이 설계 의도임(\"카메라는 위로 향하는 게 맞아\").\n- live_dock: 1단계 통과 조건 미충족으로 실행하지 않음(학생 결정 \"1번으로 진행해\").\n- check_log 무결성 VOID(요약 형식·표본 수·최대 간격). n=1 진단.\n\n## 기록 정정\n- 이 세션 계획 본문의 \"2026-12-13 01:1x 세션 P6\"는 추정 표기였음. 실제 기록 시각은 2026-12-13T01:16:16+09:00(세션 2026-12-13-0059 P6)임. 계획은 harness가 재기록을 막아 원문을 유지함.\n\n## 저장(가정)\n- 저장소 크기를 줄이기 위해 PNG 3장(1, 2, 40)과 40장 전체 sha256 목록만 커밋하고 전체 세트는 Pi captures/hw에 둠. 에이전트 가정이며 학생 확인 대상임.\n\n## 다음\n- 새 세션: 시작 구간 제외 기준(예: 첫 N프레임 또는 첫 1 s)을 사전 지정하여 camera_check 재실행, 통과 시 live_dock picamera 30 s.\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-13T01:39:33+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-13T01:39:40+09:00",
+      "original_at": null,
+      "body": "승인했어 세션 종료 진행해"
+    }
+  ],
+  "work": "학생 결정에 따라 F1 복구 대기 중 HW-P3 카메라 진단을 계획·사전등재함. 학생이 camera_check --seconds 10 --save 40을 실행함. 320x240, 19.3 FPS, 오류 0이나 프레임 1→2 간격 426.8 ms(센서 399.9 ms)로 사전 기준 최대 간격 FAIL. live_dock은 실행하지 않음. 로그, PNG 3장, 40장 해시 목록을 보존하고 런 1개를 VOID 무결성으로 등록함.",
+  "coverage": "부분. 이 세션(2026-12-13 01:32 시작) 이후 학생 프롬프트는 원문 전부 기록함(직전 세션 종료 후 보고된 F1 납땜 관련 프롬프트 포함). 실제 입력 시각은 미확보임.",
+  "discussion": "P1(학생, '선빠질떄 그냥 전원 꺼서 타지도 않았고 그냥 전선 납땜한 부분이 약해서 빠진듯 함'): 이전 세션 미결이던 이탈 시 안전 여부를 해소함. P6(학생, '1번으로 진행해 카메라는 위로 향하는 게 맞아'): 사후 기준 변경 없이 FAIL로 마무리하고 재시험을 새 세션으로 미룸. 카메라 상향 배치를 설계 의도로 확정함. 이 프롬프트가 없었다면 시작 구간을 사후 제외하거나 카메라 방향을 오류로 보고했을 것임.",
+  "rule_candidates": "camera_check는 프레임 크기만으로 PASS를 출력하므로 사전등재 기준(FPS, 최대 간격)과 혼동될 수 있음. 도구 판정에 간격·FPS 기준을 넣거나 출력 문구를 'SHAPE PASS'로 바꾸는 개선을 학생 검토 후보로 제안함. 카메라 시험 사전등재에는 시작 안정화 구간 처리 기준을 미리 적는 것을 규칙 후보로 제안함. 계획 본문에 추정 시각을 적어 harness 재기록 차단으로 정정하지 못한 사례가 있었음.",
+  "next": "학생 회의록 검토(review) → 시작 구간 제외 기준을 사전 지정한 camera_check 재실행 → live_dock picamera 30 s → F1 복구 후 기동 재측정 → 유지 Duty → Watchdog → 조합 시험.",
+  "closed_at": "2026-12-13T01:40:02+09:00",
+  "review": {
+    "at": "2026-12-13T01:40:49+09:00",
+    "scope": "APPROVE"
+  }
+}

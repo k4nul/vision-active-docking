@@ -1,0 +1,46 @@
+configured fan map: {'F1': 0, 'F2': 1, 'F3': 2}; OE GPIO: None
+PCA9685 ACK at 0x40 on bus 1; MODE1=0x11 MODE2=0x04 PRE_SCALE=30
+SLEEP=True; inverted=False; nominal oscillator calculation=196.89 Hz
+CH0: 0.00%
+CH1: 0.00%
+CH2: 0.00%
+CH3: 0.00%
+CH4: 0.00%
+CH5: 0.00%
+CH6: 0.00%
+CH7: 0.00%
+CH8: 0.00%
+CH9: 0.00%
+CH10: 0.00%
+CH11: 0.00%
+CH12: 0.00%
+CH13: 0.00%
+CH14: 0.00%
+CH15: 0.00%
+READ-ONLY COMPLETE; physical OE level and PWM waveform need measurement
+configured fan map: {'F1': 0, 'F2': 1, 'F3': 2}; OE GPIO: None
+PCA9685 0x40: MODE1 0x11->0x20 MODE2 0x04 PRESCALE 30 (~196.9 Hz)
+fan channels {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}; all 16 channels OFF: True
+PASS
+Channel F1 (CH0) at 50%, watchdog timeout 300 ms
+FAKE PCA9685: live path exercised in simulation only.
+[PASS] open leaves outputs OFF {'outputs': {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}}
+[PASS] command before enable held OFF {'outputs': {'F1': 0.0, 'F2': 0.0, 'F3': 0.0}}
+[PASS] enabled command reaches channel {'outputs': {'F1': 50.0, 'F2': 0.0, 'F3': 0.0}}
+[PASS] watchdog turns outputs OFF {'latency_ms': 260.1, 'limit_ms': 400}
+[PASS] no output after expiry without enable {'status': 'Nonzero command while not enabled; held OFF'}
+[PASS] over-limit command faults {'error': 'Duty (86, 0, 0) exceeds max 85'}
+[PASS] enable refused while fault latched 
+[PASS] close leaves outputs OFF 
+WATCHDOG CHECK PASS (simulation)
+PCA9685 0x40 bus 1, 200 Hz, channels {'F1': 0, 'F2': 1, 'F3': 2}, timeout 300 ms
+     F1: F1,F2,F3=(0, 0, 0) for 1s
+     F1: F1,F2,F3=(50, 0, 0) for 1s
+     F1: F1,F2,F3=(0, 0, 0) for 1s
+     F2: F1,F2,F3=(0, 0, 0) for 1s
+     F2: F1,F2,F3=(0, 50, 0) for 1s
+     F2: F1,F2,F3=(0, 0, 0) for 1s
+     F3: F1,F2,F3=(0, 0, 0) for 1s
+     F3: F1,F2,F3=(0, 0, 50) for 1s
+     F3: F1,F2,F3=(0, 0, 0) for 1s
+PREVIEW ONLY: no nonzero PWM will be written. Add --enable-output after the bench checks.

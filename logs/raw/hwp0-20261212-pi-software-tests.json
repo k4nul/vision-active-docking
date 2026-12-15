@@ -1,0 +1,17 @@
+{
+  "source_revision": "00fe0ebeef60b77950c132c6defe6cb5dc4d4300",
+  "source_local_edits": [
+    "core/pca9685.py",
+    "tools/pca9685_check.py",
+    "tests/test_pca9685.py",
+    "tests/test_hw_tools.py"
+  ],
+  "commands": [
+    "python3 -m pytest -q",
+    "python3 -m tools.integration_dry_run"
+  ],
+  "stdout": "........................................................................ [ 78%]\n....................                                                     [100%]\n92 passed in 18.75s\n0.00s VERIFY_MARK    fans=(0, 0, 0, 0) $F,0,0,0,0,0*5A\n0.05s VERIFY_MARK    fans=(0, 0, 0, 0) $F,1,0,0,0,0*5B\n0.10s VERIFY_MARK    fans=(0, 0, 0, 0) $F,2,0,0,0,0*58\n0.15s ACCEPT_GUIDE   fans=(0, 0, 0, 85) $F,3,0,0,0,85*64\n0.20s ACCEPT_GUIDE   fans=(0, 0, 0, 65) $F,4,0,0,0,65*6D\n0.25s ACCEPT_GUIDE   fans=(0, 0, 0, 65) $F,5,0,0,0,65*6C\n0.30s ACCEPT_GUIDE   fans=(0, 0, 0, 65) $F,6,0,0,0,65*6F\n0.35s ACCEPT_GUIDE   fans=(0, 0, 0, 55) $F,7,0,0,0,55*6D\n0.40s ACCEPT_GUIDE   fans=(0, 0, 0, 55) $F,8,0,0,0,55*62\n0.45s SAFE_ACCEPT    fans=(0, 0, 0, 0) $F,9,0,0,0,0*53\n0.50s SAFE_ACCEPT    fans=(0, 0, 0, 0) $F,10,0,0,0,0*6B\n0.55s SAFE_ACCEPT    fans=(0, 0, 0, 0) $F,11,0,0,0,0*6A\n",
+  "exit_code": 0,
+  "context": "Pi/Linux non-actuating software checks before commit; hardware bus unused by these commands. Collection time recorded separately from device time.",
+  "collected_at": "2026-12-12T15:32:04+09:00"
+}

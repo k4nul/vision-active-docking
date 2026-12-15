@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Record FourFanCommand messages as JSON lines. Never opens a device."""
+import json
+
+import rclpy
+from active_docking_interfaces.msg import FourFanCommand
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+FIELDS = ("sequence", "north", "south", "east", "west", "force_off", "state",
+          "frame_s", "received_s")
+
+
+class FourFanSink(Node):
+    def __init__(self):
+        super().__init__("four_fan_sink")
+        path = self.declare_parameter("output", "").value
+        self.stream = open(path, "w") if path else None
+        self.count = 0
+        self.create_subscription(FourFanCommand, "dock/demo/fan_command", self.on_command, 100)
+
+    def on_command(self, msg):
+        self.count += 1
+        if self.stream:
+            self.stream.write(json.dumps({k: getattr(msg, k) for k in FIELDS}) + "\n")
+            self.stream.flush()
+
+
+def main():
+    rclpy.init()
+    node = None
+    try:
+        node = FourFanSink()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            if node.stream:
+                node.stream.close()
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,57 @@
+{
+  "collected_at": "2026-12-12T16:27:09+09:00",
+  "revision": "a0a86f0",
+  "header": {
+    "type": "header",
+    "tool": "pca-fan-sweep",
+    "revision": "a0a86f0",
+    "wall_time": "2026-11-11T06:01:34",
+    "argv": [
+      "--channel",
+      "F1",
+      "--levels",
+      "0",
+      "20",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70",
+      "85",
+      "0",
+      "--seconds",
+      "1",
+      "--ask",
+      "--enable-output"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 85,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    },
+    "t_mono": 905.1028
+  },
+  "close": {
+    "type": "close",
+    "outputs": {
+      "F1": 0.0,
+      "F2": 0.0,
+      "F3": 0.0
+    },
+    "t_mono": 1273.6359
+  },
+  "observation": "F1 at 20%: started, n=1",
+  "run_status": "interrupted after partial sweep",
+  "rate_note": "20 Hz is the commanded refresh rate; this event log is not periodic frame sampling"
+}

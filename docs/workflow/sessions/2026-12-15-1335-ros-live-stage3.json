@@ -1,0 +1,128 @@
+{
+  "id": "2026-12-15-1335-ros-live-stage3",
+  "started_at": "2026-12-15T13:35:22+09:00",
+  "base": "70c4034ffb22ae1ca1dca76c048ce253298350ac",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T13:35:22+09:00",
+      "original_at": null,
+      "body": "# 계획: ROS 2 4팬 시연 경로 3단계 — 카메라·팬 연결과 실물 시연 (ros-live-stage3)\n\n## 목표\n1·2단계(072abbc, Pi 컨테이너 재생 동등성·지연 확인, 학생 결과 승인)에 이어 실물 카메라와 PCA9685 팬을 ROS 판정 노드에 연결해 낙하 시연을 ROS 2로 실행함. 기존 Python 시연(tools/continuous_demo.py)은 변경하지 않고 비교 기준으로 둠. 학생 지시(채팅 \"ROS쪽 계획 진행해\").\n\n## 구조\n- Pi 호스트 프로세스 1개 `tools/ros_live_host.py`(카메라·PCA9685 접근은 호스트에서만): 카메라 프레임 → 검출기·마커 검출(연결 전 원본) → Unix 데이터그램으로 컨테이너에 전송, 컨테이너의 팬 명령 수신 → 신선도(프레임 시각 기준 command_timeout_s)·순번 검사 → PCA9685 적용, 상태 표시, 원본 검출·적용 명령 로그. 종료·예외 시 팬 OFF와 읽기 확인(기존 시연과 같은 종료 처리).\n- 컨테이너(--network none, 장치 없음, 공유 소켓 디렉터리 0700만 마운트): `geometry_bridge`(소켓→FrameGeometry) → 기존 `demo_control`(Demo·HeldJudge 그대로) → `four_fan_bridge`(FourFanCommand→소켓). launch `live.launch.py`.\n- 패킷: 윤곽 포함 최대 64 KiB, 초과 시 그 프레임은 출력 OFF 처리. 시각은 같은 커널 CLOCK_MONOTONIC 사용.\n- 컨테이너 기동 약 4분(vfs) 문제: `tools/ros_container.sh up/down/live`로 컨테이너를 한 번 띄워 두고 `podman exec`로 launch 실행(시스템 설정 변경 없음).\n\n## 안전\n- 호스트가 마지막 유효 명령 수신 후 command_timeout_s(설정값) 안에 새 명령이 없으면 OFF, PCA9685 watchdog 유지. 컨테이너·노드 종료, 소켓 오류, 형식 오류, 순번 역행 시 OFF. 출력 허용은 `--enable-output`과 기존 확인 절차(confirm_live) 필요. 판정·듀티·0.6 s 유지 규칙은 Demo 코드 그대로.\n\n## 단계와 검증\n1. 노트북(Jazzy 네이티브): 호스트 프로세스(합성 카메라 + 가짜 PCA9685) + ROS 노드 launch 시험 — 적용된 팬 명령이 같은 원본 검출을 Python Demo로 처리한 결과와 필드 단위 일치(대조 필드 수 보고), ROS 노드 강제 종료 시 command_timeout_s 안에 OFF, 형식 오류·과대 패킷 OFF, 호스트 Ctrl+C 시 OFF 확인. 양성·음성 대조 포함.\n2. Pi(장치 없이): 컨테이너 + 호스트(합성 카메라·가짜 PCA9685)로 같은 시험, 종단 지연(프레임 시각→호스트 적용) 중앙값·최대 측정.\n3. Pi 실물(학생 실행): 1·2 통과 후에만. 카메라 + 실제 팬, 마커·무마커 1회씩 탐색 낙하. 오프라인으로 기록된 원본 검출을 Python Demo에 넣어 적용 명령과 동등성 확인, 종단 지연 보고, 같은 조건의 기존 Python 시연 1회씩과 판정·출력 비교(n=1, 결론 아님).\n4. 문서: docs/RPI_TESTING.md에 실행 절차 추가.\n\n## 범위 밖\n판정·목표·듀티·보호 규칙 변경, Podman 저장 방식 변경(fuse-overlayfs 설치), 기존 Python 시연 변경.\n\n## 학생 실행 단계\napprove, 3단계 실물 실행(명령·정상 동작·중단 기준 제시 후). 물체를 치운 뒤 0.6 s 넘게 팬이 돌거나 ROS를 멈췄는데 팬이 돌면 즉시 전원 차단.\n\n## 위험\n컨테이너·소켓 경로 추가로 지연·고장 지점 증가(호스트 timeout OFF로 제한). Pi 3 CPU 부족 시 프레임 지연으로 FAULT 증가 가능(측정). 윤곽 패킷 크기 초과 시 해당 프레임 OFF.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T13:36:25+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:36:37+09:00",
+      "original_at": null,
+      "body": "승인은 일단 했고 대기해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:37:06+09:00",
+      "original_at": null,
+      "body": "일단 여기까지의 내용 다 저장해놔 다른 세션이 이어갈 수 있도록\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:38:22+09:00",
+      "original_at": null,
+      "body": "해\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-15T13:38:22+09:00",
+      "original_at": null,
+      "body": "학생 결정: hw/four-fan-bench 46커밋 GitHub push 승인(채팅 \"해\", 에이전트의 push 질문에 대한 답).\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:39:33+09:00",
+      "original_at": null,
+      "body": "이 컴퓨터에서 이어간다면 그냥 세션만 켜서 하면 되는거지?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:54:41+09:00",
+      "original_at": null,
+      "body": "진행해 지금\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:02:59+09:00",
+      "original_at": null,
+      "body": "시간 얼마나 소요돼?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:03:45+09:00",
+      "original_at": null,
+      "body": "진행해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:05:13+09:00",
+      "original_at": null,
+      "body": "했어?\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:23:20+09:00",
+      "original_at": null,
+      "body": "언제되는데\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:24:02+09:00",
+      "original_at": null,
+      "body": "그럼 다음 작업\n"
+    },
+    {
+      "kind": "incident",
+      "actor": "agent",
+      "at": "2026-12-15T14:28:24+09:00",
+      "original_at": null,
+      "body": "⚠ 사고 — Pi 강제 종료 시험(14:2x, 컨테이너 새로 시작 직후) 중 종료 신호 전에 호스트가 스스로 멈춤. 경과: up 239 s, launch 소켓 준비 12 s 후 2 s 대기하고 호스트 시작. 첫 명령은 115번 프레임(약 5.7 s 동안 ROS 응답 없음, 팬 OFF 대기). 115~196번은 CLEAR·READY 명령 정상(수신 지연 16~19 ms). 197번부터 명령이 0.3 s 넘게 끊김 → 가짜 PCA9685 watchdog 만료 → 다음 명령 적용 시 호스트가 \"fan output differs from command or watchdog stopped\"로 중단(exit 1, 팬 OFF). 같은 때 demo_control은 프레임 나이 0.2 s 초과로 \"demo fault\" 잠금. 종료 신호는 호스트 중단 0.75 s 뒤라 원인 아님. 같은 파일을 이미 떠 있던 컨테이너에서 돌린 앞선 실행에서는 197번 부근 지연 20~26 ms, 최대 31 ms로 정상. 가설(미확정): 새로 시작한 컨테이너에서 물체가 있는 프레임을 처음 처리할 때의 첫 실행 비용(지연 적재·SD 읽기)으로 판정 노드가 0.2 s 넘게 멈춤. 보호 동작(팬 OFF·중단)은 설계대로 동작함. 추가 관찰: 에이전트의 ssh 세션이 끝나면 rootless 컨테이너가 Created 상태로 돌아가 사라짐(linger 미설정).\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:29:06+09:00",
+      "original_at": null,
+      "body": "그렇다면 총 얼마나 걸리지 완성까지\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T14:29:32+09:00",
+      "original_at": null,
+      "body": "미적용으로 하자 이쪽은\n"
+    },
+    {
+      "kind": "decision",
+      "actor": "agent",
+      "at": "2026-12-15T14:29:32+09:00",
+      "original_at": null,
+      "body": "학생 결정(채팅 \"미적용으로 하자 이쪽은\", 14:3x 에이전트의 완성까지 소요 시간 보고 직후): ROS 3단계 실물 적용을 하지 않음. 장치 없는 검증(노트북 18파일 불일치 0, Pi 3파일 불일치 0, 노트북 강제 종료 OFF 0.33 s 이하)까지로 멈춤. Pi 새 컨테이너 첫 실행 정지(가설 미확정)는 미해결로 남김. 실물 시연은 기존 Python 시연(tools/continuous_demo.py)으로 진행. 79e0199 코드는 기존 시연에 영향 없이 저장소에 남김.\n"
+    }
+  ]
+}

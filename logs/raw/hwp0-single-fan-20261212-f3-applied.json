@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-12T23:43:40+09:00",
+  "original_user_timestamp": null,
+  "operator_reply": "F3만 돌았고 끝나고 다 멈췄어",
+  "reply_source": "student chat after run (log operator fields empty)",
+  "physical_selected_fan_only": "PASS (student report)",
+  "physical_stop": "PASS (student report)",
+  "noise_heat_smell_voltage": "NOT VERIFIED",
+  "channels_3_to_15_during_pulse": "NOT VERIFIED (tool logs F1-F3 only)",
+  "baseline_log": "logs/raw/hwp0-single-fan-20261212-baseline-readonly.jsonl",
+  "post_run_readonly_16ch_zero": true,
+  "actual_configuration": {
+    "tool": "pca-fan-sweep",
+    "revision": "f41d83b",
+    "wall_time": "2026-12-12T23:42:06",
+    "argv": [
+      "--channel",
+      "F3",
+      "--levels",
+      "0",
+      "50",
+      "0",
+      "--seconds",
+      "1",
+      "--ask",
+      "--enable-output"
+    ],
+    "config": "/home/pi/vision-active-docking-hwp0/config/hardware-rpi-pca9685.yaml",
+    "fake": false,
+    "actuator": {
+      "bus": 1,
+      "address": 64,
+      "pwm_frequency_hz": 200.0,
+      "channel_map": {
+        "F1": 0,
+        "F2": 1,
+        "F3": 2
+      },
+      "max_duty": 85,
+      "command_timeout_s": 0.3,
+      "verify_readback": true,
+      "oe_gpio": null
+    }
+  },
+  "open_frequency_hz": 196.88760080645162,
+  "steps": [
+    {
+      "index": 0,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 1,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 50
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 50.0
+      },
+      "faulted": false,
+      "operator": ""
+    },
+    {
+      "index": 2,
+      "duty": {
+        "F1": 0,
+        "F2": 0,
+        "F3": 0
+      },
+      "readback": {
+        "F1": 0.0,
+        "F2": 0.0,
+        "F3": 0.0
+      },
+      "faulted": false,
+      "operator": ""
+    }
+  ],
+  "close_outputs": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+  }
+}

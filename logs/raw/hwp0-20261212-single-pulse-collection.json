@@ -1,0 +1,14 @@
+{
+  "collected_at": "2026-12-12T15:40:50+09:00",
+  "physical_rotation": "NOT VERIFIED",
+  "actor": "agent",
+  "pulse_duty_percent": 50,
+  "seconds_per_fan": 1,
+  "channels": [
+    0,
+    1,
+    2
+  ],
+  "final_all_off_readback": true,
+  "changed_actor_separate_harness_approval": false
+}

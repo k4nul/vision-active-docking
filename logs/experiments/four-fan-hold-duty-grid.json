@@ -1,0 +1,91 @@
+{
+  "id": "four-fan-hold-duty-grid",
+  "session": "2026-12-13-1304-four-fan-hold-duty-grid",
+  "plan": {
+    "hypothesis": "20%에서 기동한 각 팬에서 하강 격자로 마지막 회전 유지와 첫 정지 격자를 관찰할 수 있음.",
+    "baseline": "팬별 첫 0% 정지 및 20% 기동",
+    "comparison": "단일 팬 연속 하강 10/8/6/4/2%, 마지막 0%",
+    "matched_inputs": "N/S/E/W 각각 별도 실행, 0 20 10 8 6 4 2 0%, 단계당 4초, 갱신 20 Hz, --continuous, 같은 장착·전원·배선.",
+    "common_config": "config/hardware-rpi-pca9685-4fan.yaml, N0/S1/E2/W3, PWM 설정 200 Hz, max Duty 85%, timeout 300 ms, readback ON. 실제 PWM 주파수는 로그에 보존함.",
+    "metric": "단계 끝 회전/정지, 마지막 유지 및 첫 정지 격자, readback 오차, fault/watchdog, tick 및 종료 출력.",
+    "acceptance": "각 팬 8단계에서 로그 무결성 PASS, 읽기값 오차 ≤0.05%p, 비대상 출력 0, fault·watchdog 만료 없음, 최종 OFF. 20% 기동 후 각 단계 관찰 확보. 2%까지 회전 시 관찰 한계를 명시함.",
+    "stop": "20% 기동 실패, 비대상 팬 움직임, 이상 소음·진동, readback 이상, fault 또는 watchdog 만료 시 중단함. 수동 차단 스위치를 손 닿는 곳에 둠.",
+    "stage": "scout",
+    "replicates": 1
+  },
+  "runs": [
+    {
+      "id": "hw-n-130622",
+      "condition": "N 단독 연속 하강",
+      "log": "logs/raw/20261213-130622-four-fan-hold-duty-N.jsonl",
+      "sha256": "5781776ced726dc72c943dba3b47d65965aaeac4c816469d0f7b8063b9cfbecf",
+      "rate": 20.0,
+      "applied": "N 단독 CH0, 실제 PWM 196.88760080645162 Hz, readback ON, max 85%, timeout 300 ms. 0 20 10 8 6 4 2 0%, 각 4초, 갱신 20 Hz, 연속 하강.\n",
+      "registration": "7642564752e941c1e0db43c59502eee1fd0b4dc7",
+      "at": "2026-12-13T13:07:18+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 640,
+        "steps": 8,
+        "max_gap_s": 0.05020473200011111,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-s-130830",
+      "condition": "S 단독 연속 하강",
+      "log": "logs/raw/20261213-130830-four-fan-hold-duty-S.jsonl",
+      "sha256": "92e1cf1ac5916f26647ba07588dc0ebb325e65a27df3806d8f53489909ce197d",
+      "rate": 20.0,
+      "applied": "S 단독, N0/S1/E2/W3 설정, 실제 PWM 196.88760080645162 Hz, readback ON, max 85%, timeout 300 ms. 0 20 10 8 6 4 2 0%, 각 4초, 갱신 20 Hz, 연속 하강.\n",
+      "registration": "7642564752e941c1e0db43c59502eee1fd0b4dc7",
+      "at": "2026-12-13T13:11:28+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 640,
+        "steps": 8,
+        "max_gap_s": 0.0502130150002813,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-e-130911",
+      "condition": "E 단독 연속 하강",
+      "log": "logs/raw/20261213-130911-four-fan-hold-duty-E.jsonl",
+      "sha256": "0f74931ec4322d726879bcd39915a3b5ff2f0ce2f88daab2c95b89e025632ec9",
+      "rate": 20.0,
+      "applied": "E 단독, N0/S1/E2/W3 설정, 실제 PWM 196.88760080645162 Hz, readback ON, max 85%, timeout 300 ms. 0 20 10 8 6 4 2 0%, 각 4초, 갱신 20 Hz, 연속 하강.\n",
+      "registration": "7642564752e941c1e0db43c59502eee1fd0b4dc7",
+      "at": "2026-12-13T13:11:28+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 640,
+        "steps": 8,
+        "max_gap_s": 0.05026186899976892,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "hw-w-131009",
+      "condition": "W 단독 연속 하강",
+      "log": "logs/raw/20261213-131009-four-fan-hold-duty-W.jsonl",
+      "sha256": "34aa9650f38961f2a2f79c3da9c13ac6a779aaa080b3884b927b08050152edf1",
+      "rate": 20.0,
+      "applied": "W 단독, N0/S1/E2/W3 설정, 실제 PWM 196.88760080645162 Hz, readback ON, max 85%, timeout 300 ms. 0 20 10 8 6 4 2 0%, 각 4초, 갱신 20 Hz, 연속 하강.\n",
+      "registration": "7642564752e941c1e0db43c59502eee1fd0b4dc7",
+      "at": "2026-12-13T13:11:29+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 640,
+        "steps": 8,
+        "max_gap_s": 0.05022301700000753,
+        "tick_checked": true
+      }
+    }
+  ],
+  "conclusion": "HW-P0 유지 Duty 탐색, 팬별 n=1. 단독 0/20/10/8/6/4/2/0%, 단계당 4초, 명령 20 Hz, 실제 PWM 196.89 Hz.\n\n| 팬 | 기동 관찰 | 최저 시험 유지 격자 | 정지 관찰 | 최대 읽기값 오차 | 무결성 |\n|---|---:|---:|---:|---:|---|\n| N | 20% | 2% | 0% | 0.01%p | PASS |\n| S | 20% | 2% | 0% | 0.01%p | PASS |\n| E | 20% | 2% | 0% | 0.01%p | PASS |\n| W | 20% | 2% | 0% | 0.01%p | PASS |\n\n회전 관찰은 학생 채팅에 근거함. 팬마다 8단계/640 tick, 전체 최대 단계 내 간격 50.26 ms. 비대상 채널 출력 0%, fault·watchdog 만료 없음, 각 종료에서 전체 OFF. 사전등재 기준 통과. 2%는 시험한 최저 비영 격자이며 0–2% 사이 정확한 유지 한계는 미측정임. S/E/W 로그 헤더의 +dirty 표기를 보존함. 작업 트리 대조에서 실험 기록 변경을 확인했으며 도구·코드·설정은 커밋과 일치함.\n"
+}

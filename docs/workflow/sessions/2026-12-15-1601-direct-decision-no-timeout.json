@@ -1,0 +1,58 @@
+{
+  "id": "2026-12-15-1601-direct-decision-no-timeout",
+  "started_at": "2026-12-15T16:01:16+09:00",
+  "base": "2ef86d48e936388bc6fff57315c06c72f9fe853f",
+  "tool": "Claude Code",
+  "model": "Claude Opus 5.5",
+  "events": [
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T16:01:32+09:00",
+      "original_at": null,
+      "body": "(~/vad-release --live 실행 출력 붙여넣기: RuntimeError: 영상 준비 시간 초과 · 팬 OFF · 수신=25.0ms 영상=17.9ms 좌표=0.0ms 경과=17.9ms 프레임간격(ms)=44.4 센서정상=True)\n 해결해\n"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T16:01:32+09:00",
+      "original_at": null,
+      "body": "타임아웃 걸리고 WAIT도 그래도 남아있어 WAIT에서 마커 인식 했을때는 ACCEPT 그리고 없을때는 REJECT로 하기로 했는데 전혀 반영이 안되어있어 TIMEOUT도 없애고 시야 비워도 바뀌지도 않는거\n"
+    },
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T16:01:32+09:00",
+      "original_at": null,
+      "body": "목표: ~/vad-release --live(직접 판정 모드)에서 (1) 시작 시 \"영상 준비 시간 초과\" 중단 해결 (2) 낙하 전 WAIT 제거, 마커 보이면 ACCEPT·없으면 REJECT를 매 프레임 즉시 판정 (3) 5초 TIMEOUT 제거.\n근거: Pi demo-status.log에서 영상 준비 성공도 4.7~4.9초에 완료(카메라 첫 프레임 약 4.6초 포함)라 5초 제한에 자주 걸림. 15:56~15:57 실행에서 ID 1이 보여도 단일 물체·분리·면적 조건 때문에 WAIT가 유지되었고, 첫 출력 5초 뒤 TIMEOUT으로 팬 OFF 고정됨.\n단계: \n1. tools/continuous_demo.py _warmup: 5초 제한을 첫 프레임 수신 시각부터 계산, 정상 3프레임 판정을 시간 초과 검사보다 먼저 수행.\n2. _direct_output 낙하 전 구간: 윤곽이 하나라도 있으면 허용 ID(1·2·3) 마커가 보일 때 ACCEPT(마커 중심 유도), 없으면 REJECT(가장 큰 윤곽의 끝점 또는 중심 유도). 단일 물체·분리·면적·마커 위치 일치 조건과 WAIT 제거. 이번 물체에서 허용 마커를 한 번 보면 시야가 빌 때까지 ACCEPT 유지(마커 놓침으로 REJECT로 뒤집히지 않음). 허용 목록 밖 ID는 REJECT.\n3. 직접 판정 모드의 5초 출력 제한(TIMEOUT) 제거. 프레임 지연 FAULT, 시야가 비면 READY 복귀, 낙하 후 처리, --marked 모드는 변경 없음.\n4. tests/test_direct_demo.py를 새 결정에 맞게 재작성, 첫 프레임 6초 지연 warmup 회귀 테스트 추가. commit 후 Pi 반영.\n검증: pytest 전체 (기존 실패 test_reject_away point3는 변경 전에도 실패, 범위 밖). 학생이 ~/vad-release --live에서 마커 면/무마커 면을 들어 ACCEPT/REJECT 표시와 시야를 비웠을 때 READY 복귀 확인.\n위험: 시간 제한이 없으므로 물체를 들고 있는 동안 팬이 계속 최대 100%로 동작함. 무인 운전 금지, 전원 차단 수단 손 닿는 곳.\n범위 밖: 사람·그림자로 배경 차이 윤곽이 남아 READY가 안 되는 경우(15:57 기록에서 시야를 비운 뒤에도 영역 3~7개)는 이번에 고치지 않음. 결과 보고 후 별도 결정.\n학생 실행 단계: 승인 후 ~/vad-release --live 실행, \"영상 준비 완료\"와 READY 확인 후 물체를 들어 판정 확인, 끝나면 Ctrl+C.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T16:01:58+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T16:07:43+09:00",
+      "original_at": null,
+      "body": "다 좋은데 떨어지고 나서 ACCEPT나 REJECT가 남아있어\n 일단 이거는 저장해놓고 V2으로 복사해서 고쳐봐\n"
+    },
+    {
+      "kind": "result",
+      "actor": "agent",
+      "at": "2026-12-15T16:07:43+09:00",
+      "original_at": null,
+      "body": "적용: commit 3bcbdce, Pi hw/four-fan-bench fast-forward 후 학생이 ~/vad-release --live 실행 (16:03:52, 16:05:17, 16:05:44, Pi demo-status.log 및 live-geometry-20261215-160352/160517/160544.jsonl).\n| 항목 | 결과 |\n| 영상 준비 | 3회 모두 완료 (4.8~5.0초, 시간 초과 없음) |\n| 낙하 전 판정 | 무마커 면 즉시 REJECT (3회), 마커 ID 1 인식 시 ACCEPT 전환 (160544), WAIT·TIMEOUT 표시 없음 |\n| 마커 놓침 | 160544에서 ID 미검출 프레임에도 ACCEPT 유지 |\n| 시야 비움 | 160352: 물체 제거 후 READY 복귀 |\n| 낙하 후 | 160517·160544: 물체가 시야에 남고 release gate 낙하 미확정, ACCEPT/REJECT와 팬 출력(최대 100%)이 계속 유지됨 → 학생 지적 \"떨어지고 나서 ACCEPT나 REJECT가 남아있어\" |\n판정: 학생 요청 3항목(WAIT 제거, 마커 ACCEPT/무마커 REJECT, TIMEOUT 제거) 동작 확인. 낙하 후 판정 유지는 미해결, 학생 결정으로 현재 버전 보존 후 V2에서 수정 (별도 세션).\n로그 PASS/VOID: 실험 사전등재 없는 개발 확인 실행이라 record-run 대상 아님.\n"
+    },
+    {
+      "kind": "result-approval",
+      "actor": "student",
+      "at": "2026-12-15T16:11:59+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    }
+  ]
+}

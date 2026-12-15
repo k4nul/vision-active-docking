@@ -1,0 +1,59 @@
+{
+  "id": "vision-presentation-dry-run",
+  "session": "2026-12-13-1548-vision-presentation-dry-run",
+  "plan": {
+    "hypothesis": "한 물체를 제시하는 동안 안정된 마커 ID로 목표를 정하고, 고정 카메라의 낙하 영상에서 짧은 ID 손실에도 위치에 따른 유도 계산이 가능함.",
+    "baseline": "합성 정지 표식과 표식에서 떨어진 곳의 움직임. 실제 영상의 손에 잡힌 구간은 육안으로 대조함.",
+    "comparison": "합성 위치/크기 변화 및 ID 손실, 이전 FAN OFF 원본 144446 및 153511의 저장 프레임을 카메라 20 Hz 순서로 소프트웨어 재생함.",
+    "matched_inputs": "동일한 4팬 설정의 시야 320×240, 영상의 프레임 순서 보존, 도구에서 actuator none 고정. 물리 손 분리 시점은 원본 영상으로 확인함.",
+    "common_config": "DICT_4X4_50, 허용 ID 1/2/3, 일관된 동일 ID 3번 및 기존 목표 좌표. 고정 상향 카메라에서 크기 증가와 중심 이동이 연속으로 보이면 낙하 후보. ID 미검출 때 원래 마커 패치의 영상 흐름을 최대 0.35초 사용함.",
+    "metric": "제시 상태의 목표/가상 OFF, 영상의 손 분리와 FALLING 표시의 상대 시점, 위치 추적·가상 명령 비영 프레임, 명령과 실제 적용, 모호/분실 상태.",
+    "acceptance": "합성 정지/손 움직임에서 PRESENTED 및 OFF. 낙하 후보에서는 기존 목표와 위치를 유지하면서 가상 명령 계산, 다른 ID·stale/대상 분실에서 OFF, 전 구간 실제 적용 0. 실제 재생에서는 손 분리 전 가상 명령이 없어야 하며 분리 후 목표가 유지되고 가상 유도 프레임을 확인해야 함. 미검증 및 실패도 보존함.",
+    "stop": "코드가 실제 팬 경로를 생성하면 진행 중단함. 이전 영상은 재생만 하며 실물 출력과 유도 성능은 별도 시험임.",
+    "stage": "diagnostic",
+    "replicates": 1
+  },
+  "runs": [
+    {
+      "id": "replay-144446",
+      "condition": "팬 OFF 자료 재생 144446",
+      "log": "logs/raw/20261213-155224-presentation-dry-run-144446.jsonl",
+      "sha256": "728ef16cf13ab4135358c63a89816ddd43021dc0926b0c47a3023f84d89b0ad8",
+      "rate": 20.0,
+      "applied": "기존 팬 OFF 저장 영상 144446, 원래 프레임 순서 재생, 320×240, 20 Hz, 12초, actuator none. 로그 카메라 소스는 folder임. PNG는 Pi에만 보존함.\n",
+      "registration": "83a048be3c3f3ee36b3c2b0580b29155557170e3",
+      "at": "2026-12-13T15:53:08+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 240,
+        "expected": 240.0,
+        "duration_s": 11.949999999998909,
+        "mean_rate_hz": 20.000000000001826,
+        "max_gap_s": 0.050000000001091394,
+        "tick_checked": true
+      }
+    },
+    {
+      "id": "replay-153511",
+      "condition": "팬 OFF 자료 재생 153511",
+      "log": "logs/raw/20261213-155237-presentation-dry-run-153511.jsonl",
+      "sha256": "81ce84895c3f14a314da1a15075aebf0bbb789ab1db7cacd5e8c9aedea44f5b1",
+      "rate": 20.0,
+      "applied": "기존 팬 OFF 저장 영상 153511, 원래 프레임 순서 재생, 320×240, 20 Hz, 12초, actuator none. 로그 카메라 소스는 folder임. PNG는 Pi에만 보존함.\n",
+      "registration": "83a048be3c3f3ee36b3c2b0580b29155557170e3",
+      "at": "2026-12-13T15:53:08+09:00",
+      "integrity": "PASS",
+      "problems": [],
+      "summary": {
+        "n": 240,
+        "expected": 240.0,
+        "duration_s": 11.950000000000728,
+        "mean_rate_hz": 19.99999999999878,
+        "max_gap_s": 0.050000000001091394,
+        "tick_checked": true
+      }
+    }
+  ],
+  "conclusion": "가상 검증: 정지 표식 또는 손을 모사한 별도 움직임에서 PRESENTED 및 OFF, ACCEPT/REJECT 표식 판정, 놓기 후보 뒤 optical flow에 의한 같은 위치 추적, 목표 변경·무효·분실에서 OFF, 가상 명령과 실제 적용 구분을 확인함. 전체 pytest 117 passed.\n\n| 팬 OFF 원본 재생 | 제시 판정 | 실제 영상과 대조 | 가상 명령 | 로그 |\n|---|---|---|---:|---|\n| 144446 | 170프레임 부근 ID 1 / ACCEPT | 위치 추적이 다음 프레임에서 끊겨 유도 미발생 | 0 | PASS |\n| 153511 | 172프레임 ID 1 / ACCEPT | FALLING이 177프레임부터였지만 178에서도 학생이 물체를 잡고 있었음 | 비영 14프레임 | PASS |\n\n실물 저장 영상 재생의 동작 판정 FAIL. 특히 잡고 있는 중 이미지 크기와 중심 이동이 낙하 후보 조건을 충족할 수 있음. 144446에도 놓기 전 판정을 확실히 입증할 만큼 제시 시간이 길지 않았음. 양쪽 240프레임에서 실제 적용 0, actuator none 고정. 기존 live_dock 경로는 영향을 받지 않으며 실제 팬이나 카메라 장치를 실행하지 않음. 영상 원본은 Pi에 보존함.\n"
+}

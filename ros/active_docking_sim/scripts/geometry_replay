@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Publish a recorded geometry log as FrameGeometry at the recorded frame spacing.
+
+Frame stamps are the monotonic times the frames are scheduled for, so the
+decision node sees the recorded intervals. No device is opened.
+"""
+import json
+import time
+
+import rclpy
+from active_docking_interfaces.msg import FrameGeometry
+from rclpy.node import Node
+
+from tools.ros_geometry import to_message
+
+
+def main():
+    rclpy.init()
+    node = Node("geometry_replay")
+    path = node.declare_parameter("file", "").value
+    wait_s = node.declare_parameter("wait_s", 10.0).value
+    with open(path) as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    pub = node.create_publisher(FrameGeometry, "dock/demo/geometry", 100)
+    deadline = time.monotonic() + wait_s
+    while pub.get_subscription_count() == 0 and time.monotonic() < deadline:
+        time.sleep(0.05)
+    time.sleep(0.5)
+    start, t0 = time.monotonic() + 0.1, rows[0][0]
+    for index, (t, blobs, tags) in enumerate(rows):
+        stamp = start + (t - t0)
+        delay = stamp - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        pub.publish(to_message(index, stamp, blobs, tags))
+    node.get_logger().info(f"Replay finished: {len(rows)} frames")
+    time.sleep(1.0)
+    node.destroy_node()
+    rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

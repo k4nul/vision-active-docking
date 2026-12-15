@@ -11,7 +11,7 @@
 ## 0. 프로젝트 개요 (판단 근거)
 
 - **목표**: 카메라로 수동 낙하 물체를 추적하고 ArUco 인증 결과에 따라 4개 팬 횡풍으로 허용 물체를 중앙, 비허용 물체를 외곽으로 유도함.
-- **플랜트 · 센서 · 구동기**: 50 cm급 프레임 · Camera Module 3 · PCA9685 · N/S/E/W DC 팬 4개. 실제 드라이버/BOM은 학생 확인 전 후보임.
+- **플랜트 · 센서 · 구동기**: 50 cm급 프레임 · Camera Module 3 · PCA9685 · N/S/E/W DC 팬 4개. 4팬 폐루프에는 `config/hardware-rpi-pca9685-4fan.yaml`을 사용함. 채널 매핑은 해당 설정을 따르고, PUSH 방향과 구동 특성은 실측함. 실제 드라이버/BOM은 학생 확인 전 후보임.
 - **보드 · OS · 제어 주기**: Raspberry Pi 3 · Raspberry Pi OS; ROS 2 Jazzy 격리 환경. 목표 주기는 `config/hardware-rpi-pca9685.yaml`의 후보값이며 실측함.
 - **핵심 주장과 그 지표**: 팬 OFF baseline 대비 착지 오차 및 ACCEPT/REJECT 정확도, 잘못된 REJECT, 지연 및 fail-safe. 정량 판정 기준은 학생 승인 후 실험 전 등재함.
 - **일정**: 공식 시연·보고서 일정은 학생 확인 필요.
@@ -135,3 +135,5 @@
 |---|---|---|---|---|
 | r0 | 2026-12-10 | 지시 (학생) | 기존 저장소에 starter v1.1 이식, §0·§8 및 JSONL/팬 안전·기록 복구 규칙 적용; 학생 검토 대기 | `docs/meeting-notes/2026-12-10-1323-workflow-migration.md` |
 | r1 | 2026-12-11 | 지시 (학생) | 신규 작업 형상관리 Harness 연결; 도입 결과 학생 검토 대기 | `docs/meeting-notes/2026-12-11-1108-harness-setup.md` |
+| r2 | 2026-12-13 | 기록 갱신 | §0에 4팬 폐루프 설정과 PUSH 실측 항목을 명시함 | `docs/meeting-notes/2026-12-13-1241-four-fan-closed-loop.md` |
+| r3 | 2026-12-14 | 지시 (학생) | AI 표기 trailer `Assisted-by` 는 쓰지 않음(§8-3). `docs/ai-usage.md` 기록은 계속 필수 | 없음 (채팅 결정 "Assisted-by 표기는 안 넣는 걸로 해", 세션 밖) |
