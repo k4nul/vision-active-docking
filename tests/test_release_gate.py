@@ -19,7 +19,7 @@ class Drop:
     def __init__(self):
         cfg = app.hw_config.load(app.CONFIG)
         self.pipeline = app.VisionPipeline(cfg.vision, demo_association=True, release_association=True)
-        self.demo = app.Demo(cfg, release=True)
+        self.demo = app.Demo(cfg, release=True, held=False)  # release gate alone; held path: test_held.py
         self.blank = np.full((240, 320, 3), 90, np.uint8)
         self.t = 0.
         self.feed(self.blank, 32)
@@ -157,7 +157,7 @@ def test_release_preview_status_and_no_actuator(monkeypatch, capsys, tmp_path):
     feed, tags = Feed(), Tags()
     pipe = VisionPipeline(cfg.vision, detector=feed, markers=tags,
                           demo_association=True, release_association=True)
-    demo = app.Demo(cfg, release=True)
+    demo = app.Demo(cfg, release=True, held=False)  # release gate alone; held path: test_held.py
     states = []
     for t, blobs, marks in rows:
         feed.blobs = [Blob(x, y, a, tuple(b), np.int32(c).reshape(-1, 1, 2))

@@ -27,7 +27,7 @@ def view(side=24, tag=1, *, split=False, attached=False, extra=False, offset=0):
 @pytest.mark.parametrize("case", ["rejoin", "arm_exits", "third", "changed", "lost", "jump", "late"])
 def test_independent_path_requires_reconfirmation(case):
     cfg = app.hw_config.load(app.CONFIG)
-    demo = app.Demo(cfg, release=True)
+    demo = app.Demo(cfg, release=True, held=False)  # release gate alone; held path: test_held.py
     pipe = app.VisionPipeline(cfg.vision, demo_association=True, release_association=True)
     t = 0.
 

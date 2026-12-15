@@ -1,0 +1,165 @@
+"""Held-object decisions in the release demo, with real foreground and ArUco detection."""
+import cv2
+import numpy as np
+import pytest
+
+from core.camera import SyntheticSource
+from core.held import HELD_OUTPUT_LIMIT_S, REJECT_FRAMES
+from tools import continuous_demo as app
+
+BLANK = np.full((240, 320, 3), 90, np.uint8)
+WHITE = (235,) * 3
+
+
+def held(tag=1, radius=25, x=100, arm=True, second_tag=None, top=False):
+    """Object hanging from an arm that enters from the right edge only."""
+    image = SyntheticSource(empty_frames=0, marker_id=tag, radius=radius,
+                            start=(x, 100), velocity=(0, 0)).read()[0]
+    if arm:
+        cv2.rectangle(image, (x + radius - 3, 91), (319, 109), WHITE, -1)
+    if top:
+        cv2.rectangle(image, (200, 0), (215, 100), WHITE, -1)
+    if second_tag is not None:
+        dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+        draw = getattr(cv2.aruco, "generateImageMarker", None) or cv2.aruco.drawMarker
+        cv2.rectangle(image, (230, 85), (262, 115), (255,) * 3, -1)
+        image[88:112, 234:258] = draw(dictionary, second_tag, 24)[:, :, None]
+    return image
+
+
+class Run:
+    def __init__(self):
+        cfg = app.hw_config.load(app.CONFIG)
+        self.pipe = app.VisionPipeline(cfg.vision, demo_association=True, release_association=True)
+        self.demo = app.Demo(cfg, release=True)
+        self.t = 0.
+        self.feed(BLANK, 32)
+        assert self.demo.state == "READY"
+
+    def feed(self, image, count=1):
+        out = []
+        for _ in range(count):
+            self.t += .05
+            r = self.pipe.process(image, self.t)
+            if r is None:
+                continue
+            duty = self.demo.update_frame(r, self.t, self.t + .015)
+            out.append((self.demo.state, self.demo.held_on, duty))
+        return out
+
+
+def on(frames):
+    return [any(d.values()) for _, _, d in frames]
+
+
+def test_marked_object_accepts_while_held_toward_centre():
+    run = Run()
+    frames = run.feed(held(), 8)
+    assert not any(on(frames[:2]))
+    assert all(on(frames[3:])) and all(s == "ACCEPT" and h for s, h, _ in frames[3:])
+    # Direction comes from the marker, not the arm-biased silhouette centroid.
+    px, py = run.demo.held.point
+    assert abs(px - 100) <= 2 and abs(py - 100) <= 2
+    tx, ty = run.demo.control.targets["ACCEPT"]
+    control = run.demo.control.control
+    assert frames[-1][2] == app.compute_fans(px, py, tx, ty, control).fans
+    blob = run.pipe.process(held(), run.t + .05).blobs[0]
+    assert blob.cx > 140  # the arm pulls the silhouette centroid away from the object
+
+
+def test_unmarked_object_rejects_only_after_twenty_held_frames():
+    run = Run()
+    frames = run.feed(held(tag=None), REJECT_FRAMES + 4)
+    first = on(frames).index(True)
+    assert first >= REJECT_FRAMES - 1 and all(on(frames[first:]))
+    assert frames[-1][0] == "REJECT"
+
+
+def test_late_marker_read_never_rejects():
+    run = Run()
+    frames = run.feed(held(tag=None), 9) + run.feed(held(), 30)
+    assert all(s != "REJECT" for s, _, _ in frames)
+    assert frames[-1][0] == "ACCEPT"
+
+
+def test_marker_cancels_a_held_reject():
+    run = Run()
+    frames = run.feed(held(tag=None), REJECT_FRAMES + 2)
+    assert frames[-1][0] == "REJECT"
+    frames = run.feed(held(), 6)
+    assert frames[0][0] != "REJECT" and frames[-1][0] == "ACCEPT"
+    assert all(s != "REJECT" for s, _, _ in run.feed(held(tag=None), REJECT_FRAMES + 5))
+
+
+@pytest.mark.parametrize("image", [
+    held(tag=9),                       # unlisted ID
+    held(second_tag=2),                # two tags in view
+    held(top=True),                    # arm touching two edges
+    held(arm=False),                   # resting object, not held
+], ids=["unlisted", "two_tags", "two_edges", "not_held"])
+def test_no_held_accept_without_clear_association(image):
+    run = Run()
+    assert all(s != "ACCEPT" for s, _, _ in run.feed(image, 15))
+
+
+def test_unlisted_marker_blocks_held_reject_count():
+    run = Run()
+    frames = run.feed(held(tag=None), REJECT_FRAMES - 5) + run.feed(held(tag=9), 1)
+    frames += run.feed(held(tag=None), REJECT_FRAMES - 2)
+    assert not any(on(frames))
+
+
+def test_extra_region_or_filling_frame_is_off():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    extra = held()
+    cv2.circle(extra, (220, 190), 22, WHITE, -1)
+    assert not any(on(run.feed(extra, 3)))
+    filling = BLANK.copy()
+    cv2.rectangle(filling, (0, 0), (319, 200), WHITE, -1)
+    assert not any(on(run.feed(filling, 3)))
+
+
+def test_object_gone_turns_off_immediately():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    assert not any(on(run.feed(BLANK, 3)))
+
+
+def test_held_output_limited_while_still_held():
+    run = Run()
+    frames = run.feed(held(), int(HELD_OUTPUT_LIMIT_S / .05) + 15)
+    lit = on(frames)
+    first = lit.index(True)
+    assert all(lit[first:first + int(HELD_OUTPUT_LIMIT_S / .05) - 1])
+    assert not any(lit[-10:])
+
+
+def test_held_decision_continues_through_tracked_drop():
+    run = Run()
+    assert all(on(run.feed(held(), 6)[3:]))
+    run.feed(held(arm=False), 5)
+    frames = sum((run.feed(held(radius=r, arm=False)) for r in (27, 30, 33)), [])
+    assert run.demo.gate.released_at is not None and frames[-1][0] == "ACCEPT"
+    assert on(frames)[-1]
+    assert not any(on(run.feed(BLANK, 2)))
+
+
+def test_status_line_shows_held_guidance(monkeypatch):
+    frames = [BLANK] * 32 + [held()] * 8 + [BLANK] * 15
+    tick = [0.]
+
+    class Source:
+        def read(self):
+            if not frames:
+                raise KeyboardInterrupt
+            tick[0] += .05
+            return frames.pop(0), tick[0], {"sensor_ts_ns": int(1e9 * tick[0])}
+    monkeypatch.setattr(app, "time", type("Clock", (), {"monotonic": lambda: tick[0] + .015}))
+    lines = []
+    with pytest.raises(KeyboardInterrupt):
+        app.run(app.hw_config.load(app.CONFIG), Source(), None,
+                lambda m, **k: lines.append(m), release=True)
+    held_lines = [l for l in lines if l.startswith("[HELD] #1 ACCEPT")]
+    assert held_lines and "손에 든 상태 판정" in held_lines[0]
+    assert any(l.startswith("#1 종료 · 마지막 유도 ACCEPT") for l in lines)

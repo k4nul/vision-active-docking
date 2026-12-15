@@ -20,6 +20,8 @@ from core.camera import open_source
 from core.decision import Mode
 from core.vision import VisionPipeline
 from core.release import ReleaseGate
+from core.held import HELD_OUTPUT_LIMIT_S, HeldJudge
+from core.control import compute_fans
 from tools._hw import ROOT, build_actuator, confirm_live, raise_on_sigterm
 from tools.live_dock import make_controller
 
@@ -29,8 +31,10 @@ GUIDE_WINDOW = 2.0  # seconds from first guide decision, never extended by a tra
 
 
 class Demo:
-    def __init__(self, cfg, release=False):
+    def __init__(self, cfg, release=False, held=True):
         self.gate = ReleaseGate(cfg) if release else None
+        self.held = HeldJudge(cfg) if release and held else None
+        self.held_on = False
         self.control = make_controller(cfg)
         self.off = self.control.off
         self.state = "CLEAR"
@@ -45,10 +49,65 @@ class Demo:
         self.saw_marker = False
         self.reason = ""
 
+    # Notes of a view in which the pipeline follows one object leaving the arm.
+    SPLIT_NOTES = ("separation pending", "separating view", "detached tag",
+                   "continuing tag", "rim tag")
+
     def update_frame(self, result, stamp, now):
-        obs = result.observation
         if any(m.marker_id in self.valid_ids for m in result.markers):
             self.saw_marker = True
+        duty = self._update_frame(result, stamp, now)
+        return self._held_output(result, stamp, duty)
+
+    def _held_output(self, result, stamp, duty):
+        """Guide from a decision taken while the object was still held.
+
+        Never extends output past a lost track: each frame must still show one
+        held body, the same object separating from the arm, or a drop that the
+        release gate is following.
+        """
+        self.held_on = False
+        if not self.held or not self.active or self.state == "FAULT":
+            return duty
+        decision = self.held.observe(result, stamp, self.saw_marker)
+        if decision is None:
+            return duty
+        obs = result.observation
+        single = (obs.object_count == 1 and not obs.frame_filling
+                  and obs.x is not None and obs.y is not None)
+        point = None
+        if self.gate.released_at is None:
+            if self.output_expired(stamp):
+                return duty
+            if self.held.held:
+                point = self.held.point
+            elif (single and result.note in self.SPLIT_NOTES
+                  and self.held.last_held_at is not None
+                  and stamp - self.held.last_held_at <= .4):
+                point = (obs.x, obs.y)
+        elif (self.gate.phase in ("RELEASE", "TRACK") and single
+              and stamp - self.gate.released_at < GUIDE_WINDOW):
+            point = (obs.x, obs.y)
+            if decision == "ACCEPT" and len(result.markers) == 1:
+                point = (result.markers[0].cx, result.markers[0].cy)
+        if point is None:
+            return duty
+        try:
+            fans = compute_fans(*point, *self.control.targets[decision], self.control.control).fans
+        except (ValueError, TypeError):
+            return duty
+        if self.held.output_since is None:
+            self.held.output_since = stamp
+        self.held_on = True
+        self.state = self.last_guide = decision
+        return fans
+
+    def output_expired(self, stamp):
+        since = self.held.output_since
+        return since is not None and stamp - since >= HELD_OUTPUT_LIMIT_S
+
+    def _update_frame(self, result, stamp, now):
+        obs = result.observation
         if self.gate and (self.active or self.state == "READY"):
             if not self.gate.observe(result, stamp, allow_pause=(
                     self.guide_since is None and not self.saw_marker)):
@@ -89,6 +148,8 @@ class Demo:
                 if self.state != "READY":
                     if self.gate:
                         self.gate.reset()
+                        if self.held:
+                            self.held.reset()
                     self.control.reset()
                     self.control.engine.update(obs, now)  # First observation is confirmed empty.
                     self.window.clear()
@@ -259,11 +320,18 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
             detail = "목표 근처 또는 출력 제한"
         ids = tuple(m.marker_id for m in result.markers)
         phase = demo.gate.phase if release and demo.active else ""
+        if demo.held_on and demo.gate.released_at is None:
+            phase = "HELD"
         if phase == "REMOVE" and demo.state == "REMOVE":
             detail = ("화면 덮임 · 물체를 치우고 READY를 기다리세요" if obs.frame_filling
                       else "추적 종료 · 시야를 비우세요")
         if phase == "HOLD" and demo.gate.recovery_area is not None:
             detail = "윤곽 면적 재확인 · 평가 제외"
+        if phase == "HELD":
+            detail = "손에 든 상태 판정 · 이제 놓으세요"
+        elif (release and demo.held and demo.active and demo.held.decision
+              and demo.gate.released_at is None and demo.output_expired(stamp)):
+            detail = "들고 있는 시간 초과 · 팬 OFF · 놓으면 다시 유도"
         if phase == "WAIT" and not detail:
             detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
         key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)

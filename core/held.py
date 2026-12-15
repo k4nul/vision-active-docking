@@ -1,0 +1,134 @@
+"""Decide while the drop object is still held from above (release demo only).
+
+The upward camera sees the object and the arm as one silhouette touching a
+single image edge. The hand grips from above, so it cannot cover a downward
+marker. A held view supplies identification only; it never confirms a drop.
+Thresholds are candidates chosen from recorded demo drops (session
+2026-12-15-1031) and still need live confirmation.
+"""
+from collections import deque
+from math import hypot
+
+from core.vision import edge_count
+
+REJECT_FRAMES = 20     # marked drops showed at most 9 untagged held frames before the first read
+REJECT_SECONDS = 1.0
+HELD_OUTPUT_LIMIT_S = 5.0
+TIP_FRACTION = 0.30    # far part of the silhouette, away from the entry edge
+
+
+class HeldJudge:
+    def __init__(self, cfg):
+        v = cfg.vision
+        self.roi = v.roi
+        self.valid_ids = set(v.valid_marker_ids)
+        self.margin = v.marker_bbox_margin_px
+        self.min_area = v.min_evaluable_area
+        self.jump = v.max_track_jump_px
+        self.max_gap = 1.5 / cfg.camera.fps_target
+        self.hits_required = v.positive_hits
+        self.window = deque(maxlen=v.marker_history)
+        self.reset()
+
+    def reset(self):
+        self.window.clear()
+        self.marker_id = None
+        self.decision = None
+        self.held = False
+        self.last = None            # (t, blob) of the previous held view
+        self.last_held_at = None
+        self.empty_since = None     # start of the current untagged held run
+        self.empty_frames = 0
+        self.output_since = None
+        self.point = None
+        self.tag_point = None       # (t, x, y) of the last marker on the held body
+
+    def _inside(self, marker, bbox):
+        x, y, w, h = bbox
+        m = self.margin
+        return x - m <= marker.cx <= x + w + m and y - m <= marker.cy <= y + h + m
+
+    def _tip(self, blob):
+        """Mean of contour points in the part farthest from the entry edge."""
+        rx, ry, rw, rh = self.roi
+        x, y, w, h = blob.bbox
+        if blob.contour is None or not len(blob.contour):
+            return None
+        points = blob.contour.reshape(-1, 2)
+        if y <= ry:                       # entered from the top: tip is the bottom
+            depth, extent = points[:, 1] - y, h
+        elif y + h >= ry + rh:
+            depth, extent = (y + h) - points[:, 1], h
+        elif x <= rx:
+            depth, extent = points[:, 0] - x, w
+        else:
+            depth, extent = (x + w) - points[:, 0], w
+        far = points[depth >= (1 - TIP_FRACTION) * extent]
+        if not len(far):
+            return None
+        return float(far[:, 0].mean()), float(far[:, 1].mean())
+
+    def _held_view(self, result):
+        obs = result.observation
+        if len(result.blobs) != 1 or obs.frame_filling:
+            return None
+        blob = result.blobs[0]
+        rx, ry, rw, rh = self.roi
+        if (edge_count(blob.bbox, self.roi) != 1 or blob.area < self.min_area
+                or blob.area >= .5 * rw * rh):
+            return None
+        return blob
+
+    def observe(self, result, stamp, saw_marker):
+        """Update evidence; return the latched decision (None, ACCEPT or REJECT)."""
+        blob = self._held_view(result)
+        if blob is not None and self.last is not None:
+            t, old = self.last
+            if (not 0 < stamp - t <= self.max_gap
+                    or hypot(blob.cx - old.cx, blob.cy - old.cy) > self.jump):
+                self._break()
+        self.held = blob is not None
+        if saw_marker and self.decision == "REJECT":
+            self.decision = None        # never keep REJECT after a valid marker
+        if blob is None:
+            self._break()
+            return self.decision
+        self.last = (stamp, blob)
+        self.last_held_at = stamp
+        markers = result.markers
+        valid = (len(markers) == 1 and markers[0].marker_id in self.valid_ids
+                 and self._inside(markers[0], blob.bbox))
+        if valid:
+            if markers[0].marker_id != self.marker_id:
+                self.window.clear()
+                self.marker_id = markers[0].marker_id
+            self.tag_point = (stamp, markers[0].cx, markers[0].cy)
+        elif markers:
+            self.window.clear()          # another ID or several tags: no association
+            self.marker_id = None
+        self.window.append(valid)
+        if markers:
+            self.empty_since, self.empty_frames = None, 0
+        else:
+            if self.empty_since is None:
+                self.empty_since = stamp
+            self.empty_frames += 1
+        if valid and sum(self.window) >= self.hits_required:
+            self.decision = "ACCEPT"
+        elif (self.decision is None and not saw_marker
+              and self.empty_frames >= REJECT_FRAMES
+              and stamp - self.empty_since >= REJECT_SECONDS):
+            self.decision = "REJECT"
+        self.point = self._point(blob, stamp)
+        return self.decision
+
+    def _point(self, blob, stamp):
+        if self.decision == "ACCEPT" and self.tag_point and stamp - self.tag_point[0] <= .25:
+            return self.tag_point[1:]
+        return self._tip(blob)
+
+    def _break(self):
+        self.window.clear()
+        self.marker_id = None
+        self.last = None
+        self.empty_since, self.empty_frames = None, 0
