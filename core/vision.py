@@ -61,6 +61,7 @@ class FrameResult:
     fully_visible: bool | None = None
     evaluable_raw: bool | None = None
     edges_touched: int | None = None
+    split_tag_area: float | None = None
 
 
 def _gray(frame):
@@ -196,6 +197,8 @@ class VisionPipeline:
     markers: Optional[MarkerDetector] = None
     use_markers: bool = True
     demo_association: bool = False
+    release_association: bool = False
+    _attached: tuple | None = field(default=None, init=False)
 
     def __post_init__(self):
         self.detector = self.detector or ForegroundDetector(self.cfg)
@@ -203,8 +206,8 @@ class VisionPipeline:
         if self.use_markers and self.markers is None:
             self.markers = MarkerDetector(self.cfg)
 
-    def _marked_target(self, blobs, markers):
-        """Return one marked target or an explanation of ambiguity, after edge filtering."""
+    def _contained_tag(self, blobs, markers):
+        """Require unique containment of the entire allowed tag."""
         import cv2
         if len(markers) != 1:
             return None, "multiple markers"
@@ -235,8 +238,52 @@ class VisionPipeline:
         cv2.fillPoly(outside, [target.contour], 0)
         if cv2.countNonZero(outside):
             return None, "marker outside contour"
-        if (target.area < self.cfg.min_evaluable_area or target.area >= rw * rh / 2
-                or edge_count(target.bbox, self.cfg.roi) >= 2):
+        if target.area < self.cfg.min_evaluable_area or target.area >= rw * rh / 2:
+            return None, "target size or edge"
+        return target, ""
+
+    def _split_target(self, blobs, marker, target, t):
+        """Associate a detached tag with a recent edge-connected silhouette.
+
+        The attached observation establishes provenance only. It is never a
+        positive hit. Expansion and track continuity are checked by ReleaseGate.
+        """
+        import cv2
+        _, _, w, h = self.cfg.roi
+        if len(blobs) != 2 or self._attached is None:
+            return None
+        at, old, attached_box = self._attached
+        other = next(b for b in blobs if b is not target)
+        # The residual contour must remain on a side touched before separation.
+        rx, ry, rw, rh = self.cfg.roi
+        def sides(box):
+            x, y, width, height = box
+            return (x <= rx, y <= ry, x + width >= rx + rw, y + height >= ry + rh)
+
+        if (not any(a and b for a, b in zip(sides(attached_box), sides(other.bbox)))
+                or not 0 < t - at <= .3 or old.marker_id != marker.marker_id
+                or hypot(old.cx - marker.cx, old.cy - marker.cy) > self.cfg.max_track_jump_px
+                or not 1 <= edge_count(other.bbox, self.cfg.roi) <= 2
+                or other.area + target.area >= .5 * w * h
+                or not self._marker_gap(target, other)):
+            return None
+        # A flexible canopy can be concave. Require the complete tag within
+        # its contour, a compact envelope and a bounded tag-to-centroid offset.
+        _, _, bw, bh = target.bbox
+        if (abs(marker.cx - target.cx) > .30 * bw
+                or abs(marker.cy - target.cy) > .30 * bh
+                or target.area < .6 * cv2.contourArea(cv2.convexHull(target.contour))):
+            return None
+        import numpy as np
+        return cv2.contourArea(np.float32(marker.corners))
+
+    def _marked_target(self, blobs, markers):
+        import cv2
+        target, reason = self._contained_tag(blobs, markers)
+        if target is None:
+            return None, reason
+        marker = markers[0]
+        if edge_count(target.bbox, self.cfg.roi) >= 2:
             return None, "target size or edge"
         # A marker on one lobe of a merged pair can still be fully inside.
         _, _, width, height = target.bbox
@@ -293,8 +340,24 @@ class VisionPipeline:
         raw_blobs = blobs
         note = ""
         blocked = False
-        blobs, edge_ignored = self._drop_edge_intruders(blobs, markers)
-        if self.demo_association and blobs and markers:
+        split_area = None
+        if self.release_association and self.demo_association:
+            if (not blobs or len(markers) != 1 or len(blobs) > 2
+                    or (self._attached and self._attached[1].marker_id != markers[0].marker_id)):
+                self._attached = None
+            else:
+                candidate, _ = self._contained_tag(raw_blobs, markers)
+                if candidate is not None:
+                    sides = edge_count(candidate.bbox, self.cfg.roi)
+                    if sides in (1, 2):
+                        self._attached = (t, markers[0], candidate.bbox)
+                    elif not sides:
+                        split_area = self._split_target(raw_blobs, markers[0], candidate, t)
+        if split_area is not None:
+            blobs, edge_ignored, note = [candidate], 1, "detached tag"
+        else:
+            blobs, edge_ignored = self._drop_edge_intruders(blobs, markers)
+        if split_area is None and self.demo_association and blobs and markers:
             target, note = self._marked_target(blobs, markers)
             if target is not None:
                 blobs = [target]
@@ -336,7 +399,7 @@ class VisionPipeline:
                            marker_id, sharpness, note=note, edge_ignored=edge_ignored,
                            bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
                            fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable),
-                           edges_touched=edges_touched)
+                           edges_touched=edges_touched, split_tag_area=split_area)
 
     def _touches_edge(self, blob):
         rx, ry, rw, rh = self.cfg.roi

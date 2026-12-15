@@ -41,7 +41,8 @@ class ReleaseGate:
                  and not obs.frame_filling and obs.track_id is not None
                  and frame.fully_visible and frame.area >= self.min_area
                  and frame.evaluable_raw and len(frame.markers) <= 1)
-        if self.released_at is not None and len(frame.blobs) != 1:
+        split = frame.split_tag_area is not None and obs.marker_valid_now
+        if self.released_at is not None and len(frame.blobs) != 1 and not split:
             self.phase = "REMOVE"
             return False
         if not clean:
@@ -78,17 +79,37 @@ class ReleaseGate:
             if stamp - self.edge_at > .6:
                 self.phase = "REMOVE"
                 return False
-            if len(frame.blobs) != 1 or len(self.samples) < 3:
+            if len(self.samples) < 3 or (len(frame.blobs) != 1 and not split):
                 return True
             (_, a), (_, b), (_, c) = self.samples
-            if (b.area >= 1.04 * a.area and c.area >= 1.04 * b.area
-                    and c.area >= 1.25 * a.area
+            if split:
+                # For a deforming silhouette, verify expansion of the rigid
+                # tag and its enclosing box together, on three detached views.
+                if any(f.split_tag_area is None for f in (a, b, c)):
+                    return True
+                areas = [f.split_tag_area for f in (a, b, c)]
+                # Reject common expansion of both regions (camera motion).
+                edge_start = sum(blob.area for blob in a.blobs) - a.area
+                edge_end = sum(blob.area for blob in c.blobs) - c.area
+                if (edge_end > 1.1 * edge_start or not all(
+                        f.observation.marker_valid_now and f.marker_id == c.marker_id
+                        for f in (a, b, c))):
+                    return True
+                if not (c.bbox[2] * c.bbox[3] >= 1.25 * a.bbox[2] * a.bbox[3]
+                        and c.area > a.area):
+                    return True
+            else:
+                areas = [a.area, b.area, c.area]
+            if (areas[1] >= 1.04 * areas[0] and areas[2] >= 1.04 * areas[1]
+                    and areas[2] >= 1.25 * areas[0]
                     and all(v >= 1.06 * u for u, v in zip(a.bbox[2:], c.bbox[2:]))):
                 self.released_at = stamp
                 self.phase = "RELEASE"
         else:
             # Do not keep driving a stationary, receding or landed object.
-            if stamp - self.released_at >= .6 or frame.area < 1.06 * self.samples[0][1].area:
+            if (stamp - self.released_at >= .6 or frame.area < 1.06 * self.samples[0][1].area
+                    or (split and (prev.split_tag_area is None
+                                   or frame.split_tag_area <= prev.split_tag_area))):
                 self.phase = "REMOVE"
                 return False
             self.phase = "TRACK"

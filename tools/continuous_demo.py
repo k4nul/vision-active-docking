@@ -136,6 +136,7 @@ MESSAGES = {
 
 
 REASONS = {
+    "detached tag": "분리된 마커 물체 추적",
     "multiple edges": "화면 두 면 이상에 걸림 · 물체만 중앙에 놓으세요",
     "off-center marker": "마커와 물체 중심 불일치",
     "multiple markers": "복수 마커", "marker location ambiguous": "마커 위치 불명확",
@@ -152,7 +153,7 @@ REASONS = {
 
 
 def run(cfg, source, actuator=None, report=print, *, release=False):
-    pipeline = VisionPipeline(cfg.vision, demo_association=True)
+    pipeline = VisionPipeline(cfg.vision, demo_association=True, release_association=release)
     demo = Demo(cfg, release=release)
     previous = None
     last_print = 0.0

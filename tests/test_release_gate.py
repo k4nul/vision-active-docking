@@ -18,7 +18,7 @@ def scene(radius=25, tag=1, x=100, arm=False):
 class Drop:
     def __init__(self):
         cfg = app.hw_config.load(app.CONFIG)
-        self.pipeline = app.VisionPipeline(cfg.vision, demo_association=True)
+        self.pipeline = app.VisionPipeline(cfg.vision, demo_association=True, release_association=True)
         self.demo = app.Demo(cfg, release=True)
         self.blank = np.full((240, 320, 3), 90, np.uint8)
         self.t = 0.
@@ -147,3 +147,48 @@ def test_reject_stays_blocked_after_brief_pre_release_tag():
         d.feed(scene(radius, None))
     assert d.demo.saw_marker and d.demo.gate.released_at is not None
     assert d.demo.last_guide is None
+
+
+def detached(radius, tag=1, left=205, top=70):
+    image = scene(radius, tag)
+    return cv2.rectangle(image, (left, top), (319, 130), (235,)*3, -1)
+
+
+def test_detached_tag_with_visible_arm_and_recontact():
+    d = Drop()
+    d.feed(scene(arm=True), 8)
+    assert sum(d.demo.window) == 0
+    for radius in (24, 27):
+        assert d.feed(detached(radius)) == "WAIT"
+    assert d.feed(detached(32), off=False) == "ACCEPT"
+    assert d.demo.gate.phase == "RELEASE"
+    assert d.demo.gate.samples[-1][1].observation.x == pytest.approx(100, abs=1)
+    assert d.feed(detached(36), off=False) == "ACCEPT"
+    assert d.feed(scene(39, arm=True)) == "REMOVE"
+    d.feed(detached(42), 3)
+
+
+@pytest.mark.parametrize("case", ["no_anchor", "third", "near", "two_tags", "wrong_tag",
+                                  "both_grow", "static", "lost", "stale", "peer"])
+def test_detached_tag_negative_controls(case):
+    d = Drop()
+    if case != "no_anchor":
+        d.feed(scene(arm=True), 6)
+    if case == "stale":
+        d.feed(detached(23), 8)
+    for i, radius in enumerate((23, 26, 30, 34)):
+        image = detached(25 if case == "static" else radius,
+                         2 if case == "wrong_tag" else 1,
+                         left=radius + 107 if case == "near" else 205,
+                         top=85 - 12*i if case == "both_grow" else 70)
+        if case == "third":
+            cv2.circle(image, (55, 195), 18, (235,)*3, -1)
+        if case == "two_tags":
+            image[:, 160:] = scene(28, 2, 245)[:, 160:]
+        if case == "lost" and i >= 2:
+            image = detached(radius, None)
+        if case == "peer":
+            image = scene(radius)
+            cv2.circle(image, (230, 100), 35, (235,)*3, -1)
+        d.feed(image)
+    assert d.demo.gate.released_at is None
