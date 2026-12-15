@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-15-1335-ros-live-stage3",
+  "started_at": "2026-12-15T13:35:22+09:00",
+  "base": "70c4034ffb22ae1ca1dca76c048ce253298350ac",
+  "tool": "Claude Code",
+  "model": "claude-opus-5-5",
+  "events": [
+    {
+      "kind": "plan",
+      "actor": "agent",
+      "at": "2026-12-15T13:35:22+09:00",
+      "original_at": null,
+      "body": "# 계획: ROS 2 4팬 시연 경로 3단계 — 카메라·팬 연결과 실물 시연 (ros-live-stage3)\n\n## 목표\n1·2단계(072abbc, Pi 컨테이너 재생 동등성·지연 확인, 학생 결과 승인)에 이어 실물 카메라와 PCA9685 팬을 ROS 판정 노드에 연결해 낙하 시연을 ROS 2로 실행함. 기존 Python 시연(tools/continuous_demo.py)은 변경하지 않고 비교 기준으로 둠. 학생 지시(채팅 \"ROS쪽 계획 진행해\").\n\n## 구조\n- Pi 호스트 프로세스 1개 `tools/ros_live_host.py`(카메라·PCA9685 접근은 호스트에서만): 카메라 프레임 → 검출기·마커 검출(연결 전 원본) → Unix 데이터그램으로 컨테이너에 전송, 컨테이너의 팬 명령 수신 → 신선도(프레임 시각 기준 command_timeout_s)·순번 검사 → PCA9685 적용, 상태 표시, 원본 검출·적용 명령 로그. 종료·예외 시 팬 OFF와 읽기 확인(기존 시연과 같은 종료 처리).\n- 컨테이너(--network none, 장치 없음, 공유 소켓 디렉터리 0700만 마운트): `geometry_bridge`(소켓→FrameGeometry) → 기존 `demo_control`(Demo·HeldJudge 그대로) → `four_fan_bridge`(FourFanCommand→소켓). launch `live.launch.py`.\n- 패킷: 윤곽 포함 최대 64 KiB, 초과 시 그 프레임은 출력 OFF 처리. 시각은 같은 커널 CLOCK_MONOTONIC 사용.\n- 컨테이너 기동 약 4분(vfs) 문제: `tools/ros_container.sh up/down/live`로 컨테이너를 한 번 띄워 두고 `podman exec`로 launch 실행(시스템 설정 변경 없음).\n\n## 안전\n- 호스트가 마지막 유효 명령 수신 후 command_timeout_s(설정값) 안에 새 명령이 없으면 OFF, PCA9685 watchdog 유지. 컨테이너·노드 종료, 소켓 오류, 형식 오류, 순번 역행 시 OFF. 출력 허용은 `--enable-output`과 기존 확인 절차(confirm_live) 필요. 판정·듀티·0.6 s 유지 규칙은 Demo 코드 그대로.\n\n## 단계와 검증\n1. 노트북(Jazzy 네이티브): 호스트 프로세스(합성 카메라 + 가짜 PCA9685) + ROS 노드 launch 시험 — 적용된 팬 명령이 같은 원본 검출을 Python Demo로 처리한 결과와 필드 단위 일치(대조 필드 수 보고), ROS 노드 강제 종료 시 command_timeout_s 안에 OFF, 형식 오류·과대 패킷 OFF, 호스트 Ctrl+C 시 OFF 확인. 양성·음성 대조 포함.\n2. Pi(장치 없이): 컨테이너 + 호스트(합성 카메라·가짜 PCA9685)로 같은 시험, 종단 지연(프레임 시각→호스트 적용) 중앙값·최대 측정.\n3. Pi 실물(학생 실행): 1·2 통과 후에만. 카메라 + 실제 팬, 마커·무마커 1회씩 탐색 낙하. 오프라인으로 기록된 원본 검출을 Python Demo에 넣어 적용 명령과 동등성 확인, 종단 지연 보고, 같은 조건의 기존 Python 시연 1회씩과 판정·출력 비교(n=1, 결론 아님).\n4. 문서: docs/RPI_TESTING.md에 실행 절차 추가.\n\n## 범위 밖\n판정·목표·듀티·보호 규칙 변경, Podman 저장 방식 변경(fuse-overlayfs 설치), 기존 Python 시연 변경.\n\n## 학생 실행 단계\napprove, 3단계 실물 실행(명령·정상 동작·중단 기준 제시 후). 물체를 치운 뒤 0.6 s 넘게 팬이 돌거나 ROS를 멈췄는데 팬이 돌면 즉시 전원 차단.\n\n## 위험\n컨테이너·소켓 경로 추가로 지연·고장 지점 증가(호스트 timeout OFF로 제한). Pi 3 CPU 부족 시 프레임 지연으로 FAULT 증가 가능(측정). 윤곽 패킷 크기 초과 시 해당 프레임 OFF.\n"
+    },
+    {
+      "kind": "plan-approval",
+      "actor": "student",
+      "at": "2026-12-15T13:36:25+09:00",
+      "original_at": null,
+      "body": "APPROVE"
+    },
+    {
+      "kind": "prompt",
+      "actor": "student",
+      "at": "2026-12-15T13:36:37+09:00",
+      "original_at": null,
+      "body": "승인은 일단 했고 대기해\n"
+    }
+  ]
+}
