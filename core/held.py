@@ -102,9 +102,32 @@ class HeldJudge:
             return blob
         return None
 
+    def _marked_edge_gap(self, result, stamp):
+        """Keep a decoded tag across a brief loss of contact with the entry edge."""
+        if (self.last is None or not self.held or self.tag_point is None
+                or len(result.blobs) != 1 or len(result.markers) != 1
+                or result.observation.frame_filling or result.observation.association_ambiguous):
+            return None
+        t, old = self.last
+        tag, blob = result.markers[0], result.blobs[0]
+        x, y, w, h = blob.bbox
+        rx, ry, rw, rh = self.roi
+        gaps = {"left": x-rx, "right": rx+rw-x-w, "top": y-ry, "bottom": ry+rh-y-h}
+        # Only bridge one frame. A detached or stationary object cannot seed another.
+        if (self._sides(old.bbox) != {self.entry} or self._sides(blob.bbox)
+                or gaps[self.entry] > self.margin or not 0 < stamp-t <= self.max_gap
+                or not self.min_area <= blob.area < .5*rw*rh
+                or not .8 <= blob.area/old.area <= 1.2
+                or hypot(blob.cx-old.cx, blob.cy-old.cy) > self.margin
+                or tag.marker_id != self.marker_id or self.tag_point[0] != t
+                or hypot(tag.cx-self.tag_point[1], tag.cy-self.tag_point[2]) > self.margin
+                or not (x <= tag.cx < x+w and y <= tag.cy < y+h)):
+            return None
+        return blob
+
     def observe(self, result, stamp, saw_marker):
         """Update evidence; return the latched decision (None, ACCEPT or REJECT)."""
-        blob = self._held_view(result)
+        blob = self._held_view(result) or self._marked_edge_gap(result, stamp)
         body = blob if blob is not None else self._fragment_view(result)
         if body is not None and self.last is not None:
             t, old = self.last

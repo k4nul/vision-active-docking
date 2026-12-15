@@ -409,3 +409,52 @@ def test_spanning_marked_hold_never_rejects_before_marker():
     run.feed(held(tag=None), 2)
     frames = run.feed(spanning(), 7) + run.feed(spanning(tag=1), 10)
     assert all(s != "REJECT" for s, _, _ in frames) and frames[-1][0] == "ACCEPT"
+
+
+def test_one_frame_edge_gap_with_same_tag_keeps_confirmation():
+    run = Run()
+    gap = held(x=260)
+    gap[:, -5:] = BLANK[:, -5:]
+    run.feed(held(x=260), 1)
+    run.feed(gap, 1)
+    assert sum(run.demo.held.window) == 2
+    assert run.feed(held(x=260))[0][0] == "ACCEPT"
+
+
+def test_detached_tag_cannot_extend_gap_or_transfer_identity():
+    for tag in (1, 2, None):
+        run = Run()
+        run.feed(held(x=260))
+        gap = held(tag=tag, x=260)
+        gap[:, -5:] = BLANK[:, -5:]
+        assert not any(on(run.feed(gap, 25)))
+        assert run.demo.held.decision is None
+
+
+def test_marked_only_blocks_late_id_reject_then_accepts():
+    run = Run()
+    run.demo.marked_only = True
+    frames = run.feed(held(tag=None), 45)
+    assert not any(on(frames)) and run.demo.held.decision is None
+    assert run.feed(held(), 4)[-1][0] == "ACCEPT"
+
+
+def test_wait_hints_distinguish_counter_from_lost_tag():
+    run = Run()
+    def hint(frame):
+        run.t += .05
+        r = run.pipe.process(frame, run.t)
+        run.demo.update_frame(r, run.t, run.t+.01)
+        return app.wait_hint(run.demo, r, run.t)
+    assert "1/20" in hint(held(tag=None))
+    assert "1/3" in hint(held())
+    assert "안 보여요" in hint(held(tag=None))
+    assert "윤곽 분리" in hint(held(gap=25))
+
+def test_ambiguous_edge_gap_does_not_add_a_hit():
+    run = Run()
+    run.feed(held())
+    gap = held()
+    gap[:, -5:] = BLANK[:, -5:]
+    run.feed(gap)
+    assert not run.demo.held.window

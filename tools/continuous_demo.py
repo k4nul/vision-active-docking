@@ -22,7 +22,7 @@ from core.camera import open_source
 from core.decision import Mode
 from core.vision import VisionPipeline, edge_count
 from core.release import ReleaseGate
-from core.held import HELD_OUTPUT_LIMIT_S, HeldJudge
+from core.held import HELD_OUTPUT_LIMIT_S, REJECT_FRAMES, REJECT_SECONDS, HeldJudge
 from core.control import compute_fans
 from tools._hw import ROOT, build_actuator, confirm_live, raise_on_sigterm
 from tools.live_dock import make_controller
@@ -36,7 +36,8 @@ RELEASE_HOLD_S = 0.6
 
 
 class Demo:
-    def __init__(self, cfg, release=False, held=True):
+    def __init__(self, cfg, release=False, held=True, marked_only=False):
+        self.marked_only = marked_only
         self.gate = ReleaseGate(cfg) if release else None
         self.held = HeldJudge(cfg) if release and held else None
         self.held_on = False
@@ -81,7 +82,7 @@ class Demo:
             return duty
         if not self.active:
             return self._release_hold(result, stamp, duty, None, was_on)
-        decision = self.held.observe(result, stamp, self.saw_marker)
+        decision = self.held.observe(result, stamp, self.saw_marker or self.marked_only)
         if self.held.held:
             self.hold_since, self.hold_used = None, False
         if decision is None:
@@ -239,6 +240,8 @@ class Demo:
                stamp - self.gate.clean_since < self.control.engine.verify_seconds)):
             # Processing jitter must not shorten the observed verification interval.
             self.state, self.reason = "VERIFY", "capture interval"
+        elif self.marked_only and mode == Mode.REJECT:
+            self.state, self.reason = "HOLD", "marked only"
         elif check_identity and mode == Mode.REJECT and self.saw_marker:
             self.state, self.reason = "HOLD", "valid marker seen"
         elif check_identity and mode == Mode.ACCEPT and (
@@ -357,11 +360,45 @@ def _warmup(cfg, source, release, report):
         previous, sensor = stamp, current
 
 
-def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None):
+def wait_hint(demo, result, stamp):
+    held = demo.held
+    if result.observation.frame_filling:
+        return "화면 덮임 · 팔을 빼고 물체를 카메라에서 멀리"
+    if len(result.markers) > 1:
+        return "마커 여러 개 · 하나만 보여 주세요"
+    if not result.blobs:
+        return "물체를 한쪽 가장자리에서 넣으세요"
+    if held.decision:
+        return "판정 완료 · 윤곽을 다시 확인 중"
+    if held.last is None:
+        if len(result.blobs) > 1:
+            return "윤곽 분리 · 다른 손을 빼고 물체를 위에서 잡으세요"
+        blob = result.blobs[0]
+        if blob.area < held.min_area:
+            return "윤곽이 작아요 · 물체를 더 보여 주세요"
+        if edge_count(blob.bbox, held.roi) > 1:
+            return "모서리에서 벗어나 한쪽 변으로 이동"
+        return "팔이 화면 한쪽 변에 이어지도록 이동"
+    if not held.held:
+        return "작은 윤곽 분리 · 손과 물체를 겹쳐 주세요"
+    if result.markers and result.markers[0].marker_id not in held.valid_ids:
+        return "허용 목록에 없는 ID · 마커 확인"
+    if demo.saw_marker or demo.marked_only:
+        if not result.markers:
+            return "마커가 안 보여요 · 렌즈 쪽으로 돌려 주세요"
+        if not held.window or not held.window[-1]:
+            return "마커와 윤곽 불일치 · 물체 중앙에 마커를 보여 주세요"
+        return f"마커 확인 {sum(held.window)}/{held.hits_required} · 그대로 유지"
+    elapsed = stamp - held.empty_since if held.empty_since is not None else 0.
+    return (f"마커 미검출 · 무마커 확인 {held.empty_frames}/{REJECT_FRAMES}장 "
+            f"{elapsed:.1f}/{REJECT_SECONDS:.1f}초 · 마커가 있다면 즉시 빼세요")
+
+
+def run(cfg, source, actuator=None, report=print, *, release=False, geometry=None, marked_only=False):
     if actuator is not None:
         _warmup(cfg, source, release, report)
     pipeline = VisionPipeline(cfg.vision, demo_association=True, release_association=release)
-    demo = Demo(cfg, release=release)
+    demo = Demo(cfg, release=release, marked_only=marked_only)
     previous = None
     last_print = 0.0
     last_guide = None
@@ -393,6 +430,8 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
             timing = _timing(start, stamp, processed, now, previous_stamp)
             reason = demo.reason or "프레임 시각 이상"
             raise RuntimeError(f"프레임 지연 또는 제어 오류 · {reason} · {timing}")
+        if marked_only and demo.state != "ACCEPT":
+            duty = demo.off
         if actuator:
             if not armed and demo.state == "READY":
                 actuator.enable()
@@ -432,19 +471,35 @@ def run(cfg, source, actuator=None, report=print, *, release=False, geometry=Non
         if phase == "HOLD" and demo.gate.recovery_area is not None:
             detail = "윤곽 면적 재확인 · 평가 제외"
         if phase == "HELD":
-            detail = "손에 든 상태 판정 · 이제 놓으세요"
+            detail = ("손에 든 상태 판정 · 이제 놓으세요" if any(duty.values())
+                      else "목표 근처 또는 출력 제한 · 팬 OFF")
         elif (release and demo.held and demo.active and demo.held.decision
               and demo.gate.released_at is None and demo.output_expired(stamp)):
             detail = "들고 있는 시간 초과 · 팬 OFF · 놓으면 다시 유도"
+        if demo.release_hold_on and any(duty.values()):
+            phase = "KEEP"
+            detail = "직전 출력 유지 중"
+        elif phase == "WAIT" and demo.state == "WAIT" and demo.held and not demo.held.decision:
+            detail = wait_hint(demo, result, stamp)
         if phase == "WAIT" and not detail:
             detail = "가장자리 진입 대기" if demo.gate.edge_at is None else "분리와 크기 증가 확인 중"
         key = (phase, demo.state, demo.number, any(duty.values()), detail, ids, peak)
-        if previous != key or (demo.active and now - last_print >= 1):
+        # Throttle changing countdown text only. Decisions and output changes print immediately.
+        waiting = phase == "WAIT" and demo.state == "WAIT" and not any(duty.values())
+        updating = waiting and previous and previous[:4] == key[:4]
+        if (previous != key and (not updating or now - last_print >= .2)) or (demo.active and now - last_print >= 1):
             engine = demo.control.engine
             prefix = f"[{phase}] " if phase else ""
             if release and result.tag_path_length:
                 detail += f" · 마커 이력 {result.tag_path_length}장"
             message = "팬 OFF" if release and demo.state == "REMOVE" else MESSAGES[demo.state]
+            if phase == "KEEP":
+                message = "팬 출력 유지"
+            if waiting:
+                report(f"{prefix}#{demo.number} WAIT · 팬 OFF · {detail} | "
+                       f"영역={len(result.blobs)} ID={ids or '-'}", flush=True)
+                last_print, previous = now, key
+                continue
             report(f"{prefix}#{demo.number} {demo.state:<7} {message} {detail} | "
                    f"영역={len(result.blobs)} 가장자리 제외={result.edge_ignored} 추적={obs.track_id} ID={ids or '-'} "
                    f"허용={sum(demo.window)}/{engine.hits_required} 평가={engine.evaluable_count}/{engine.negative_frames} "
@@ -465,7 +520,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", action="store_true", help="낙하 감지 후에만 유도")
     parser.add_argument("--enable-output", action="store_true")
+    parser.add_argument("--marked-only", action="store_true", help="마커 ACCEPT만 허용하고 외곽 유도 차단")
     args = parser.parse_args(argv)
+    if args.marked_only and not args.release:
+        parser.error("--marked-only requires --release")
     args.fake = False
     cfg = hw_config.load(CONFIG)
     if cfg.bench_only or not cfg.actuator.four_fan_bench:
@@ -509,10 +567,13 @@ def main(argv=None):
             actuator.open()
             actuator.start_watchdog_thread()
         report("START " + ("LIVE" if actuator else "PREVIEW"))
+        if args.marked_only:
+            report("마커 전용 · REJECT 출력 차단")
         if args.release:
             report("낙하 모드 · READY 후 손을 화면 가장자리에서 넣고 물체를 놓은 뒤 손을 빼세요")
             report(f"좌표 기록 {path.name} · 시각은 첫 프레임 기준 초")
-        run(cfg, source, actuator, report, release=args.release, geometry=geometry)
+        run(cfg, source, actuator, report, release=args.release, geometry=geometry,
+            marked_only=args.marked_only)
 
 
 def cli():
