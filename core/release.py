@@ -25,6 +25,7 @@ class ReleaseGate:
         self.edge_at = self.released_at = None
         self.clean_since = None
         self.tag = None
+        self.gap_at = None
         self.phase = "WAIT"
 
     def observe(self, frame, stamp):
@@ -43,6 +44,23 @@ class ReleaseGate:
                  and frame.fully_visible and frame.area >= self.min_area
                  and frame.evaluable_raw and len(frame.markers) <= 1)
         split = frame.split_tag_area is not None and obs.marker_valid_now
+        # One frame may preserve a trajectory, but contributes no evidence.
+        # Only a missing tag (not a contour split) can pause active guidance.
+        gap, self.gap_at = self.gap_at, None
+        if (frame.tag_gap and gap is None and self.samples and self.tag is not None
+                and self.samples[-1][1].split_tag_area is not None
+                and (self.released_at is None or not frame.markers)
+                and obs.tracking_stable and not obs.frame_filling and frame.fully_visible
+                and obs.track_id == self.samples[-1][1].observation.track_id
+                and 0 < stamp - self.samples[-1][0] <= self.max_gap):
+            self.gap_at = stamp
+            self.phase = "HOLD" if self.released_at is not None else "WAIT"
+            return False
+        if gap is not None and (not split or not 0 < stamp - gap <= self.max_gap):
+            if self.released_at is not None:
+                self.phase = "REMOVE"
+                return False
+            clean = False
         if self.released_at is not None and len(frame.blobs) != 1 and not split:
             self.phase = "REMOVE"
             return False
@@ -64,7 +82,8 @@ class ReleaseGate:
             t, prev = self.samples[-1]
             old = prev.observation
             distance = hypot(obs.x - old.x, obs.y - old.y)
-            if (not 0 < stamp - t <= self.max_gap or not obs.tracking_stable
+            interval = self.max_gap if gap is None else 2 * self.max_gap
+            if (not 0 < stamp - t <= interval or not obs.tracking_stable
                     or old.track_id != obs.track_id
                     or distance > min(self.jump, .65 * max(prev.bbox[2:]))
                     or not .65 <= frame.area / prev.area <= 2.25
@@ -80,6 +99,8 @@ class ReleaseGate:
 
         if self.released_at is None:
             self.phase = "WAIT"
+            if frame.rim_tag:
+                return True
             if stamp - self.edge_at > .6:
                 self.phase = "REMOVE"
                 return False
@@ -111,7 +132,7 @@ class ReleaseGate:
                 self.phase = "RELEASE"
         else:
             # Do not keep driving a stationary, receding or landed object.
-            if (stamp - self.released_at >= .6 or frame.area < 1.06 * self.samples[0][1].area
+            if (frame.rim_tag or stamp - self.released_at >= .6 or frame.area < 1.06 * self.samples[0][1].area
                     or (split and (prev.split_tag_area is None
                                    or frame.split_tag_area <= prev.split_tag_area))):
                 self.phase = "REMOVE"

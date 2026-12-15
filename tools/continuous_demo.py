@@ -44,6 +44,9 @@ class Demo:
             self.saw_marker = True
         if self.gate and (self.active or self.state == "READY"):
             if not self.gate.observe(result, stamp):
+                if self.gate.gap_at is not None:
+                    self.window.append(False)
+                    return self.update(obs, stamp, now, check_identity=True, collect=False)
                 # Never transfer pre-separation negative evidence across a merge.
                 # saw_marker remains sticky until a confirmed empty scene.
                 if self.gate.phase == "WAIT" and not self.control.engine.fault:
@@ -144,6 +147,8 @@ REASONS = {
     "capture interval": "촬영 시각 기준 확인 시간 대기",
     "separating view": "분리 물체 사전 평가 · 팬 OFF",
     "separation pending": "분리 거리 확인 중",
+    "tag gap": "마커 재확인 대기 · 팬 OFF",
+    "rim tag": "마커 위치 확인 중 · 팬 OFF",
     "continuing tag": "동일 마커 추적 중",
     "detached tag": "분리된 마커 물체 추적",
     "multiple edges": "화면 두 면 이상에 걸림 · 물체만 중앙에 놓으세요",

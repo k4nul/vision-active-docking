@@ -62,6 +62,8 @@ class FrameResult:
     evaluable_raw: bool | None = None
     edges_touched: int | None = None
     split_tag_area: float | None = None
+    tag_gap: bool = False
+    rim_tag: bool = False
 
 
 def _gray(frame):
@@ -202,6 +204,7 @@ class VisionPipeline:
     _edge_source: tuple | None = field(default=None, init=False)
     _pair: tuple | None = field(default=None, init=False)
     _last_split: tuple | None = field(default=None, init=False)
+    _gap_view: tuple | None = field(default=None, init=False)
 
     def __post_init__(self):
         self.detector = self.detector or ForegroundDetector(self.cfg)
@@ -270,20 +273,109 @@ class VisionPipeline:
                 or other.area + target.area >= .5 * w * h
                 or not self._marker_gap(target, other)):
             return None
-        return self._canopy_tag_area(target, marker)
+        area = self._canopy_tag_area(target, marker)
+        if area is not None:
+            return area
+        # A tilted tag at the rim can establish motion, never enable output.
+        # Require a compact silhouette and proximity to the attached tag.
+        if (hypot(old.cx - marker.cx, old.cy - marker.cy) <= .25 * min(target.bbox[2:])
+                and target.area >= .85 * cv2.contourArea(cv2.convexHull(target.contour))):
+            return self._canopy_tag_area(target, marker, limit=.45)
+        return None
 
     @staticmethod
-    def _canopy_tag_area(target, marker):
+    def _canopy_tag_area(target, marker, limit=.30):
         import cv2
         # A flexible canopy can be concave. Require the complete tag within
         # its contour, a compact envelope and a bounded tag-to-centroid offset.
         _, _, bw, bh = target.bbox
-        if (abs(marker.cx - target.cx) > .30 * bw
-                or abs(marker.cy - target.cy) > .30 * bh
+        if (abs(marker.cx - target.cx) > limit * bw
+                or abs(marker.cy - target.cy) > limit * bh
                 or target.area < .6 * cv2.contourArea(cv2.convexHull(target.contour))):
             return None
         import numpy as np
         return cv2.contourArea(np.float32(marker.corners))
+
+    @staticmethod
+    def _near_track(old, new):
+        return (hypot(old.cx - new.cx, old.cy - new.cy) <= .25 * min(old.bbox[2:])
+                and .60 <= new.area / old.area <= 1.8)
+
+    def _bridge(self, blobs, markers, t, prior):
+        """One observation without a usable tag, for localization only."""
+        if self._gap_view is not None or not blobs or len(markers) > 1:
+            return None
+        if prior is None:
+            # The tag may disappear just as the hand starts to withdraw.
+            if self._attached is None or markers or len(blobs) != 2:
+                return None
+            at, tag, _ = self._attached
+            interior = [b for b in blobs if not self._touches_edge(b)]
+            if (len(interior) == 1 and 0 < t - at <= .15
+                    and _inside(tag, interior[0].bbox, 0)):
+                return interior[0]
+            return None
+        last, tag, old = prior
+        if not 0 < t - last <= .075:
+            return None
+        if markers:
+            # A transient contour split can keep the position before release.
+            # Do not take a marker hit or steer from this ambiguous frame.
+            if len(blobs) != 3 or markers[0].marker_id != tag.marker_id:
+                return None
+            candidate, _ = self._contained_tag(blobs, markers)
+            if (candidate is None or self._touches_edge(candidate)
+                    or not self._near_track(old, candidate)
+                    or hypot(tag.cx - markers[0].cx, tag.cy - markers[0].cy) > .20 * min(old.bbox[2:])):
+                return None
+            parts = [b for b in blobs if not self._touches_edge(b)]
+            if len(parts) != 2 or not all(_inside(b, old.bbox, 0) for b in parts):
+                return None
+            return candidate
+        if len(blobs) > 2:
+            return None
+        interior = [b for b in blobs if not self._touches_edge(b)]
+        if len(interior) != 1 or not self._near_track(old, interior[0]):
+            return None
+        candidate = interior[0]
+        if any(b is not candidate and (edge_count(b.bbox, self.cfg.roi) > 2
+               or not self._marker_gap(candidate, b)) for b in blobs):
+            return None
+        return candidate
+
+    def _follow_tag(self, blobs, markers, t):
+        """Reconfirm both the tag and its enclosing contour after separation."""
+        prior, self._last_split = self._last_split, None
+        gap, self._gap_view = self._gap_view, None
+        if (not blobs or len(markers) != 1 or len(blobs) > 2
+                or (self._attached and self._attached[1].marker_id != markers[0].marker_id)):
+            self._attached = None
+            return None, None
+        marker = markers[0]
+        candidate, _ = self._contained_tag(blobs, markers)
+        if candidate is None:
+            return None, None
+        sides = edge_count(candidate.bbox, self.cfg.roi)
+        if sides:
+            self._attached = (t, marker, candidate.bbox) if sides <= 2 else None
+            return None, None
+        if gap and (not 0 < t - gap[0] <= .075 or not self._near_track(gap[1], candidate)):
+            return None, None
+        if prior:
+            last, tag, old = prior
+            if (not 0 < t - last <= (.15 if gap else .075)
+                    or marker.marker_id != tag.marker_id
+                    or not self._near_track(old, candidate)
+                    or hypot(marker.cx - tag.cx, marker.cy - tag.cy)
+                    > .25 * min(candidate.bbox[2:])):
+                return None, None
+        if len(blobs) == 1 and prior:
+            area = self._canopy_tag_area(candidate, marker)
+        else:
+            area = self._split_target(blobs, marker, candidate, t)
+        if area is not None:
+            self._last_split = (t, marker, candidate)
+        return candidate, area
 
     def _separating_pair(self, blobs, t):
         """Follow only an interior component splitting off one edge silhouette.
@@ -409,40 +501,32 @@ class VisionPipeline:
         blocked = False
         split_area = None
         provisional = None
-        continuing = False
+        continuing = rim = False
+        bridge = None
         if self.release_association and self.demo_association:
-            prior_split, self._last_split = self._last_split, None
-            provisional, separated = self._separating_pair([] if markers else blobs, t)
-            if (not blobs or len(markers) != 1 or len(blobs) > 2
-                    or (self._attached and self._attached[1].marker_id != markers[0].marker_id)):
-                self._attached = None
+            bridge = self._bridge(blobs, markers, t, self._last_split)
+            provisional, separated = self._separating_pair(
+                [] if markers or bridge is not None else blobs, t)
+            if bridge is not None:
+                self._gap_view = (t, bridge)
             else:
-                candidate, _ = self._contained_tag(raw_blobs, markers)
-                if candidate is not None:
-                    sides = edge_count(candidate.bbox, self.cfg.roi)
-                    if sides in (1, 2):
-                        self._attached = (t, markers[0], candidate.bbox)
-                    elif not sides:
-                        split_area = self._split_target(raw_blobs, markers[0], candidate, t)
-                        if len(blobs) == 1 and prior_split is not None:
-                            last, tag = prior_split
-                            if (0 < t - last <= .075 and markers[0].marker_id == tag.marker_id
-                                    and hypot(markers[0].cx - tag.cx, markers[0].cy - tag.cy)
-                                    <= .25 * min(candidate.bbox[2:])):
-                                split_area = self._canopy_tag_area(candidate, markers[0])
-                                continuing = split_area is not None
-                        if split_area is not None:
-                            self._last_split = (t, markers[0])
+                candidate, split_area = self._follow_tag(blobs, markers, t)
+                if split_area is not None:
+                    continuing = len(blobs) == 1
+                    rim = self._canopy_tag_area(candidate, markers[0]) is None
         if split_area is not None:
             blobs, edge_ignored = [candidate], len(raw_blobs) - 1
-            note = "continuing tag" if continuing else "detached tag"
+            note = "rim tag" if rim else ("continuing tag" if continuing else "detached tag")
+        elif bridge is not None:
+            blobs, edge_ignored, blocked = [bridge], 0, True
+            note = "tag gap"
         elif provisional is not None:
             blobs, edge_ignored = [provisional], int(separated)
             blocked = not separated
             note = "separating view" if separated else "separation pending"
         else:
             blobs, edge_ignored = self._drop_edge_intruders(blobs, markers)
-        if split_area is None and self.demo_association and blobs and markers:
+        if split_area is None and bridge is None and self.demo_association and blobs and markers:
             target, note = self._marked_target(blobs, markers)
             if target is not None:
                 blobs = [target]
@@ -484,7 +568,8 @@ class VisionPipeline:
                            marker_id, sharpness, note=note, edge_ignored=edge_ignored,
                            bbox=tuple(int(v) for v in blob.bbox), area=float(blob.area),
                            fully_visible=bool(fully_visible), evaluable_raw=bool(evaluable),
-                           edges_touched=edges_touched, split_tag_area=split_area)
+                           edges_touched=edges_touched, split_tag_area=split_area,
+                           tag_gap=bridge is not None, rim_tag=rim)
 
     def _touches_edge(self, blob):
         rx, ry, rw, rh = self.cfg.roi

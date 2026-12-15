@@ -263,3 +263,71 @@ def test_increased_processing_latency_cannot_replace_observation_time():
     assert d.demo.control.engine.evaluable_count == 8
     assert d.demo.reason == "capture interval"
     assert not any(duty.values())
+
+
+def test_one_missing_tag_preserves_track_not_hit():
+    d = Drop()
+    d.feed(scene(arm=True), 6)
+    d.feed(detached(22))
+    d.feed(detached(25))
+    identity = d.demo.identity
+    assert d.feed(detached(27, None)) == "WAIT"
+    assert list(d.demo.window) == [True, True, False]
+    assert d.demo.gate.gap_at is not None
+    assert d.feed(detached(30), off=False) == "ACCEPT"
+    assert d.demo.identity == identity
+    assert sum(d.demo.window) == 3
+    assert d.feed(detached(32, None)) == "HOLD"
+    assert d.feed(detached(36), off=False) == "ACCEPT"
+
+
+@pytest.mark.parametrize("case", ["second_miss", "switch", "jump", "multiple", "stale", "rejoin"])
+def test_no_transfer_after_gap(case):
+    d = Drop()
+    d.feed(scene(arm=True), 6)
+    d.feed(detached(23))
+    d.feed(detached(26))
+    d.feed(detached(30), off=False)
+    assert d.feed(detached(32, None)) == "HOLD"
+    image = detached(36)
+    if case == "second_miss":
+        image = detached(36, None)
+    elif case == "switch":
+        image = detached(36, 2)
+    elif case == "jump":
+        image = scene(36, x=210)
+    elif case == "multiple":
+        image[:, 160:] = scene(30, 2, 235)[:, 160:]
+    elif case == "stale":
+        d.t += .05
+    else:
+        image = scene(36, arm=True)
+    assert d.feed(image) == "REMOVE"
+    d.feed(scene(40), 4)
+
+
+def test_no_credit_for_two_missing_views_before_release():
+    d = Drop()
+    d.feed(scene(arm=True), 6)
+    d.feed(detached(23))
+    d.feed(detached(26))
+    d.feed(detached(28, None), 2)
+    assert not any(d.demo.window)
+    d.feed(detached(32))
+    assert d.demo.last_guide is None
+
+
+def test_rim_tag_alone_never_authorizes_output():
+    d = Drop()
+    for i in range(7):
+        radius = 35 + i
+        image = d.blank.copy()
+        cv2.rectangle(image, (100-radius, 65), (100+radius, 65+2*radius), (235,)*3, -1)
+        cv2.rectangle(image, (130 if i < 3 else 205, 90), (319, 110), (235,)*3, -1)
+        dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+        draw = getattr(cv2.aruco, "generateImageMarker", None) or cv2.aruco.drawMarker
+        tag = draw(dictionary, 1, 18)
+        image[69:87, 91:109] = tag[:, :, None]
+        d.feed(image)
+    assert d.demo.gate.samples[-1][1].rim_tag
+    assert d.demo.gate.released_at is None
